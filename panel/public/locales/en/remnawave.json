@@ -1337,7 +1337,19 @@
     "node-v": "Node V.",
     "provider": "Provider",
     "total-ram": "Total RAM",
-    "cpu-model": "CPU model"
+    "cpu-model": "CPU model",
+    "xray-uptime": "Xray uptime",
+    "plugin": "Plugin",
+    "cpu-cores": "CPU cores",
+    "free-ram": "Free RAM",
+    "used-ram": "Used RAM",
+    "server-uptime": "Server uptime",
+    "network-interfaces": "Network interfaces",
+    "rx-speed": "RX speed",
+    "tx-speed": "TX speed",
+    "rx-total": "RX total",
+    "tx-total": "TX total",
+    "os-release": "OS release"
   },
   "subpage-config-visual-editor": {
     "widget": {

@@ -1337,7 +1337,19 @@
     "node-v": "Node v.",
     "provider": "Провайдер",
     "total-ram": "Всего RAM",
-    "cpu-model": "Модель CPU"
+    "cpu-model": "Модель CPU",
+    "xray-uptime": "Xray работает",
+    "plugin": "Плагин",
+    "cpu-cores": "Ядер CPU",
+    "free-ram": "Свободно RAM",
+    "used-ram": "Занято RAM",
+    "server-uptime": "Сервер работает",
+    "network-interfaces": "Сетевые интерфейсы",
+    "rx-speed": "Приём",
+    "tx-speed": "Отдача",
+    "rx-total": "Принято всего",
+    "tx-total": "Отдано всего",
+    "os-release": "Версия ОС"
   },
   "subpage-config-visual-editor": {
     "widget": {

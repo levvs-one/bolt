@@ -1,9 +1,15 @@
 import { TSubscriptionPagePlatformKey } from '@remnawave/subscription-page-types'
+import {
+    BoltLinksWidget,
+    BoltStatusWidget,
+    InstallationGuideConnector,
+    RawKeysWidget
+} from '@widgets/main'
 
-import { BoltLinksWidget, BoltStatusWidget, InstallationGuideConnector, RawKeysWidget } from '@widgets/main'
-import { useAppConfig, useAppConfigStoreActions, useCurrentLang } from '@entities/app-config-store'
-import { LanguagePicker } from '@shared/ui/language-picker/language-picker.shared'
 import { Page, BoltLogo } from '@shared/ui'
+import { LanguagePicker } from '@shared/ui/language-picker/language-picker.shared'
+
+import { useAppConfig, useAppConfigStoreActions, useCurrentLang } from '@entities/app-config-store'
 
 import classes from './main.page.module.css'
 
@@ -12,8 +18,9 @@ interface IMainPageComponentProps {
     platform: TSubscriptionPagePlatformKey | undefined
 }
 
-// Логотип по умолчанию из документации Remnawave не показываем: вместо него знак Bolt.
-const DEFAULT_LOGO_HOST = 'docs.rw'
+// Логотип и поддержка по умолчанию ведут в документацию Remnawave (поддержка — на
+// несуществующий dummy.docs.rw). Вместо логотипа знак Bolt, строку поддержки не показываем.
+const PLACEHOLDER_HOST = 'docs.rw'
 
 export const MainPageComponent = ({ isMobile, platform }: IMainPageComponentProps) => {
     const config = useAppConfig()
@@ -21,7 +28,9 @@ export const MainPageComponent = ({ isMobile, platform }: IMainPageComponentProp
     const { setLanguage } = useAppConfigStoreActions()
 
     const logoUrl = config.brandingSettings.logoUrl
-    const hasCustomLogo = Boolean(logoUrl) && !logoUrl.includes(DEFAULT_LOGO_HOST)
+    const hasCustomLogo = Boolean(logoUrl) && !logoUrl.includes(PLACEHOLDER_HOST)
+    const { supportUrl } = config.brandingSettings
+    const hasSupport = supportUrl !== '' && !supportUrl.includes(PLACEHOLDER_HOST)
 
     const hasPlatformApps = Object.fromEntries(
         Object.entries(config.platforms).map(([key, value]) => [key, Boolean(value?.apps.length)])
@@ -50,12 +59,15 @@ export const MainPageComponent = ({ isMobile, platform }: IMainPageComponentProp
                 {config.uiConfig.subscriptionInfoBlockType !== 'hidden' && <BoltStatusWidget />}
 
                 {hasApps && (
-                    <InstallationGuideConnector hasPlatformApps={hasPlatformApps} platform={platform} />
+                    <InstallationGuideConnector
+                        hasPlatformApps={hasPlatformApps}
+                        platform={platform}
+                    />
                 )}
 
                 <BoltLinksWidget
                     hideGetLink={config.baseSettings.hideGetLinkButton}
-                    supportUrl={config.brandingSettings.supportUrl}
+                    supportUrl={hasSupport ? supportUrl : ''}
                 />
 
                 <RawKeysWidget isMobile={isMobile} />

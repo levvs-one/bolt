@@ -84,7 +84,6 @@ export async function seedSubscriptionSettings(prisma: PrismaClient) {
             customResponseHeaders: {
                 'profile-title': 'rwEncodeBase64:Remnawave',
                 'profile-update-interval': '12',
-                'support-url': 'https://dummy.docs.rw',
                 'profile-web-page-url': '{{SUBSCRIPTION_URL}}',
             },
         },

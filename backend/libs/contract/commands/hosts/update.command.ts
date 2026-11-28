@@ -9,7 +9,7 @@ import {
     MIHOMO_IP_VERSION,
 } from '../../constants';
 import {
-    HostAddressSchema,
+    HostDomainSchema,
     HostInternalSquadsSchema,
     HostMapperSchema,
     HostsSchema,
@@ -37,11 +37,11 @@ export namespace UpdateHostCommand {
             })
             .optional(),
         remark: z.string().min(1).max(100).optional(),
-        address: HostAddressSchema.optional(),
+        address: HostDomainSchema.optional(),
         port: z.int().optional(),
         path: z.string().nullish(),
-        sni: z.string().nullish(),
-        host: z.string().nullish(),
+        sni: HostDomainSchema.nullish(),
+        host: HostDomainSchema.nullish(),
         alpn: z.enum(ALPN).nullish(),
         fingerprint: z.string().nullish(),
         isDisabled: z.optional(z.boolean()),

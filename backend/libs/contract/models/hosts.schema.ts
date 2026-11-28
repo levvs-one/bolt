@@ -61,10 +61,10 @@ export const HostInternalSquadsSchema = z
     });
 
 /**
- * Адрес хоста в ссылке стоит между `@` и `:порт`. Вставленный из браузера адрес со схемой
- * или путём сломал бы её, поэтому они срезаются; части списка через запятую — каждая.
+ * Адрес, SNI и Host хоста попадают в ссылку как голые домены. Вставленные из браузера со
+ * схемой или путём, они сломали бы её, поэтому те срезаются; части списка через запятую — каждая.
  */
-export const HostAddressSchema = z.string().transform((address) =>
+export const HostDomainSchema = z.string().transform((address) =>
     address
         .split(',')
         .map((part) =>

@@ -8,7 +8,7 @@ import {
     SUBSCRIPTION_TEMPLATE_TYPE,
     MIHOMO_IP_VERSION,
 } from '../../constants';
-import { HostAddressSchema, HostInternalSquadsSchema, HostMapperSchema } from '../../models';
+import { HostDomainSchema, HostInternalSquadsSchema, HostMapperSchema } from '../../models';
 import { HostResponseSchema } from './host.response';
 
 export namespace CreateHostCommand {
@@ -29,11 +29,11 @@ export namespace CreateHostCommand {
         }),
         remark: z.string().min(1).max(100),
 
-        address: HostAddressSchema,
+        address: HostDomainSchema,
         port: z.int(),
         path: z.string().nullish(),
-        sni: z.string().nullish(),
-        host: z.string().nullish(),
+        sni: HostDomainSchema.nullish(),
+        host: HostDomainSchema.nullish(),
         alpn: z.enum(ALPN).nullish(),
         fingerprint: z.string().nullish(),
         isDisabled: z.optional(z.boolean().default(false)),

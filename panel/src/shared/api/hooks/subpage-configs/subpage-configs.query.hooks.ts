@@ -30,7 +30,7 @@ export const useGetSubscriptionPageConfig = createGetQueryHook({
         refetchOnMount: false,
         staleTime: sToMs(5)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Subscription Page Config')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetSubpageConfigs = createGetQueryHook({
@@ -41,7 +41,7 @@ export const useGetSubpageConfigs = createGetQueryHook({
         refetchOnMount: false,
         staleTime: sToMs(15)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Subscription Page Configs')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetSubpageConfigsTags = createGetQueryHook({
@@ -52,5 +52,5 @@ export const useGetSubpageConfigsTags = createGetQueryHook({
         refetchOnMount: true,
         staleTime: sToMs(30)
     },
-    errorHandler: (error) => errorHandler(error, 'Get SubpageConfigs Tags')
+    errorHandler: (error) => errorHandler(error)
 })

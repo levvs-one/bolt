@@ -37,7 +37,7 @@ export const useGetConfigProfiles = createGetQueryHook({
         refetchOnMount: true,
         staleTime: sToMs(5)
     },
-    errorHandler: (error) => errorHandler(error, 'Get All Config Profiles')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetConfigProfile = createGetQueryHook({
@@ -49,7 +49,7 @@ export const useGetConfigProfile = createGetQueryHook({
         refetchOnMount: true,
         staleTime: sToMs(30)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Config Profile')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetConfigProfileInbounds = createGetQueryHook({
@@ -61,7 +61,7 @@ export const useGetConfigProfileInbounds = createGetQueryHook({
         refetchOnMount: true,
         staleTime: sToMs(30)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Config Profile Inbounds')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetComputedConfigProfile = createGetQueryHook({
@@ -72,7 +72,7 @@ export const useGetComputedConfigProfile = createGetQueryHook({
     rQueryParams: {
         enabled: false
     },
-    errorHandler: (error) => errorHandler(error, 'Get Computed Config Profile')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetConfigProfilesTags = createGetQueryHook({
@@ -83,5 +83,5 @@ export const useGetConfigProfilesTags = createGetQueryHook({
         refetchOnMount: true,
         staleTime: sToMs(30)
     },
-    errorHandler: (error) => errorHandler(error, 'Get ConfigProfiles Tags')
+    errorHandler: (error) => errorHandler(error)
 })

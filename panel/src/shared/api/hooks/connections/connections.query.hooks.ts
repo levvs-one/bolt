@@ -30,7 +30,7 @@ export const useConnectionsByUserResult = createGetQueryHook({
     rQueryParams: {
         staleTime: sToMs(60)
     },
-    errorHandler: (error) => errorHandler(error, 'Connections By User Result')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useConnectionsByNodeResult = createGetQueryHook({
@@ -42,7 +42,7 @@ export const useConnectionsByNodeResult = createGetQueryHook({
     rQueryParams: {
         staleTime: sToMs(60)
     },
-    errorHandler: (error) => errorHandler(error, 'Connections By Node Result')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGeocheckByNodeResult = createGetQueryHook({
@@ -54,5 +54,5 @@ export const useGeocheckByNodeResult = createGetQueryHook({
     rQueryParams: {
         staleTime: sToMs(60)
     },
-    errorHandler: (error) => errorHandler(error, 'Geocheck By Node Result')
+    errorHandler: (error) => errorHandler(error)
 })

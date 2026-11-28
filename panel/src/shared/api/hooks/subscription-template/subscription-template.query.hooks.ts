@@ -31,7 +31,7 @@ export const useGetSubscriptionTemplate = createGetQueryHook({
         refetchOnMount: false,
         staleTime: sToMs(30)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Subscription Template')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetSubscriptionTemplates = createGetQueryHook({
@@ -42,7 +42,7 @@ export const useGetSubscriptionTemplates = createGetQueryHook({
         refetchOnMount: false,
         staleTime: sToMs(30)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Subscription Templates')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetSubscriptionTemplatesTags = createGetQueryHook({
@@ -53,5 +53,5 @@ export const useGetSubscriptionTemplatesTags = createGetQueryHook({
         refetchOnMount: true,
         staleTime: sToMs(30)
     },
-    errorHandler: (error) => errorHandler(error, 'Get SubscriptionTemplates Tags')
+    errorHandler: (error) => errorHandler(error)
 })

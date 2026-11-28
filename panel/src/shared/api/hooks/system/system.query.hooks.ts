@@ -58,7 +58,7 @@ export const useGetSystemStats = createGetQueryHook({
     queryParams: {
         tz: getUserTimezoneUtil()
     },
-    errorHandler: (error) => errorHandler(error, 'Get System Stats')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetBandwidthStats = createGetQueryHook({
@@ -74,7 +74,7 @@ export const useGetBandwidthStats = createGetQueryHook({
     queryParams: {
         tz: getUserTimezoneUtil()
     },
-    errorHandler: (error) => errorHandler(error, 'Get Bandwidth Stats')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetNodesStatisticsCommand = createGetQueryHook({
@@ -90,7 +90,7 @@ export const useGetNodesStatisticsCommand = createGetQueryHook({
     queryParams: {
         tz: getUserTimezoneUtil()
     },
-    errorHandler: (error) => errorHandler(error, 'Get Nodes Statistics')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetRemnawaveHealth = createGetQueryHook({
@@ -102,7 +102,7 @@ export const useGetRemnawaveHealth = createGetQueryHook({
         staleTime: sToMs(10),
         refetchInterval: sToMs(10)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Remnawave Health')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetNodesMetrics = createGetQueryHook({
@@ -114,7 +114,7 @@ export const useGetNodesMetrics = createGetQueryHook({
         staleTime: sToMs(30),
         refetchInterval: sToMs(30)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Nodes Metrics')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetRemnawaveMetadata = createGetQueryHook({
@@ -126,7 +126,7 @@ export const useGetRemnawaveMetadata = createGetQueryHook({
         refetchOnMount: false,
         staleTime: sToMs(3_600)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Remnawave Metadata')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetRecap = createGetQueryHook({
@@ -138,7 +138,7 @@ export const useGetRecap = createGetQueryHook({
         refetchOnMount: true,
         staleTime: sToMs(60)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Recap')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetHttpStats = createGetQueryHook({
@@ -149,5 +149,5 @@ export const useGetHttpStats = createGetQueryHook({
         placeholderData: keepPreviousData,
         refetchOnMount: true
     },
-    errorHandler: (error) => errorHandler(error, 'Get Http Stats')
+    errorHandler: (error) => errorHandler(error)
 })

@@ -53,7 +53,7 @@ export const useGetUserById = createGetQueryHook({
         staleTime: sToMs(3),
         refetchInterval: sToMs(35)
     },
-    errorHandler: (error) => errorHandler(error, 'Get User By User ID')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetUsers = createGetQueryHook({
@@ -67,7 +67,7 @@ export const useGetUsers = createGetQueryHook({
         placeholderData: keepPreviousData,
         refetchOnMount: true
     },
-    errorHandler: (error) => errorHandler(error, 'Get All Users')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetUserTags = createGetQueryHook({
@@ -78,7 +78,7 @@ export const useGetUserTags = createGetQueryHook({
         staleTime: sToMs(15),
         refetchInterval: sToMs(15)
     },
-    errorHandler: (error) => errorHandler(error, 'Get User Tags')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetUserAccessibleNodes = createGetQueryHook({
@@ -89,7 +89,7 @@ export const useGetUserAccessibleNodes = createGetQueryHook({
     rQueryParams: {
         staleTime: sToMs(60)
     },
-    errorHandler: (error) => errorHandler(error, 'Get User Accessible Nodes')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetUserSubscriptionRequestHistory = createGetQueryHook({
@@ -100,7 +100,7 @@ export const useGetUserSubscriptionRequestHistory = createGetQueryHook({
     rQueryParams: {
         staleTime: sToMs(60)
     },
-    errorHandler: (error) => errorHandler(error, 'Get User Subscription Request History')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetConnectionKeysByUserId = createGetQueryHook({
@@ -111,7 +111,7 @@ export const useGetConnectionKeysByUserId = createGetQueryHook({
     rQueryParams: {
         staleTime: sToMs(4)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Connection Keys By User ID')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetUserMetadata = createGetQueryHook({

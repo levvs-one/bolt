@@ -36,7 +36,7 @@ export const useGetInfraProviders = createGetQueryHook({
         refetchOnMount: true,
         staleTime: sToMs(30)
     },
-    errorHandler: (error) => errorHandler(error, 'Get All Infra Providers')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetInfraProvider = createGetQueryHook({
@@ -49,7 +49,7 @@ export const useGetInfraProvider = createGetQueryHook({
         staleTime: sToMs(30),
         placeholderData: keepPreviousData
     },
-    errorHandler: (error) => errorHandler(error, 'Get Infra Provider')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetInfraBillingHistoryRecords = createGetQueryHook({
@@ -64,7 +64,7 @@ export const useGetInfraBillingHistoryRecords = createGetQueryHook({
         placeholderData: keepPreviousData,
         refetchOnMount: true
     },
-    errorHandler: (error) => errorHandler(error, 'Get Infra Billing History Records')
+    errorHandler: (error) => errorHandler(error)
 })
 
 const HISTORY_RECORDS_PAGE_SIZE = 100
@@ -89,7 +89,7 @@ export const useGetInfraBillingHistoryRecordsInfinite = (size = HISTORY_RECORDS_
                 }
                 return result.data.response
             } catch (error) {
-                errorHandler(error, 'Get Infra Billing History Records (infinite)')
+                errorHandler(error)
                 throw error
             }
         },
@@ -110,5 +110,5 @@ export const useGetInfraBillingNodes = createGetQueryHook({
         staleTime: sToMs(30),
         placeholderData: keepPreviousData
     },
-    errorHandler: (error) => errorHandler(error, 'Get All Infra Billing Nodes')
+    errorHandler: (error) => errorHandler(error)
 })

@@ -53,7 +53,7 @@ export const useGetStatsNodesUsage = createGetQueryHook({
     rQueryParams: {
         staleTime: sToMs(60)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Nodes Usage By Range')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetStatsUserUsage = createGetQueryHook({
@@ -66,7 +66,7 @@ export const useGetStatsUserUsage = createGetQueryHook({
     rQueryParams: {
         staleTime: sToMs(30)
     },
-    errorHandler: (error) => errorHandler(error, 'Get User Usage By Range')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetStatsNodeUsersUsage = createGetQueryHook({
@@ -79,7 +79,7 @@ export const useGetStatsNodeUsersUsage = createGetQueryHook({
     rQueryParams: {
         staleTime: sToMs(60)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Node Users Usage By Range')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetStatsNodesUsersUsage = createBodyQueryHook({
@@ -93,7 +93,7 @@ export const useGetStatsNodesUsersUsage = createBodyQueryHook({
     rQueryParams: {
         staleTime: sToMs(60)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Nodes Users Usage By Range')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetInternalSquadUsage = createGetQueryHook({
@@ -106,7 +106,7 @@ export const useGetInternalSquadUsage = createGetQueryHook({
     rQueryParams: {
         staleTime: sToMs(60)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Internal Squad Users Usage By Range')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetInternalSquadUsageInfinite = createGetInfiniteQueryHook({
@@ -125,5 +125,5 @@ export const useGetInternalSquadUsageInfinite = createGetInfiniteQueryHook({
         staleTime: sToMs(60),
         refetchOnMount: true
     },
-    errorHandler: (error) => errorHandler(error, 'Get Internal Squad Usage (infinite)')
+    errorHandler: (error) => errorHandler(error)
 })

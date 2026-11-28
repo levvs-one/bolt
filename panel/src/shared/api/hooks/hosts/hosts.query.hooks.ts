@@ -24,7 +24,7 @@ export const useGetHosts = createGetQueryHook({
     rQueryParams: {
         refetchOnMount: true
     },
-    errorHandler: (error) => errorHandler(error, 'Get All Hosts')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetHostTags = createGetQueryHook({
@@ -37,7 +37,7 @@ export const useGetHostTags = createGetQueryHook({
         refetchInterval: sToMs(60),
         placeholderData: false
     },
-    errorHandler: (error) => errorHandler(error, 'Get All Host Tags')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetHost = createGetQueryHook({
@@ -46,5 +46,5 @@ export const useGetHost = createGetQueryHook({
     routeParamsSchema: GetHostCommand.RequestParamSchema,
     getQueryKey: ({ route }) => hostsQueryKeys.getHost(route!).queryKey,
     rQueryParams: {},
-    errorHandler: (error) => errorHandler(error, 'Get Host')
+    errorHandler: (error) => errorHandler(error)
 })

@@ -19,5 +19,5 @@ export const useGetSubscriptionSettings = createGetQueryHook({
         refetchOnMount: false,
         staleTime: sToMs(30)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Subscription Settings')
+    errorHandler: (error) => errorHandler(error)
 })

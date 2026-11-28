@@ -32,7 +32,7 @@ export const useGetExternalSquads = createGetQueryHook({
         staleTime: sToMs(30)
     },
 
-    errorHandler: (error) => errorHandler(error, 'Get All External Squads')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetExternalSquad = createGetQueryHook({
@@ -44,7 +44,7 @@ export const useGetExternalSquad = createGetQueryHook({
         refetchOnMount: false,
         staleTime: sToMs(30)
     },
-    errorHandler: (error) => errorHandler(error, 'Get External Squad')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetExternalSquadsTags = createGetQueryHook({
@@ -55,5 +55,5 @@ export const useGetExternalSquadsTags = createGetQueryHook({
         refetchOnMount: true,
         staleTime: sToMs(30)
     },
-    errorHandler: (error) => errorHandler(error, 'Get ExternalSquads Tags')
+    errorHandler: (error) => errorHandler(error)
 })

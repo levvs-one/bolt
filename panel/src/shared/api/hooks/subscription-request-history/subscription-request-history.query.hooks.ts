@@ -35,7 +35,7 @@ export const useGetSubscriptionRequestHistory = createGetQueryHook({
         placeholderData: keepPreviousData,
         refetchOnMount: true
     },
-    errorHandler: (error) => errorHandler(error, 'Get Subscription Request History')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetSubscriptionRequestHistoryStats = createGetQueryHook({
@@ -48,5 +48,5 @@ export const useGetSubscriptionRequestHistoryStats = createGetQueryHook({
         staleTime: STALE_TIME,
         refetchInterval: REFETCH_INTERVAL
     },
-    errorHandler: (error) => errorHandler(error, 'Get Subscription Request History Stats')
+    errorHandler: (error) => errorHandler(error)
 })

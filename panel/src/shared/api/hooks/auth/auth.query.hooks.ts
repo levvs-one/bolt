@@ -24,7 +24,7 @@ export const useGetAuthStatus = createGetQueryHook({
         refetchOnMount: false,
         placeholderData: keepPreviousData
     },
-    errorHandler: (error) => errorHandler(error, 'Authentication Error')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const usePasskeyAuthenticationOptions = createGetQueryHook({
@@ -34,5 +34,5 @@ export const usePasskeyAuthenticationOptions = createGetQueryHook({
     rQueryParams: {
         enabled: false
     },
-    errorHandler: (error) => errorHandler(error, 'Authentication Error')
+    errorHandler: (error) => errorHandler(error)
 })

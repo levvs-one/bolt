@@ -47,7 +47,7 @@ export const useGetNodePlugin = createGetQueryHook({
         refetchOnMount: false,
         staleTime: sToMs(5)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Node Plugin')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetNodePlugins = createGetQueryHook({
@@ -58,7 +58,7 @@ export const useGetNodePlugins = createGetQueryHook({
         refetchOnMount: false,
         staleTime: sToMs(15)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Node Plugins')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetTorrentBlockerReports = createGetQueryHook({
@@ -72,7 +72,7 @@ export const useGetTorrentBlockerReports = createGetQueryHook({
         placeholderData: keepPreviousData,
         refetchOnMount: true
     },
-    errorHandler: (error) => errorHandler(error, 'Get Torrent Blocker Reports')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetTorrentBlockerStats = createGetQueryHook({
@@ -83,7 +83,7 @@ export const useGetTorrentBlockerStats = createGetQueryHook({
         refetchOnMount: true,
         staleTime: sToMs(30)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Torrent Blocker Reports Stats')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetSharedLists = createGetQueryHook({
@@ -94,7 +94,7 @@ export const useGetSharedLists = createGetQueryHook({
         refetchOnMount: false,
         staleTime: sToMs(15)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Shared Lists')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetSharedList = createGetQueryHook({
@@ -106,7 +106,7 @@ export const useGetSharedList = createGetQueryHook({
         refetchOnMount: true,
         staleTime: sToMs(5)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Shared List')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetNodePluginsTags = createGetQueryHook({
@@ -117,5 +117,5 @@ export const useGetNodePluginsTags = createGetQueryHook({
         refetchOnMount: true,
         staleTime: sToMs(30)
     },
-    errorHandler: (error) => errorHandler(error, 'Get NodePlugins Tags')
+    errorHandler: (error) => errorHandler(error)
 })

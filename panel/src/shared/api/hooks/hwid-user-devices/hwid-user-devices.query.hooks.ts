@@ -37,7 +37,7 @@ export const useGetUserHwidDevices = createGetQueryHook({
     rQueryParams: {
         refetchInterval: sToMs(60)
     },
-    errorHandler: (error) => errorHandler(error, 'Get User HWIDs and Devices')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetHwidDevices = createGetQueryHook({
@@ -51,7 +51,7 @@ export const useGetHwidDevices = createGetQueryHook({
         placeholderData: keepPreviousData,
         refetchOnMount: true
     },
-    errorHandler: (error) => errorHandler(error, 'Get All HWIDs')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetHwidDevicesStats = createGetQueryHook({
@@ -63,7 +63,7 @@ export const useGetHwidDevicesStats = createGetQueryHook({
         staleTime: STALE_TIME,
         refetchInterval: REFETCH_INTERVAL
     },
-    errorHandler: (error) => errorHandler(error, 'Get HWIDs Devices Stats')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetTopUsersByHwidDevices = createGetQueryHook({
@@ -76,5 +76,5 @@ export const useGetTopUsersByHwidDevices = createGetQueryHook({
         staleTime: STALE_TIME,
         refetchInterval: REFETCH_INTERVAL
     },
-    errorHandler: (error) => errorHandler(error, 'Get Top Users by HWIDs Devices')
+    errorHandler: (error) => errorHandler(error)
 })

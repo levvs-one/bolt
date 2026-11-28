@@ -21,7 +21,7 @@ export const useGetApiTokens = createGetQueryHook({
         placeholderData: keepPreviousData,
         refetchOnMount: true
     },
-    errorHandler: (error) => errorHandler(error, 'Get All Api Tokens')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetScopes = createGetQueryHook({
@@ -29,5 +29,5 @@ export const useGetScopes = createGetQueryHook({
     responseSchema: GetApiTokenScopesCommand.ResponseSchema,
     getQueryKey: () => apiTokensQueryKeys.getApiTokenScopes.queryKey,
     rQueryParams: {},
-    errorHandler: (error) => errorHandler(error, 'Get Api Token Scopes')
+    errorHandler: (error) => errorHandler(error)
 })

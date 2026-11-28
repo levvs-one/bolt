@@ -23,7 +23,7 @@ export const useGetNodeIntegration = createGetQueryHook({
         refetchOnMount: true,
         staleTime: sToMs(5)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Node Integration')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetNodeIntegrations = createGetQueryHook({
@@ -34,5 +34,5 @@ export const useGetNodeIntegrations = createGetQueryHook({
         refetchOnMount: false,
         staleTime: sToMs(15)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Node Integrations')
+    errorHandler: (error) => errorHandler(error)
 })

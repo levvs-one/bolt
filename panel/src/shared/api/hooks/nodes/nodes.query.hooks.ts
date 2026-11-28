@@ -38,7 +38,7 @@ export const useGetNodes = createGetQueryHook({
         refetchOnMount: true,
         staleTime: sToMs(5)
     },
-    errorHandler: (error) => errorHandler(error, 'Get All Nodes')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetNode = createGetQueryHook({
@@ -51,7 +51,7 @@ export const useGetNode = createGetQueryHook({
         staleTime: sToMs(5),
         refetchInterval: sToMs(5)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Node')
+    errorHandler: (error) => errorHandler(error)
 })
 export const useGetNodeSecretKey = createGetQueryHook({
     endpoint: GetNodeSecretKeyCommand.TSQ_url,
@@ -64,7 +64,7 @@ export const useGetNodeSecretKey = createGetQueryHook({
         refetchInterval: sToMs(5)
     },
 
-    errorHandler: (error) => errorHandler(error, 'Get PubKey')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetNodesTags = createGetQueryHook({
@@ -74,7 +74,7 @@ export const useGetNodesTags = createGetQueryHook({
     rQueryParams: {
         staleTime: 0
     },
-    errorHandler: (error) => errorHandler(error, 'Get All Nodes Tags')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetNodeMetadata = createGetQueryHook({

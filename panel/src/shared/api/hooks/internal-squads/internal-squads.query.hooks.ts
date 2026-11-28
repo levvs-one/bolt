@@ -38,7 +38,7 @@ export const useGetInternalSquads = createGetQueryHook({
         staleTime: sToMs(5)
     },
 
-    errorHandler: (error) => errorHandler(error, 'Get All Internal Squads')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetInternalSquad = createGetQueryHook({
@@ -50,7 +50,7 @@ export const useGetInternalSquad = createGetQueryHook({
         refetchOnMount: true,
         staleTime: sToMs(30)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Internal Squad')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetInternalSquadAccessibleNodes = createGetQueryHook({
@@ -62,7 +62,7 @@ export const useGetInternalSquadAccessibleNodes = createGetQueryHook({
     rQueryParams: {
         staleTime: sToMs(15)
     },
-    errorHandler: (error) => errorHandler(error, 'Get Internal Squad Accessible Nodes')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetInternalSquadsTags = createGetQueryHook({
@@ -73,5 +73,5 @@ export const useGetInternalSquadsTags = createGetQueryHook({
         refetchOnMount: true,
         staleTime: sToMs(30)
     },
-    errorHandler: (error) => errorHandler(error, 'Get InternalSquads Tags')
+    errorHandler: (error) => errorHandler(error)
 })

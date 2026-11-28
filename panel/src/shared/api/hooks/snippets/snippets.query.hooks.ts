@@ -19,5 +19,5 @@ export const useGetSnippets = createGetQueryHook({
         refetchOnMount: true,
         staleTime: sToMs(30)
     },
-    errorHandler: (error) => errorHandler(error, 'Get All Snippets')
+    errorHandler: (error) => errorHandler(error)
 })

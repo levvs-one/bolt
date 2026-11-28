@@ -22,7 +22,7 @@ export const usePasskeyRegistrationOptions = createGetQueryHook({
     rQueryParams: {
         enabled: false
     },
-    errorHandler: (error) => errorHandler(error, 'Get Passkey Registration Options')
+    errorHandler: (error) => errorHandler(error)
 })
 
 export const useGetPasskeys = createGetQueryHook({
@@ -32,5 +32,5 @@ export const useGetPasskeys = createGetQueryHook({
     rQueryParams: {
         refetchOnMount: false
     },
-    errorHandler: (error) => errorHandler(error, 'Get All Passkeys')
+    errorHandler: (error) => errorHandler(error)
 })

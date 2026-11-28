@@ -17,6 +17,8 @@ export namespace GetSubscriptionsCommand {
     export const RequestQuerySchema = z.object({
         start: z.coerce
             .number()
+            .int()
+            .min(0)
             .default(0)
             .describe('Start index (offset) of the users to return, default is 0'),
         size: z.coerce

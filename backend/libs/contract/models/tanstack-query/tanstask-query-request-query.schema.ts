@@ -6,6 +6,8 @@ import { TanstackQuerySortingSchema } from './tanstask-query-sorting.schema';
 export const TanstackQueryRequestQuerySchema = z.object({
     start: z.coerce
         .number()
+        .int()
+        .min(0)
         .default(0)
         .describe('Start index (offset) of the results to return, default is 0'),
     size: z.coerce

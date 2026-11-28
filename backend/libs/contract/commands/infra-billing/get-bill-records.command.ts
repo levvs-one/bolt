@@ -18,6 +18,8 @@ export namespace GetInfraBillingRecordsCommand {
     export const RequestQuerySchema = z.object({
         start: z.coerce
             .number()
+            .int()
+            .min(0)
             .default(0)
             .describe(
                 'Start index (offset) of the billing history records to return, default is 0',

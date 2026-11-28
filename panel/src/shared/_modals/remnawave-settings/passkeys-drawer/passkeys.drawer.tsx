@@ -3,7 +3,6 @@ import {
     ActionIcon,
     Button,
     Center,
-    Code,
     DataList,
     Group,
     Stack,
@@ -103,19 +102,7 @@ export const PasskeysDrawer = NiceModal.create(() => {
             } = await getPasskeyRegistrationOptions()
 
             if (isError) {
-                modals.open({
-                    title: 'Request Failed',
-                    centered: true,
-                    children: (
-                        <Stack gap="md">
-                            <Code p="md">
-                                <Text c="red.1" fw={500} size="sm">
-                                    {error.message}
-                                </Text>
-                            </Code>
-                        </Stack>
-                    )
-                })
+                notifications.show({ message: error.message, color: 'red' })
 
                 return
             }
@@ -133,25 +120,21 @@ export const PasskeysDrawer = NiceModal.create(() => {
             if (error instanceof Error) {
                 if (error.name === 'NotAllowedError') {
                     notifications.show({
-                        title: 'Passkey Registration',
                         message: t('bolt.text.registration-cancelled'),
                         color: 'red'
                     })
                 } else if (error.name === 'NotSupportedError') {
                     notifications.show({
-                        title: 'Passkey Registration',
                         message: t('bolt.text.passkey-unsupported'),
                         color: 'red'
                     })
                 } else if (error.name === 'InvalidStateError') {
                     notifications.show({
-                        title: 'Passkey Registration',
                         message: t('bolt.text.device-registered'),
                         color: 'red'
                     })
                 } else {
                     notifications.show({
-                        title: 'Passkey Registration Error',
                         message: error.message || 'Unknown error occurred',
                         color: 'red'
                     })
@@ -159,7 +142,6 @@ export const PasskeysDrawer = NiceModal.create(() => {
             } else {
                 consola.error(error)
                 notifications.show({
-                    title: 'Passkey Registration Error',
                     message: t('bolt.text.unexpected-error'),
                     color: 'red'
                 })

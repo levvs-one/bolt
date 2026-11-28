@@ -52,13 +52,11 @@ export const PasskeyLoginButtonFeature = (props: IProps) => {
             if (error instanceof Error) {
                 if (error.name === 'NotAllowedError') {
                     notifications.show({
-                        title: 'Passkey Authentication',
                         message: t('bolt.text.auth-cancelled'),
                         color: 'yellow'
                     })
                 } else if (error.name === 'NotSupportedError') {
                     notifications.show({
-                        title: 'Passkey Authentication',
                         message: t('bolt.text.passkey-unsupported'),
                         color: 'red'
                     })

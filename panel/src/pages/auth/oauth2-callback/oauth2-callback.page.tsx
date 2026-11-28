@@ -30,7 +30,6 @@ export const Oauth2CallbackPage = () => {
             },
             onError: (error) => {
                 notifications.show({
-                    title: 'OAuth2 Callback',
                     message: error.message,
                     color: 'red'
                 })

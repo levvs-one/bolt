@@ -16,7 +16,8 @@ export function AlpnOption() {
             key={form.key('alpn')}
             placeholder="h2"
             w="100%"
-            {...rowControl}
+            aria-labelledby={rowControl.labelId}
+            id={rowControl.id}
             {...form.getInputProps('alpn')}
         />
     )

@@ -13,7 +13,8 @@ function BooleanOption(props: { name: string }) {
             color="teal.8"
             key={form.key(props.name)}
             size="md"
-            {...rowControl}
+            aria-labelledby={rowControl.labelId}
+            id={rowControl.id}
             {...form.getInputProps(props.name, { type: 'checkbox' })}
         />
     )

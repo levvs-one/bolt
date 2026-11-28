@@ -59,7 +59,8 @@ export function InternalSquadsOption() {
             )}
             searchable
             w="100%"
-            {...rowControl}
+            aria-labelledby={rowControl.labelId}
+            id={rowControl.id}
             {...form.getInputProps('internalSquads.squads')}
         />
     )

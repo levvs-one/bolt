@@ -15,7 +15,8 @@ export function SniOption() {
             rightSection={patternHoverCard(true, true, true)}
             rightSectionPointerEvents="auto"
             w="100%"
-            {...rowControl}
+            aria-labelledby={rowControl.labelId}
+            id={rowControl.id}
             {...form.getInputProps('sni')}
         />
     )

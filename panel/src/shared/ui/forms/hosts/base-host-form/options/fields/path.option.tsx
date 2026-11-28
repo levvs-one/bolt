@@ -13,7 +13,8 @@ export function PathOption() {
             key={form.key('path')}
             placeholder="/ws"
             w="100%"
-            {...rowControl}
+            aria-labelledby={rowControl.labelId}
+            id={rowControl.id}
             {...form.getInputProps('path')}
         />
     )

@@ -12,7 +12,8 @@ export function PinnedPeerCertSha256Option() {
         <TextInput
             key={form.key('pinnedPeerCertSha256')}
             w="100%"
-            {...rowControl}
+            aria-labelledby={rowControl.labelId}
+            id={rowControl.id}
             {...form.getInputProps('pinnedPeerCertSha256')}
         />
     )

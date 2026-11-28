@@ -12,7 +12,8 @@ export function VerifyPeerCertByNameOption() {
         <TextInput
             key={form.key('verifyPeerCertByName')}
             w="100%"
-            {...rowControl}
+            aria-labelledby={rowControl.labelId}
+            id={rowControl.id}
             {...form.getInputProps('verifyPeerCertByName')}
         />
     )

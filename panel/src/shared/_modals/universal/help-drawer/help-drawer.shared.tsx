@@ -32,7 +32,7 @@ export const HelpDrawerShared = NiceModal.create((props: IProps) => {
     const { t, i18n } = useTranslation()
 
     const modal = useModal()
-    const { modalProps } = useNiceMantineModal({ modal })
+    const { modalProps } = useNiceMantineModal({ modal, drawer: true })
 
     const [content, setContent] = useState('')
     const [loading, setLoading] = useState(false)

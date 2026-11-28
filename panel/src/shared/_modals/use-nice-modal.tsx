@@ -76,8 +76,9 @@ export function useNiceMantineModal(props: IProps) {
         return () => unregister(modal.id)
     }, [modal.visible, modal.id])
 
+    // У Drawer нет fullScreen: проп ушёл бы в DOM и React ругался бы при каждом открытии.
     const modalProps = {
-        fullScreen: isMobile,
+        ...(props.drawer ? {} : { fullScreen: isMobile }),
         opened: entered && modal.visible,
         closeOnEscape: false,
         'data-nice-modal': modal.id,

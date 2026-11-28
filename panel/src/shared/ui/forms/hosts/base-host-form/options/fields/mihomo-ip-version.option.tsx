@@ -18,7 +18,8 @@ export function MihomoIpVersionOption() {
             }))}
             key={form.key('mihomoIpVersion')}
             w="100%"
-            {...rowControl}
+            aria-labelledby={rowControl.labelId}
+            id={rowControl.id}
             {...form.getInputProps('mihomoIpVersion')}
         />
     )

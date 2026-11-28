@@ -51,7 +51,8 @@ export function NodesOption() {
             )}
             searchable
             w="100%"
-            {...rowControl}
+            aria-labelledby={rowControl.labelId}
+            id={rowControl.id}
             {...form.getInputProps('nodes')}
         />
     )

@@ -15,7 +15,8 @@ export function HostOption() {
             rightSection={patternHoverCard(true, false, true)}
             rightSectionPointerEvents="auto"
             w="100%"
-            {...rowControl}
+            aria-labelledby={rowControl.labelId}
+            id={rowControl.id}
             {...form.getInputProps('host')}
         />
     )

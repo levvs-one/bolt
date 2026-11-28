@@ -15,7 +15,8 @@ export function ServerDescriptionOption() {
             key={form.key('serverDescription')}
             placeholder={t('base-host-form.server-description-placeholder')}
             w="100%"
-            {...rowControl}
+            aria-labelledby={rowControl.labelId}
+            id={rowControl.id}
             {...form.getInputProps('serverDescription')}
         />
     )

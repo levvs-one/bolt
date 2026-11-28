@@ -12,7 +12,8 @@ export function VlessRouteIdOption() {
         <NumberInput
             key={form.key('vlessRouteId')}
             w="100%"
-            {...rowControl}
+            aria-labelledby={rowControl.labelId}
+            id={rowControl.id}
             {...form.getInputProps('vlessRouteId')}
             allowDecimal={false}
             allowNegative={false}

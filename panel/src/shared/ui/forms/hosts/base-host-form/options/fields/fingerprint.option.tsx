@@ -19,7 +19,8 @@ export function FingerprintOption() {
             placeholder="chrome"
             rightSection={<PiCaretDown size={16} />}
             w="100%"
-            {...rowControl}
+            aria-labelledby={rowControl.labelId}
+            id={rowControl.id}
             {...form.getInputProps('fingerprint')}
         />
     )

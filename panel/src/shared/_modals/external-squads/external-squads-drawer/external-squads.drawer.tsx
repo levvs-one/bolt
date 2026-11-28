@@ -68,7 +68,7 @@ export const ExternalSquadsDrawer = NiceModal.create((props: IProps) => {
     const { uuid } = props
 
     const modal = useModal()
-    const { modalProps } = useNiceMantineModal({ modal })
+    const { modalProps } = useNiceMantineModal({ modal, drawer: true })
 
     const { t } = useTranslation()
 

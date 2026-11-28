@@ -19,7 +19,8 @@ export function XrayJsonTemplateUuidOption() {
             key={form.key('xrayJsonTemplateUuid')}
             placeholder={t('base-host-form.select-a-xray-json-template')}
             w="100%"
-            {...rowControl}
+            aria-labelledby={rowControl.labelId}
+            id={rowControl.id}
             {...form.getInputProps('xrayJsonTemplateUuid')}
         />
     )

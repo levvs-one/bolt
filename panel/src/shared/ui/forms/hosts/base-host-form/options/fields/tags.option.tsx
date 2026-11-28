@@ -19,7 +19,8 @@ export function TagsOption() {
             placeholder={t('bolt.text.tags-placeholder')}
             splitChars={[',', ' ', ';']}
             w="100%"
-            {...rowControl}
+            aria-labelledby={rowControl.labelId}
+            id={rowControl.id}
             {...tagsInputProps}
             error={
                 Object.keys(form.errors)

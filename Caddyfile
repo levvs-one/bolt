@@ -10,8 +10,16 @@
 	reverse_proxy bolt-subscription-page:3010
 
 	# Пока страница подписки не запущена, ссылки из панели отдают подписку напрямую из Bolt.
+	# Только когда до неё не достучаться: соединения, которые она рвёт сама (сканеры,
+	# запрещённые клиенты), в панель уходить не должны.
+	@unreachable expression `{err.message}.contains("dial")`
 	handle_errors 502 {
-		rewrite * /api/sub{http.request.orig_uri}
-		reverse_proxy bolt:{$APP_PORT}
+		handle @unreachable {
+			rewrite * /api/sub{http.request.orig_uri}
+			reverse_proxy bolt:{$APP_PORT}
+		}
+		handle {
+			respond 502
+		}
 	}
 }

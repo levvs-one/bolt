@@ -59,3 +59,19 @@ export const HostInternalSquadsSchema = z
         error: 'At least one internal squad is required in ALLOW_ONLY mode',
         path: ['squads'],
     });
+
+/**
+ * Адрес хоста в ссылке стоит между `@` и `:порт`. Вставленный из браузера адрес со схемой
+ * или путём сломал бы её, поэтому они срезаются; части списка через запятую — каждая.
+ */
+export const HostAddressSchema = z.string().transform((address) =>
+    address
+        .split(',')
+        .map((part) =>
+            part
+                .trim()
+                .replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
+                .replace(/\/.*$/, ''),
+        )
+        .join(','),
+);

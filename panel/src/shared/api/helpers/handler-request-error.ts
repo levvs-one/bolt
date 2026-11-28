@@ -1,12 +1,31 @@
 import { isAxiosError } from 'axios'
 import { consola } from 'consola/browser'
+import i18n from 'i18next'
 import { ZodError } from 'zod'
+
+// Ответ валидации без кода ошибки: так его отдаёт ZodValidationPipe бэкенда.
+const VALIDATION_FAILED_MESSAGE = 'Validation failed'
+
+/**
+ * Текст ошибки на языке панели по коду бэкенда. Для кода без перевода (английский,
+ * новый код из upstream) остаётся текст бэкенда.
+ */
+function translateApiError(data: { errorCode?: string; message?: string } | undefined) {
+    const message = data?.message || 'Request failed'
+    if (data?.errorCode) {
+        return i18n.t(`bolt.api-errors.${data.errorCode}`, { defaultValue: message })
+    }
+    if (message === VALIDATION_FAILED_MESSAGE) {
+        return i18n.t('bolt.api-errors.validation', { defaultValue: message })
+    }
+    return message
+}
 
 /** Handle request errors */
 export function handleRequestError(error: unknown): never {
     if (isAxiosError(error)) {
         const errorData = error.response?.data
-        const enhancedError = new Error(errorData?.message || 'Request failed')
+        const enhancedError = new Error(translateApiError(errorData))
         enhancedError.cause = errorData
         throw enhancedError
     }

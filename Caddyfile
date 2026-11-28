@@ -8,4 +8,10 @@
 {$SUBSCRIPTION_DOMAIN} {
 	encode zstd gzip
 	reverse_proxy bolt-subscription-page:3010
+
+	# Пока страница подписки не запущена, ссылки из панели отдают подписку напрямую из Bolt.
+	handle_errors 502 {
+		rewrite * /api/sub{http.request.orig_uri}
+		reverse_proxy bolt:{$APP_PORT}
+	}
 }

@@ -32,7 +32,12 @@ export namespace CreateUserCommand {
             .default(USERS_STATUS.ACTIVE)
             .optional()
             .describe('Optional. User account status. Defaults to ACTIVE.'),
-        shortUuid: z.string().optional().describe('Optional. Short UUID identifier for the user.'),
+        // Короткий UUID — последний сегмент ссылки подписки: «/», «?», «#» и пробел её ломают.
+        shortUuid: z
+            .string()
+            .regex(/^[\w.~-]+$/, 'Short UUID can only contain letters, numbers and - _ . ~')
+            .optional()
+            .describe('Optional. Short UUID identifier for the user.'),
         trojanPassword: z
             .string()
             .min(8, 'Trojan password must be at least 8 characters')

@@ -59,8 +59,9 @@ interface IProps {
 export function QrCodeBuilder({ data, title }: IProps) {
     const { t } = useTranslation()
 
-    const [fgColor, setFgColor] = useState('#3CC9DB')
-    const [bgColor, setBgColor] = useState('#161B22')
+    // По умолчанию тёмный на белом: светлый код на тёмном фоне не читают многие сканеры.
+    const [fgColor, setFgColor] = useState('#1D1D1F')
+    const [bgColor, setBgColor] = useState('#FFFFFF')
     const [copying, setCopying] = useState(false)
     const [downloading, setDownloading] = useState(false)
 

@@ -11,15 +11,20 @@ import {
     Text,
     Title
 } from '@mantine/core'
-import { IconCheck, IconCopy, IconKey, IconQrcode } from '@tabler/icons-react'
 import { modals } from '@mantine/modals'
+import { IconCheck, IconCopy, IconKey, IconQrcode } from '@tabler/icons-react'
 import { renderSVG } from 'uqr'
 
-import { useSubscription } from '@entities/subscription-info-store'
-import { vibrate } from '@shared/utils/vibrate'
 import { useTranslation } from '@shared/hooks'
+import { vibrate } from '@shared/utils/vibrate'
+
+import { useSubscription } from '@entities/subscription-info-store'
 
 import classes from './raw-keys.module.css'
+
+// QR всегда тёмный на белом: светлый код на тёмном фоне не читают многие сканеры.
+const QR_DARK = '#1d1d1f'
+const QR_LIGHT = '#ffffff'
 
 interface ParsedLink {
     fullLink: string
@@ -61,8 +66,8 @@ export const RawKeysWidget = ({ isMobile }: IProps) => {
 
     const handleShowQr = (link: ParsedLink) => {
         const qrCode = renderSVG(link.fullLink, {
-            whiteColor: '#161B22',
-            blackColor: '#22d3ee'
+            whiteColor: QR_LIGHT,
+            blackColor: QR_DARK
         })
 
         modals.open({

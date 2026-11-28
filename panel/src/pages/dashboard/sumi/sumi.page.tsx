@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 
 import { instance } from '@shared/api/axios'
+import { requestErrorMessage } from '@shared/api/helpers'
 import { useGetHosts, useGetInternalSquads, useGetNodes } from '@shared/api/hooks'
 import { queryClient } from '@shared/api/query-client'
 import { BoltGroup, BoltRow } from '@shared/ui/bolt-list'
@@ -142,8 +143,9 @@ export function SumiPage() {
             setDraft(null)
             setRoutingText(null)
             notifications.show({ message: t('bolt.sumi.saved') })
+        } catch (error) {
+            notifications.show({ message: requestErrorMessage(error), color: 'red' })
         } finally {
-            // Причину отказа показывает уведомлением общий обработчик axios.
             setIsSaving(false)
         }
     }

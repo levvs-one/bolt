@@ -1,10 +1,12 @@
 import { NumberInput, Stack, Switch, TextInput } from '@mantine/core'
+import { notifications } from '@mantine/notifications'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { TbAntenna, TbKey } from 'react-icons/tb'
 import { z } from 'zod'
 
 import { instance } from '@shared/api/axios'
+import { requestErrorMessage } from '@shared/api/helpers'
 import { queryClient } from '@shared/api/query-client'
 import { BoltGroup, BoltRow } from '@shared/ui/bolt-list'
 import { compactBytesUtil } from '@shared/utils/bytes'
@@ -44,8 +46,12 @@ export function UserSumiGroup({ userId }: IProps) {
     if (!sumi) return null
 
     const update = async (patch: Partial<TUserSumi>) => {
-        const response = await instance.patch(userSumiUrl(userId), patch)
-        queryClient.setQueryData(queryKey, UserSumiSchema.parse(response.data.response))
+        try {
+            const response = await instance.patch(userSumiUrl(userId), patch)
+            queryClient.setQueryData(queryKey, UserSumiSchema.parse(response.data.response))
+        } catch (error) {
+            notifications.show({ message: requestErrorMessage(error), color: 'red' })
+        }
     }
 
     if (!sumi.enabled) {

@@ -21,6 +21,14 @@ export function translateApiError(data: { errorCode?: string; message?: string }
     return message
 }
 
+/** Текст для уведомления о любой ошибке запроса: без ответа сервера — общий. */
+export function requestErrorMessage(error: unknown) {
+    if (isAxiosError(error) && error.response) {
+        return translateApiError(error.response.data)
+    }
+    return i18n.t('bolt.toast.unknown-error')
+}
+
 /** Handle request errors */
 export function handleRequestError(error: unknown): never {
     if (isAxiosError(error)) {

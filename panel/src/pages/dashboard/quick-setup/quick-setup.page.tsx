@@ -1,4 +1,5 @@
 import { Button, Checkbox, NumberInput, Switch, TextInput } from '@mantine/core'
+import { notifications } from '@mantine/notifications'
 import {
     CreateConfigProfileCommand,
     CreateHostCommand,
@@ -12,6 +13,7 @@ import { useNavigate } from 'react-router'
 import { z } from 'zod'
 
 import { instance } from '@shared/api/axios'
+import { requestErrorMessage } from '@shared/api/helpers'
 import { QueryKeys, useGetInternalSquads, useGetNodes } from '@shared/api/hooks'
 import { queryClient } from '@shared/api/query-client'
 import { ROUTES } from '@shared/constants'
@@ -110,8 +112,8 @@ export function QuickSetupPage() {
             await action()
             mark(name, 'done')
             return true
-        } catch {
-            // Причину показывает уведомлением общий обработчик axios.
+        } catch (error) {
+            notifications.show({ message: requestErrorMessage(error), color: 'red' })
             mark(name, 'error')
             return false
         }

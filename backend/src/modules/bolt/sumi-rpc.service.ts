@@ -258,7 +258,8 @@ export class SumiRpcService {
             }
             case 'reset':
                 Object.assign(patch, { meteredUsedBytes: 0n, meteredBlocked: false });
-                status = USERS_STATUS.ACTIVE;
+                // Обнуление счётчика не продлевает истёкший срок, как и докупка трафика.
+                if (!this.isExpired(user)) status = USERS_STATUS.ACTIVE;
                 break;
             case 'set_title':
                 patch.title = this.text(request.title, TEXT_LIMITS.title) || null;

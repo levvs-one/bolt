@@ -81,9 +81,16 @@ export function QuickSetupPage() {
     const nodeUuids = selectedNodes ?? nodeList.map((node) => node.uuid)
     const squadUuids = selectedSquads ?? squadList.slice(0, 1).map((squad) => squad.uuid)
     const ports = [realityPort, xhttpPort, hiddenPort]
+    // Сайт маскировки нередко вставляют адресом из браузера: схема, порт и путь сломали бы
+    // target Reality и sni в ссылках.
+    const serverHost = serverName
+        .trim()
+        .replace(/^[a-z]+:\/\//i, '')
+        .replace(/[:/].*$/, '')
     const isValid =
         profileName.trim().length > 0 &&
-        serverName.trim().length > 0 &&
+        serverHost.length > 0 &&
+        ports.every((port) => Number.isInteger(port) && port >= MIN_PORT && port <= MAX_PORT) &&
         new Set(ports).size === ports.length
 
     const toggle = (list: string[], uuid: string) =>
@@ -130,7 +137,7 @@ export function QuickSetupPage() {
                 const config = buildRealityXhttpConfig({
                     privateKey: generatedKeys.privateKey,
                     shortIds: generatedKeys.shortIds,
-                    serverName: serverName.trim(),
+                    serverName: serverHost,
                     realityPort,
                     xhttpPort,
                     hiddenXhttpPort: hiddenPort,
@@ -186,7 +193,7 @@ export function QuickSetupPage() {
                         remark: `${node.name}${entry.suffix}`,
                         address: node.address,
                         port: entry.port,
-                        sni: serverName.trim(),
+                        sni: serverHost,
                         fingerprint: 'chrome',
                         inbound: {
                             configProfileUuid: created.uuid,

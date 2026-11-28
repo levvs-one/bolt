@@ -22,6 +22,7 @@
 
 .qrImage svg {
     display: block;
+    border-radius: var(--mantine-radius-md);
     width: 100%;
     height: 100%;
 }

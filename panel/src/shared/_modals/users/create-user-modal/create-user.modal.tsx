@@ -26,6 +26,9 @@ const UNLIMITED_MARK = '∞'
 const UNLIMITED_EXPIRE_YEAR = 2099
 const MODAL_WIDTH = 440
 const USERNAME_MAX_LENGTH = 36
+// QR всегда тёмный на белом: инвертированный код в тёмной теме не читают многие сканеры.
+const QR_DARK = '#1d1d1f'
+const QR_LIGHT = '#ffffff'
 
 const TERMS = [
     { days: 30, label: 'bolt.create.term-1m' },
@@ -130,8 +133,8 @@ export const CreateUserModal = NiceModal.create(() => {
                             // SVG собирает uqr из ссылки подписки: чужой разметки в нём нет.
                             dangerouslySetInnerHTML={{
                                 __html: renderSVG(created.subscriptionUrl, {
-                                    blackColor: 'var(--bolt-text)',
-                                    whiteColor: 'var(--bolt-surface)'
+                                    blackColor: QR_DARK,
+                                    whiteColor: QR_LIGHT
                                 })
                             }}
                         />

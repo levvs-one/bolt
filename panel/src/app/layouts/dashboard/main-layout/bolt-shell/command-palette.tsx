@@ -98,7 +98,9 @@ export function CommandPalette({ groups }: IProps) {
                         label={user.username}
                         leftSection={<TbUser size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
                         onClick={() => showModal('users_viewUserModal', { userId: user.id })}
-                        rightSection={<span className={classes.meta}>{user.status}</span>}
+                        rightSection={
+                            <span className={classes.meta}>{t(`bolt.status.${user.status}`)}</span>
+                        }
                     />
                 ))}
 

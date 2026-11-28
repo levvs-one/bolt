@@ -1,9 +1,10 @@
 import { Progress } from '@mantine/core'
 import dayjs from 'dayjs'
 
-import { useSubscription } from '@entities/subscription-info-store'
-import { formatDate } from '@shared/utils/config-parser'
 import { useTranslation } from '@shared/hooks'
+import { formatDate } from '@shared/utils/config-parser'
+
+import { useSubscription } from '@entities/subscription-info-store'
 
 import classes from './bolt-status.module.css'
 
@@ -16,10 +17,14 @@ export const BoltStatusWidget = () => {
 
     const isActive = user.userStatus === 'ACTIVE'
     const isUnlimitedTime = dayjs(user.expiresAt).year() === UNLIMITED_EXPIRE_YEAR
+    // Прошедший срок — «6 дней назад», иначе он читается как оставшийся.
+    const isExpired = dayjs(user.expiresAt).isBefore(dayjs())
     const limitBytes = Number(user.trafficLimitBytes)
     const usedBytes = Number(user.trafficUsedBytes)
     const isUnlimitedTraffic = limitBytes === 0
-    const percentage = isUnlimitedTraffic ? 0 : Math.min(PERCENT, (usedBytes * PERCENT) / limitBytes)
+    const percentage = isUnlimitedTraffic
+        ? 0
+        : Math.min(PERCENT, (usedBytes * PERCENT) / limitBytes)
 
     return (
         <div className={classes.group}>
@@ -36,7 +41,7 @@ export const BoltStatusWidget = () => {
                 ) : (
                     <>
                         <span className={classes.keyValue}>
-                            {dayjs(user.expiresAt).locale(currentLang).fromNow(true)}
+                            {dayjs(user.expiresAt).locale(currentLang).fromNow(!isExpired)}
                         </span>
                         <span className={classes.keyLabel}>
                             {formatDate(user.expiresAt, currentLang, baseTranslations)}

@@ -34,6 +34,9 @@ ask() {
     printf '%s' "$answer"
 }
 
+# Домен из вставленного адреса: без схемы, пути и пробелов. Он же адрес сайта в Caddy.
+bare_domain() { printf '%s' "$1" | sed -e 's/[[:space:]]//g' -e 's#^[A-Za-z]*://##' -e 's#/.*$##'; }
+
 compose() { docker compose --project-directory "$INSTALL_DIR" "$@"; }
 
 enable_subscription_page() {
@@ -72,8 +75,9 @@ else
     curl -fsSL "$REPOSITORY_RAW/.env.example" -o .env
     chmod 600 .env
 
-    panel_domain="${PANEL_DOMAIN:-$(ask 'Домен панели, например panel.example.com')}"
-    subscription_domain="${SUBSCRIPTION_DOMAIN:-$(ask 'Домен подписок, например sub.example.com')}"
+    panel_domain=$(bare_domain "${PANEL_DOMAIN:-$(ask 'Домен панели, например panel.example.com')}")
+    subscription_domain=$(bare_domain "${SUBSCRIPTION_DOMAIN:-$(ask 'Домен подписок, например sub.example.com')}")
+    [ -n "$panel_domain" ] && [ -n "$subscription_domain" ] || fail "домен не может быть пустым"
     database_password=$(secret)
 
     set_env PANEL_DOMAIN "$panel_domain"

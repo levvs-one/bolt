@@ -61,7 +61,17 @@ export const configSchema = z
         PANEL_DOMAIN: z.string().optional(),
         METRICS_USER: z.string().min(1),
         METRICS_PASS: z.string().min(1),
-        SUB_PUBLIC_DOMAIN: z.string(),
+        // Ссылки собираются как `https://${SUB_PUBLIC_DOMAIN}/${shortUuid}`: схема или «/» в конце,
+        // вставленные вместе с адресом, дали бы https://https://…//id.
+        SUB_PUBLIC_DOMAIN: z
+            .string()
+            .transform((domain) =>
+                domain
+                    .trim()
+                    .replace(/^https?:\/\//i, '')
+                    .replace(/\/+$/, ''),
+            )
+            .pipe(z.string().min(1)),
         WEBHOOK_ENABLED: booleanString('false'),
         WEBHOOK_URL: z.string().optional(),
         WEBHOOK_SECRET_HEADER: z.string().optional(),

@@ -2072,7 +2072,9 @@
       "template-name": "نام قالب را وارد کنید",
       "integration-name": "یکپارچه‌سازی",
       "ssh-snippet-name": "آمار Docker",
-      "token-name": "ربات پشتیبانی"
+      "token-name": "ربات پشتیبانی",
+      "term-days": "روز",
+      "traffic-gib": "گیگابایت"
     },
     "toast": {
       "api-token-created": "توکن API ایجاد شد",

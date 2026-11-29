@@ -2107,7 +2107,9 @@
       "template-name": "Введите название шаблона",
       "integration-name": "Интеграция",
       "ssh-snippet-name": "Статистика Docker",
-      "token-name": "Бот поддержки"
+      "token-name": "Бот поддержки",
+      "term-days": "Дней",
+      "traffic-gib": "ГиБ"
     },
     "toast": {
       "api-token-created": "Токен создан",

@@ -2072,7 +2072,9 @@
       "template-name": "输入模板名称",
       "integration-name": "集成",
       "ssh-snippet-name": "Docker 统计",
-      "token-name": "客服机器人"
+      "token-name": "客服机器人",
+      "term-days": "天数",
+      "traffic-gib": "GiB"
     },
     "toast": {
       "api-token-created": "API 令牌已创建",

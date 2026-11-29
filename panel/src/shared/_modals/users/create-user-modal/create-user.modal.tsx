@@ -1,18 +1,34 @@
 import NiceModal, { useModal } from '@ebay/nice-modal-react'
-import { Button, Checkbox, Modal, SegmentedControl, TextInput } from '@mantine/core'
+import {
+    Button,
+    Checkbox,
+    Modal,
+    NumberInput,
+    SegmentedControl,
+    Select,
+    TextInput
+} from '@mantine/core'
 import { useClipboard } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
-import { CreateUserCommand, USERS_STATUS } from '@remnawave/backend-contract'
+import { CreateUserCommand, TResetPeriods, USERS_STATUS } from '@remnawave/backend-contract'
 import dayjs from 'dayjs'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbCalendar, TbChartArcs, TbCirclesRelation, TbLink, TbUser } from 'react-icons/tb'
+import {
+    TbCalendar,
+    TbChartArcs,
+    TbCirclesRelation,
+    TbLink,
+    TbRefresh,
+    TbUser
+} from 'react-icons/tb'
 import { renderSVG } from 'uqr'
 
 import { showModal } from '@shared/_modals/show-modal'
 import { useNiceMantineModal } from '@shared/_modals/use-nice-modal'
 import { queryClient } from '@shared/api'
 import { QueryKeys, useCreateUser, useGetInternalSquads } from '@shared/api/hooks'
+import { resetDataStrategy } from '@shared/constants/forms'
 import { BoltField, BoltGroup, BoltPicker, BoltRow } from '@shared/ui/bolt-list'
 import { compactBytesUtil } from '@shared/utils/bytes'
 
@@ -25,6 +41,8 @@ const UNLIMITED = 0
 const UNLIMITED_MARK = '∞'
 const UNLIMITED_EXPIRE_YEAR = 2099
 const MODAL_WIDTH = 440
+// Свой срок — до десяти лет; дальше — «без срока».
+const MAX_TERM_DAYS = 3650
 const USERNAME_MAX_LENGTH = 36
 // QR всегда тёмный на белом: инвертированный код в тёмной теме не читают многие сканеры.
 const QR_DARK = '#1d1d1f'
@@ -66,6 +84,7 @@ export const CreateUserModal = NiceModal.create(() => {
     const [username, setUsername] = useState('')
     const [termDays, setTermDays] = useState(DEFAULT_TERM_DAYS)
     const [limitGib, setLimitGib] = useState(DEFAULT_LIMIT_GIB)
+    const [resetStrategy, setResetStrategy] = useState<TResetPeriods>('NO_RESET')
     // Пока сквады не выбирали вручную, отмечен единственный сквад панели.
     const [pickedSquads, setPickedSquads] = useState<null | string[]>(null)
     const [created, setCreated] = useState<null | TCreatedUser>(null)
@@ -103,7 +122,7 @@ export const CreateUserModal = NiceModal.create(() => {
                 username: name,
                 status: USERS_STATUS.ACTIVE,
                 trafficLimitBytes: limitGib * GIB,
-                trafficLimitStrategy: 'NO_RESET',
+                trafficLimitStrategy: resetStrategy,
                 // @ts-expect-error - схема контракта принимает строку ISO и сама делает из неё Date
                 expireAt: expireAt.toISOString(),
                 activeInternalSquads: selectedSquads
@@ -206,6 +225,20 @@ export const CreateUserModal = NiceModal.create(() => {
                             value={String(termDays)}
                         />
                     </BoltPicker>
+                    <BoltField label={t('bolt.create.term-days')}>
+                        <NumberInput
+                            allowDecimal={false}
+                            hideControls
+                            max={MAX_TERM_DAYS}
+                            min={1}
+                            onChange={(value) => {
+                                // Пустое поле не меняет срок: иначе ушёл бы срок 0 дней.
+                                if (value !== '') setTermDays(Number(value))
+                            }}
+                            placeholder={UNLIMITED_MARK}
+                            value={termDays === UNLIMITED ? '' : termDays}
+                        />
+                    </BoltField>
                 </BoltGroup>
 
                 <BoltGroup>
@@ -228,6 +261,26 @@ export const CreateUserModal = NiceModal.create(() => {
                             value={String(limitGib)}
                         />
                     </BoltPicker>
+                    <BoltField label={t('bolt.create.traffic-gib')}>
+                        <NumberInput
+                            allowDecimal={false}
+                            hideControls
+                            min={1}
+                            onChange={(value) => {
+                                if (value !== '') setLimitGib(Number(value))
+                            }}
+                            placeholder={UNLIMITED_MARK}
+                            value={limitGib === UNLIMITED ? '' : limitGib}
+                        />
+                    </BoltField>
+                    <BoltField icon={TbRefresh} label={t('bolt.text.traffic-reset')}>
+                        <Select
+                            allowDeselect={false}
+                            data={resetDataStrategy(t)}
+                            onChange={(value) => value && setResetStrategy(value as TResetPeriods)}
+                            value={resetStrategy}
+                        />
+                    </BoltField>
                 </BoltGroup>
 
                 {squadList.length > 0 && (

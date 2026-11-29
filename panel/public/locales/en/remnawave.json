@@ -2107,7 +2107,9 @@
       "template-name": "Enter template name",
       "integration-name": "Integration",
       "ssh-snippet-name": "Docker stats",
-      "token-name": "Support bot"
+      "token-name": "Support bot",
+      "term-days": "Days",
+      "traffic-gib": "GiB"
     },
     "toast": {
       "api-token-created": "Api token created",

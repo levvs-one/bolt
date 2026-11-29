@@ -81,6 +81,10 @@ export const SubscriptionUserRemarksCardWidget = (props: IProps) => {
 
             onError(error) {
                 if ((error.cause as unknown as { errorCode: string })?.errorCode === 'A231') {
+                    // Подробности проверки — в исходном тексте бэкенда, перевод кода их теряет.
+                    const details =
+                        (error.cause as unknown as { message?: string })?.message ?? error.message
+
                     modals.open({
                         centered: true,
                         size: 'auto',
@@ -92,7 +96,7 @@ export const SubscriptionUserRemarksCardWidget = (props: IProps) => {
                                 title={t('subscription-settings.widget.validation-error')}
                             />
                         ),
-                        children: <CodeHighlight language="json" code={error.message} />
+                        children: <CodeHighlight language="json" code={details} />
                     })
 
                     return

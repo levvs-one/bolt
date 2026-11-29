@@ -61,7 +61,21 @@ const USERS_FILTER_COLUMN_MAP = {
     nodeName: null,
 } as const;
 
-const NUMERIC_FILTER_IDS = new Set(['hwidDeviceLimit', 'trafficLimitBytes']);
+const NUMERIC_FILTER_IDS = new Set([
+    'hwidDeviceLimit',
+    'trafficLimitBytes',
+    'usedTrafficBytes',
+    'userTraffic.lifetimeUsedTrafficBytes',
+]);
+const DATE_FILTER_IDS = new Set([
+    'createdAt',
+    'expireAt',
+    'lastTrafficResetAt',
+    'subRevokedAt',
+    'userTraffic.onlineAt',
+    'userTraffic.firstConnectedAt',
+]);
+const TEXT_MATCH_MODES = new Set(['contains', 'startsWith', 'endsWith']);
 
 type AllowedUsersFilterId = keyof typeof USERS_FILTER_COLUMN_MAP;
 
@@ -228,10 +242,12 @@ export class UsersRepository {
                     continue;
                 }
 
-                const sortId = sort.id === 'id' ? 'users.id' : sort.id;
-                qb = qb.orderBy(sql.ref(sortId), (ob) =>
-                    (sort.desc ? ob.desc() : ob.asc()).nullsLast(),
-                );
+                // Только известные колонки: незнакомое имя падало в базе с 500.
+                const column = Object.hasOwn(USERS_FILTER_COLUMN_MAP, sort.id)
+                    ? USERS_FILTER_COLUMN_MAP[sort.id as AllowedUsersFilterId]
+                    : null;
+                if (!column) continue;
+                qb = qb.orderBy(column, (ob) => (sort.desc ? ob.desc() : ob.asc()).nullsLast());
             }
         } else {
             qb = qb.orderBy('users.id', 'desc');
@@ -306,23 +322,24 @@ export class UsersRepository {
         filterModes?: GetUsersQueryDto['filterModes'],
     ) {
         for (const filter of filters ?? []) {
-            if (!(filter.id in USERS_FILTER_COLUMN_MAP)) continue;
+            // hasOwn, а не in: иначе «constructor» из запроса прошёл бы как колонка.
+            if (!Object.hasOwn(USERS_FILTER_COLUMN_MAP, filter.id)) continue;
             if (Array.isArray(filter.value) && filter.value.length === 0) {
                 continue;
             }
 
             const mode = filterModes?.[filter.id] ?? 'contains';
 
-            if (
-                ['createdAt', 'expireAt', 'lastTrafficResetAt', 'userTraffic.onlineAt'].includes(
-                    filter.id,
-                )
-            ) {
-                qb = qb.where(
-                    USERS_FILTER_COLUMN_MAP[filter.id as AllowedUsersFilterId],
-                    '=',
-                    new Date(filter.value as string),
-                );
+            if (DATE_FILTER_IDS.has(filter.id)) {
+                const date = new Date(filter.value as string);
+                // Неразборчивая дата — пустой результат, а не 500 от базы.
+                qb = Number.isNaN(date.getTime())
+                    ? qb.where(sql<boolean>`false`)
+                    : qb.where(
+                          USERS_FILTER_COLUMN_MAP[filter.id as AllowedUsersFilterId],
+                          '=',
+                          date,
+                      );
                 continue;
             }
 
@@ -378,9 +395,18 @@ export class UsersRepository {
                 continue;
             }
 
-            const value = NUMERIC_FILTER_IDS.has(filter.id) ? Number(filter.value) : filter.value;
+            const isNumeric = NUMERIC_FILTER_IDS.has(filter.id);
+            const value = isNumeric ? Number(filter.value) : filter.value;
+            if (isNumeric && !Array.isArray(filter.value) && Number.isNaN(value)) {
+                qb = qb.where(sql<boolean>`false`);
+                continue;
+            }
 
-            const col = USERS_FILTER_COLUMN_MAP[filter.id as AllowedUsersFilterId];
+            // Поиск подстроки по числу — по его записи: like по bigint база не умеет.
+            const col =
+                isNumeric && TEXT_MATCH_MODES.has(mode)
+                    ? sql`CAST(${USERS_FILTER_COLUMN_MAP[filter.id as AllowedUsersFilterId]} AS TEXT)`
+                    : USERS_FILTER_COLUMN_MAP[filter.id as AllowedUsersFilterId];
             switch (mode) {
                 case 'equals':
                     if (Array.isArray(filter.value) && filter.value.length > 0) {

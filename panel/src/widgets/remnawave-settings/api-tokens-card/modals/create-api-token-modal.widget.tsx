@@ -245,7 +245,7 @@ export const CreateApiTokenContentWidget = ({ isMobile }: IProps) => {
                     size="xs"
                     variant="default"
                 >
-                    Read only
+                    {t('bolt.scopes.read-only')}
                 </Button>
                 <Button
                     leftSection={<TbWorld size={16} />}
@@ -261,7 +261,7 @@ export const CreateApiTokenContentWidget = ({ isMobile }: IProps) => {
                     size="xs"
                     variant="default"
                 >
-                    Subpage
+                    {t('constants.subscription-page')}
                 </Button>
             </Group>
 

@@ -1,5 +1,6 @@
 import { Box, Collapse, Group, Stack, Text, ThemeIcon, UnstyledButton } from '@mantine/core'
 import clsx from 'clsx'
+import { useTranslation } from 'react-i18next'
 import { TbChevronRight } from 'react-icons/tb'
 
 import classes from '../api-token-card.module.css'
@@ -28,6 +29,7 @@ interface IProps {
 }
 
 export const ScopeResourceRow = (props: IProps) => {
+    const { t } = useTranslation()
     const {
         endpoints,
         expanded,
@@ -62,7 +64,9 @@ export const ScopeResourceRow = (props: IProps) => {
                         </ThemeIcon>
                         <Stack gap={0} style={{ minWidth: 0 }}>
                             <Text className={classes.resourceName} truncate="end">
-                                {humanizeResource(resource.resource)}
+                                {t(`bolt.scopes.${resource.resource}`, {
+                                    defaultValue: humanizeResource(resource.resource)
+                                })}
                             </Text>
                             <Text c="dimmed" ff="monospace" size="xs">
                                 {selectedCount}/{total}
@@ -73,7 +77,7 @@ export const ScopeResourceRow = (props: IProps) => {
 
                 {getReadKeys(resource).length > 0 && (
                     <KindPill
-                        label="Read"
+                        label={t('bolt.scopes.read')}
                         onClick={() => onToggleKind?.('read')}
                         readOnly={readOnly}
                         state={readState}
@@ -81,7 +85,7 @@ export const ScopeResourceRow = (props: IProps) => {
                 )}
                 {getWriteKeys(resource).length > 0 && (
                     <KindPill
-                        label="Write"
+                        label={t('bolt.scopes.write')}
                         onClick={() => onToggleKind?.('write')}
                         readOnly={readOnly}
                         state={writeState}

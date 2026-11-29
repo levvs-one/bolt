@@ -40,4 +40,6 @@
     width: 100%;
     max-width: 720px;
     margin-top: 24px;
+    /* Стек читается слева направо: центровка .inner уводила строки вправо. */
+    text-align: left;
 }

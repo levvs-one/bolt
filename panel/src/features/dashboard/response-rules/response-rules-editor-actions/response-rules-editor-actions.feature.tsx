@@ -207,13 +207,18 @@ export function ResponseRulesEditorActionsFeature(props: Props) {
         }
 
         const baseUrl = window.location.origin
+        // Тело в одинарных кавычках shell: апостроф в регулярке или названии иначе рвёт команду.
+        const shellBody = JSON.stringify({ responseRules: parsedRules }, null, 0).replaceAll(
+            "'",
+            "'\\''"
+        )
         const curlCommand = `curl -X 'POST' \\
 '${baseUrl}${TestSrrMatcherCommand.TSQ_url}' \\
 -H 'accept: application/json' \\
 -H 'Content-Type: application/json' \\
 -H 'Authorization: Bearer ${token}' \\
 -H '${REMNAWAVE_CLIENT_TYPE_HEADER}: ${REMNAWAVE_CLIENT_TYPE_BROWSER}' \\
--d '${JSON.stringify({ responseRules: parsedRules }, null, 0)}'`
+-d '${shellBody}'`
 
         modals.open({
             title: (

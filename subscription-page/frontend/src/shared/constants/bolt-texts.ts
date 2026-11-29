@@ -13,6 +13,24 @@ const TEXTS = {
         recommended: 'Рекомендуем',
         support: 'Поддержка',
         qr: 'QR-код'
+    },
+    zh: {
+        platform: '设备',
+        recommended: '推荐',
+        support: '支持',
+        qr: '二维码'
+    },
+    fa: {
+        platform: 'دستگاه',
+        recommended: 'پیشنهادی',
+        support: 'پشتیبانی',
+        qr: 'کد QR'
+    },
+    fr: {
+        platform: 'Appareil',
+        recommended: 'Recommandé',
+        support: 'Assistance',
+        qr: 'Code QR'
     }
 } as const
 

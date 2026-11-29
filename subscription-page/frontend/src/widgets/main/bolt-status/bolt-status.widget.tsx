@@ -52,7 +52,8 @@ export const BoltStatusWidget = () => {
 
             <div className={classes.row}>
                 <span className={classes.rowLabel}>{t(baseTranslations.bandwidth)}</span>
-                <span className={classes.rowValue}>
+                {/* Числа с единицами читаются слева направо и в RTL, иначе «11.10 GiB» разваливается. */}
+                <span className={classes.rowValue} dir="ltr">
                     {user.trafficUsed} / {isUnlimitedTraffic ? '∞' : user.trafficLimit}
                 </span>
             </div>

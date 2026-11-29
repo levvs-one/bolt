@@ -3,6 +3,13 @@ import LanguageDetector from 'i18next-browser-languagedetector'
 import HttpApi from 'i18next-http-backend'
 import { initReactI18next } from 'react-i18next'
 
+// Язык и направление страницы — из выбранного языка, в том числе после перезагрузки:
+// DirectionProvider берёт направление из <html dir> при монтировании.
+i18n.on('languageChanged', (language) => {
+    document.documentElement.lang = language
+    document.documentElement.dir = i18n.dir(language)
+})
+
 i18n.use(initReactI18next)
     .use(LanguageDetector)
     .use(HttpApi)

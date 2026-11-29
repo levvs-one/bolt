@@ -97,7 +97,9 @@ export class TorrentBlockerReportsRepository {
 
         if (sorting?.length) {
             for (const sort of sorting) {
-                const sortColumn = SORT_COLUMN_MAP[sort.id] ?? sort.id;
+                // Только известные колонки: незнакомое имя падало в базе с 500.
+                if (!Object.hasOwn(SORT_COLUMN_MAP, sort.id)) continue;
+                const sortColumn = SORT_COLUMN_MAP[sort.id];
                 qb = qb.orderBy(sql.ref(sortColumn), (ob) =>
                     (sort.desc ? ob.desc() : ob.asc()).nullsLast(),
                 ) as typeof qb;
@@ -139,7 +141,7 @@ export class TorrentBlockerReportsRepository {
         filterModes?: GetTorrentBlockerReportsCommand.RequestQuery['filterModes'],
     ) {
         for (const filter of filters ?? []) {
-            if (!(filter.id in FILTER_COLUMN_MAP)) {
+            if (!Object.hasOwn(FILTER_COLUMN_MAP, filter.id)) {
                 continue;
             }
 
@@ -147,7 +149,11 @@ export class TorrentBlockerReportsRepository {
             const mode = filterModes?.[filter.id] ?? 'contains';
 
             if (filter.id === 'createdAt') {
-                qb = qb.where(column, '=', new Date(filter.value as string));
+                const date = new Date(filter.value as string);
+                // Неразборчивая дата — пустой результат, а не 500 от базы.
+                qb = Number.isNaN(date.getTime())
+                    ? qb.where(sql<boolean>`false`)
+                    : qb.where(column, '=', date);
                 continue;
             }
 

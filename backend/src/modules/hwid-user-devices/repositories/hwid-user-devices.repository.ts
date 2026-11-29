@@ -24,6 +24,19 @@ const HWID_FILTER_COLUMN_MAP = {
 
 type AllowedHwidFilterId = keyof typeof HWID_FILTER_COLUMN_MAP;
 
+// Сортировка только по колонкам таблицы: незнакомое имя падало в базе с 500.
+const HWID_SORT_COLUMNS = new Set([
+    'hwid',
+    'userId',
+    'platform',
+    'osVersion',
+    'deviceModel',
+    'userAgent',
+    'requestIp',
+    'createdAt',
+    'updatedAt',
+]);
+
 const HWID_LOCK_PREFIX = 900000000n;
 
 @Injectable()
@@ -142,6 +155,7 @@ export class HwidUserDevicesRepository implements Omit<
 
         if (sorting?.length) {
             for (const sort of sorting) {
+                if (!HWID_SORT_COLUMNS.has(sort.id)) continue;
                 qb = qb.orderBy(sql.ref(sort.id), (ob) =>
                     (sort.desc ? ob.desc() : ob.asc()).nullsLast(),
                 ) as typeof qb;
@@ -161,13 +175,17 @@ export class HwidUserDevicesRepository implements Omit<
         filterModes?: GetHwidDevicesQueryDto['filterModes'],
     ) {
         for (const filter of filters ?? []) {
-            if (!(filter.id in HWID_FILTER_COLUMN_MAP)) continue;
+            if (!Object.hasOwn(HWID_FILTER_COLUMN_MAP, filter.id)) continue;
 
             const column = HWID_FILTER_COLUMN_MAP[filter.id as AllowedHwidFilterId];
             const mode = filterModes?.[filter.id] ?? 'contains';
 
             if (filter.id === 'createdAt' || filter.id === 'expireAt') {
-                qb = qb.where(column, '=', new Date(filter.value as string));
+                const date = new Date(filter.value as string);
+                // Неразборчивая дата — пустой результат, а не 500 от базы.
+                qb = Number.isNaN(date.getTime())
+                    ? qb.where(sql<boolean>`false`)
+                    : qb.where(column, '=', date);
                 continue;
             }
 

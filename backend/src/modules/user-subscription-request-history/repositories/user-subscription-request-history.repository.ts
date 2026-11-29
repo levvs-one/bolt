@@ -125,6 +125,8 @@ export class UserSubscriptionRequestHistoryRepository implements ICrudWithId<Use
 
         if (sorting?.length) {
             for (const sort of sorting) {
+                // Только известные колонки: незнакомое имя падало в базе с 500.
+                if (!Object.hasOwn(SUB_HISTORY_FILTER_COLUMN_MAP, sort.id)) continue;
                 qb = qb.orderBy(sql.ref(sort.id), (ob) =>
                     (sort.desc ? ob.desc() : ob.asc()).nullsLast(),
                 ) as typeof qb;
@@ -144,13 +146,17 @@ export class UserSubscriptionRequestHistoryRepository implements ICrudWithId<Use
         filterModes?: GetSubscriptionRequestHistoryCommand.RequestQuery['filterModes'],
     ) {
         for (const filter of filters ?? []) {
-            if (!(filter.id in SUB_HISTORY_FILTER_COLUMN_MAP)) continue;
+            if (!Object.hasOwn(SUB_HISTORY_FILTER_COLUMN_MAP, filter.id)) continue;
 
             const column = SUB_HISTORY_FILTER_COLUMN_MAP[filter.id as AllowedSubHistoryFilterId];
             const mode = filterModes?.[filter.id] ?? 'contains';
 
             if (filter.id === 'requestAt') {
-                qb = qb.where(column, '=', new Date(filter.value as string));
+                const date = new Date(filter.value as string);
+                // Неразборчивая дата — пустой результат, а не 500 от базы.
+                qb = Number.isNaN(date.getTime())
+                    ? qb.where(sql<boolean>`false`)
+                    : qb.where(column, '=', date);
                 continue;
             }
 

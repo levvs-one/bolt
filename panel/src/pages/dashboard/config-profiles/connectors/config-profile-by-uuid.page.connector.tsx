@@ -1,5 +1,6 @@
 import { consola } from 'consola/browser'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Navigate, useParams } from 'react-router'
 import { app } from 'src/config'
 
@@ -11,6 +12,7 @@ import { fetchWithProgress } from '@shared/utils/fetch-with-progress'
 import { ConfigProfileByUuidPageComponent } from '../components/config-profile-by-uuid.page.component'
 
 export function ConfigProfileByUuidPageConnector() {
+    const { t } = useTranslation()
     const { uuid } = useParams()
 
     const [downloadProgress, setDownloadProgress] = useState(0)
@@ -94,7 +96,7 @@ export function ConfigProfileByUuidPageConnector() {
     }
 
     if (isLoading || isConfigProfileLoading || !configProfile || isSnippetsLoading || !snippets) {
-        return <LoadingScreen text="The WASM module is loading..." value={downloadProgress} />
+        return <LoadingScreen text={t('bolt.text.wasm-loading')} value={downloadProgress} />
     }
 
     return (

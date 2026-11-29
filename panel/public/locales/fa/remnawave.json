@@ -2294,7 +2294,11 @@
       "config-invalid-json": "JSON نامعتبر است.",
       "config-valid": "پیکربندی Xray معتبر است.",
       "wasm-restarting": "بررسی‌کننده از کار افتاد، راه‌اندازی دوباره…",
-      "validation-error": "خطای اعتبارسنجی: {{message}}"
+      "validation-error": "خطای اعتبارسنجی: {{message}}",
+      "plain-text": "متن",
+      "invalid-base64": "مقدار base64 معتبر نیست",
+      "base64-editor": "ویرایشگر base64",
+      "wasm-loading": "در حال بارگیری اعتبارسنج Xray…"
     },
     "scopes": {
       "read": "خواندن",

@@ -2298,7 +2298,11 @@
       "config-invalid-json": "Неверный JSON.",
       "config-valid": "Конфиг Xray верный.",
       "wasm-restarting": "Проверка упала, перезапускаю…",
-      "validation-error": "Ошибка проверки: {{message}}"
+      "validation-error": "Ошибка проверки: {{message}}",
+      "plain-text": "Текст",
+      "invalid-base64": "Значение не в формате base64",
+      "base64-editor": "Редактор base64",
+      "wasm-loading": "Загружаю проверку Xray…"
     },
     "api-errors": {
       "A001": "Ошибка сервера",

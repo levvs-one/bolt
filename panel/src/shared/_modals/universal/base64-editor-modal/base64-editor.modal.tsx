@@ -18,8 +18,6 @@ import { forceMonacoRetokenize } from '@shared/utils/monaco/force-retokenize'
 
 import classes from './Base64EditorModal.module.css'
 
-const INVALID_BASE64_MESSAGE = 'Value is not valid base64'
-
 const LANGUAGES = [
     { label: 'JSON', value: 'json' },
     { label: 'YAML', value: 'yaml' },
@@ -79,7 +77,7 @@ export const Base64EditorModal = NiceModal.create((props: IProps) => {
         const nextDecoded = decodeBase64(nextEncoded)
 
         if (nextDecoded === null) {
-            setError(INVALID_BASE64_MESSAGE)
+            setError(t('bolt.text.invalid-base64'))
             return
         }
 
@@ -89,7 +87,7 @@ export const Base64EditorModal = NiceModal.create((props: IProps) => {
 
     const handleSave = () => {
         if (decodeBase64(encoded) === null) {
-            setError(INVALID_BASE64_MESSAGE)
+            setError(t('bolt.text.invalid-base64'))
             return
         }
 
@@ -139,7 +137,7 @@ export const Base64EditorModal = NiceModal.create((props: IProps) => {
                     IconComponent={TbBinary}
                     iconVariant="soft"
                     subtitle={label}
-                    title="Base64 editor"
+                    title={t('bolt.text.base64-editor')}
                 />
             }
             transitionProps={{ transition: 'fade', duration: 200 }}
@@ -165,7 +163,13 @@ export const Base64EditorModal = NiceModal.create((props: IProps) => {
                     </Button>
 
                     <SegmentedControl
-                        data={LANGUAGES}
+                        data={LANGUAGES.map((language) => ({
+                            value: language.value,
+                            label:
+                                language.value === 'plaintext'
+                                    ? t('bolt.text.plain-text')
+                                    : language.label
+                        }))}
                         onChange={setLanguage}
                         size="xs"
                         value={language}

@@ -2294,7 +2294,11 @@
       "config-invalid-json": "Invalid JSON.",
       "config-valid": "Xray config is valid.",
       "wasm-restarting": "Validator crashed, restarting…",
-      "validation-error": "Validation error: {{message}}"
+      "validation-error": "Validation error: {{message}}",
+      "plain-text": "Text",
+      "invalid-base64": "Value is not valid base64",
+      "base64-editor": "Base64 editor",
+      "wasm-loading": "Loading the Xray validator…"
     },
     "scopes": {
       "read": "Read",

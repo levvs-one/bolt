@@ -14,6 +14,9 @@ import { createMutationHook } from '../../tsq-helpers'
 
 export const AUTH_QUERY_KEY = 'auth'
 
+const HTTP_UNAUTHORIZED = 401
+const HTTP_FORBIDDEN = 403
+
 export const useLogin = createMutationHook({
     endpoint: LoginCommand.TSQ_url,
     bodySchema: LoginCommand.RequestBodySchema,
@@ -24,8 +27,11 @@ export const useLogin = createMutationHook({
             setToken({ token: data.accessToken })
         },
         onError: (error) => {
+            // Бэкенд на неверный логин или пароль отвечает общим «Forbidden» без кода.
+            const status = (error.cause as undefined | { httpStatus?: number })?.httpStatus
+            const isWrongCredentials = status === HTTP_UNAUTHORIZED || status === HTTP_FORBIDDEN
             notifications.show({
-                message: error.message,
+                message: isWrongCredentials ? t('bolt.toast.wrong-credentials') : error.message,
                 color: 'red'
             })
         }

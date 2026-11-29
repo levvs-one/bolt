@@ -2168,6 +2168,7 @@
       "user-traffic-reset": "Трафик сброшен",
       "users-expiration-date-extended": "Срок продлён",
       "all-users-expiration-date-extended": "Срок продлён всем",
+      "wrong-credentials": "Неверный логин или пароль",
       "unknown-error": "Запрос не удался"
     },
     "text": {

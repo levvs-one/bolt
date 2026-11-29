@@ -2133,6 +2133,7 @@
       "user-traffic-reset": "用户流量已重置",
       "users-expiration-date-extended": "用户到期日已延长",
       "all-users-expiration-date-extended": "所有用户到期日已延长",
+      "wrong-credentials": "用户名或密码错误",
       "unknown-error": "请求失败"
     },
     "sumi": {

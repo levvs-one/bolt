@@ -2133,6 +2133,7 @@
       "user-traffic-reset": "ترافیک کاربر بازنشانی شد",
       "users-expiration-date-extended": "تاریخ انقضای کاربران تمدید شد",
       "all-users-expiration-date-extended": "تاریخ انقضای همه کاربران تمدید شد",
+      "wrong-credentials": "نام کاربری یا رمز عبور اشتباه است",
       "unknown-error": "درخواست ناموفق بود"
     },
     "sumi": {

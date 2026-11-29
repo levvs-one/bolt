@@ -2168,6 +2168,7 @@
       "user-traffic-reset": "User traffic reset",
       "users-expiration-date-extended": "Users expiration date extended",
       "all-users-expiration-date-extended": "All users expiration date extended",
+      "wrong-credentials": "Wrong username or password",
       "unknown-error": "Request failed"
     },
     "text": {

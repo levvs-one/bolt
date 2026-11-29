@@ -34,7 +34,12 @@ export function handleRequestError(error: unknown): never {
     if (isAxiosError(error)) {
         const errorData = error.response?.data
         const enhancedError = new Error(translateApiError(errorData))
-        enhancedError.cause = errorData
+        // Статус рядом с телом ответа: общий ответ вроде «Forbidden» без кода ошибки
+        // различим только по нему.
+        enhancedError.cause = {
+            ...(typeof errorData === 'object' ? errorData : {}),
+            httpStatus: error.response?.status
+        }
         throw enhancedError
     }
 

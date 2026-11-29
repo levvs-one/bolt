@@ -14,7 +14,6 @@ import { useAppConfig, useAppConfigStoreActions, useCurrentLang } from '@entitie
 import classes from './main.page.module.css'
 
 interface IMainPageComponentProps {
-    isMobile: boolean
     platform: TSubscriptionPagePlatformKey | undefined
 }
 
@@ -22,7 +21,7 @@ interface IMainPageComponentProps {
 // несуществующий dummy.docs.rw). Вместо логотипа знак Bolt, строку поддержки не показываем.
 const PLACEHOLDER_HOST = 'docs.rw'
 
-export const MainPageComponent = ({ isMobile, platform }: IMainPageComponentProps) => {
+export const MainPageComponent = ({ platform }: IMainPageComponentProps) => {
     const config = useAppConfig()
     const currentLang = useCurrentLang()
     const { setLanguage } = useAppConfigStoreActions()
@@ -70,7 +69,7 @@ export const MainPageComponent = ({ isMobile, platform }: IMainPageComponentProp
                     supportUrl={hasSupport ? supportUrl : ''}
                 />
 
-                <RawKeysWidget isMobile={isMobile} />
+                <RawKeysWidget />
             </main>
         </Page>
     )

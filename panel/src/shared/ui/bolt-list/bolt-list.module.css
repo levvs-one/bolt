@@ -59,6 +59,9 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    /* Направление по первому значимому символу: в RTL «13.9 GiB из 24 GiB» иначе
+       перемешивается в «GiB 13.9 از GiB 24». */
+    unicode-bidi: plaintext;
 }
 
 .chevron {

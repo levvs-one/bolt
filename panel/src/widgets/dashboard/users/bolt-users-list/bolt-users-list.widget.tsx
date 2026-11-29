@@ -132,7 +132,7 @@ export function BoltUsersListWidget() {
     if (debouncedSearch) filters.push({ id: 'username', value: debouncedSearch })
     if (status !== 'ALL') filters.push({ id: 'status', value: status })
 
-    const { data, isLoading } = useGetUsers({
+    const { data, isFetching, isLoading } = useGetUsers({
         query: {
             start: page * PAGE_SIZE,
             size: PAGE_SIZE,
@@ -149,8 +149,9 @@ export function BoltUsersListWidget() {
     const counts = stats?.users.statusCounts
 
     // После удаления последняя страница могла исчезнуть: без этого список пуст, а кнопки
-    // «Назад» нет, если страница осталась одна.
-    if (data && page >= pageCount) setPage(pageCount - 1)
+    // «Назад» нет, если страница осталась одна. Только по свежему ответу: закэшированная
+    // или прежняя страница несёт устаревший total и откатила бы назад зря.
+    if (data && !isFetching && page >= pageCount) setPage(pageCount - 1)
 
     const changeStatus = (next: TStatusFilter) => {
         setStatus(next)

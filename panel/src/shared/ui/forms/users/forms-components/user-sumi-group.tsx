@@ -1,6 +1,7 @@
 import { NumberInput, Stack, Switch, TextInput } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TbAntenna, TbKey } from 'react-icons/tb'
 import { z } from 'zod'
@@ -31,6 +32,41 @@ type TUserSumi = z.infer<typeof UserSumiSchema>
 
 interface IProps {
     userId: number
+}
+
+interface IQuotaInputProps {
+    label: string
+    limitBytes: number
+    onCommit: (bytes: number) => void
+}
+
+/**
+ * Квота в ГиБ. Пустое поле при уходе — «не трогал», а не квота 0: случайная очистка
+ * тут же отключила бы человеку мобильную связь. Поле управляемое, чтобы восстановленное
+ * значение видели и стрелки, и следующий ввод.
+ */
+function QuotaInput({ label, limitBytes, onCommit }: IQuotaInputProps) {
+    const savedGib = Math.round(limitBytes / GIB)
+    const [value, setValue] = useState<number | string>(savedGib)
+
+    return (
+        <NumberInput
+            allowDecimal={false}
+            hideControls
+            label={label}
+            min={0}
+            onBlur={() => {
+                if (value === '') {
+                    setValue(savedGib)
+                    return
+                }
+                const bytes = Number(value) * GIB
+                if (bytes !== limitBytes) onCommit(bytes)
+            }}
+            onChange={setValue}
+            value={value}
+        />
+    )
 }
 
 /** Ключи SUMI и квота «Мобильной связи»: обычные страны безлимитные, считается только она. */
@@ -123,27 +159,11 @@ export function UserSumiGroup({ userId }: IProps) {
 
             <BoltGroup>
                 <Stack gap={12} px={12} py={12}>
-                    <NumberInput
-                        allowDecimal={false}
-                        defaultValue={Math.round(sumi.meteredLimitBytes / GIB)}
-                        hideControls
+                    <QuotaInput
                         key={`limit-${sumi.meteredLimitBytes}`}
                         label={t('bolt.sumi.user-metered-limit')}
-                        min={0}
-                        onBlur={(event) => {
-                            const digits = event.currentTarget.value.replace(/\D/g, '')
-                            // Пустое поле — «не трогал», а не квота 0: иначе случайная очистка
-                            // тут же отключила бы человеку мобильную связь.
-                            if (digits === '') {
-                                event.currentTarget.value = String(
-                                    Math.round(sumi.meteredLimitBytes / GIB)
-                                )
-                                return
-                            }
-                            const bytes = Number(digits) * GIB
-                            if (bytes !== sumi.meteredLimitBytes)
-                                update({ meteredLimitBytes: bytes })
-                        }}
+                        limitBytes={sumi.meteredLimitBytes}
+                        onCommit={(bytes) => update({ meteredLimitBytes: bytes })}
                     />
                     {textField('title', t('bolt.sumi.user-title'), 32)}
                     {textField('announce', t('bolt.sumi.user-announce'), 120)}

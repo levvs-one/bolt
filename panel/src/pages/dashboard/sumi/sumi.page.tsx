@@ -134,6 +134,10 @@ export function SumiPage() {
         }
 
         setIsSaving(true)
+        // Правки, сделанные, пока шёл запрос, остаются черновиком: иначе поле показывало бы
+        // новое значение, а следующее сохранение отправило бы старое.
+        const sentDraft = edited
+        const sentRouting = editedRouting
         try {
             const response = await instance.patch(SETTINGS_URL, {
                 ...draft,
@@ -143,8 +147,8 @@ export function SumiPage() {
                 SETTINGS_QUERY_KEY,
                 SettingsSchema.parse(response.data.response)
             )
-            setDraft(null)
-            setRoutingText(null)
+            setDraft((current) => (current === sentDraft ? null : current))
+            setRoutingText((current) => (current === sentRouting ? null : current))
             notifications.show({ message: t('bolt.sumi.saved') })
         } catch (error) {
             notifications.show({ message: requestErrorMessage(error), color: 'red' })

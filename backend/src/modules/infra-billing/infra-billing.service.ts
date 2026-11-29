@@ -1,3 +1,5 @@
+import { Prisma } from '@prisma/client';
+
 import { Injectable, Logger } from '@nestjs/common';
 
 import { fail, ok, TResult } from '@common/types';
@@ -23,6 +25,10 @@ import {
     InfraBillingNodeRepository,
     InfraProviderRepository,
 } from './repositories';
+
+// Ссылка на несуществующую запись — 404, а не «ошибка сервера».
+const isPrismaError = (error: unknown, code: 'P2003' | 'P2025') =>
+    error instanceof Prisma.PrismaClientKnownRequestError && error.code === code;
 
 @Injectable()
 export class InfraBillingService {
@@ -98,6 +104,7 @@ export class InfraBillingService {
 
             return await this.getInfraProviderByUuid(provider.uuid);
         } catch (error) {
+            if (isPrismaError(error, 'P2025')) return fail(ERRORS.INFRA_PROVIDER_NOT_FOUND);
             this.logger.error(error);
             return fail(ERRORS.UPDATE_INFRA_PROVIDER_ERROR);
         }
@@ -133,6 +140,8 @@ export class InfraBillingService {
                 size: 50,
             });
         } catch (error) {
+            // Внешний ключ: провайдера с таким UUID нет.
+            if (isPrismaError(error, 'P2003')) return fail(ERRORS.INFRA_PROVIDER_NOT_FOUND);
             this.logger.error(error);
             return fail(ERRORS.CREATE_INFRA_BILLING_HISTORY_RECORD_ERROR);
         }
@@ -196,10 +205,16 @@ export class InfraBillingService {
                 return fail(ERRORS.CREATE_INFRA_BILLING_NODE_MISSING_TARGET);
             }
 
+            if (!(await this.infraProviderRepository.findByUUID(dto.providerUuid))) {
+                return fail(ERRORS.INFRA_PROVIDER_NOT_FOUND);
+            }
+
             await this.infraBillingNodeRepository.create(new InfraBillingNodeEntity(dto));
 
             return await this.getBillingNodes();
         } catch (error) {
+            // Провайдер проверен выше, значит внешний ключ — на ноду.
+            if (isPrismaError(error, 'P2003')) return fail(ERRORS.NODE_NOT_FOUND);
             this.logger.error(error);
             return fail(ERRORS.CREATE_INFRA_BILLING_NODE_ERROR);
         }

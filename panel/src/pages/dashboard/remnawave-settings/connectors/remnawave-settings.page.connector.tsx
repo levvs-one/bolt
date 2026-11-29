@@ -4,10 +4,22 @@ import { LoadingScreen } from '@shared/ui/loading-screen'
 import { RemnawaveSettingsPageComponent } from '../components'
 
 export const RemnawaveSettingsConnector = () => {
-    const { data: remnawaveSettings, isLoading: isRemnawaveSettingsLoading } =
-        useGetRemnawaveSettings()
-    const { data: apiTokensData, isLoading: isApiTokensLoading } = useGetApiTokens()
-    const { data: scopes, isLoading: isScopesLoading } = useGetScopes()
+    const {
+        data: remnawaveSettings,
+        error: remnawaveSettingsError,
+        isLoading: isRemnawaveSettingsLoading
+    } = useGetRemnawaveSettings()
+    const {
+        data: apiTokensData,
+        error: apiTokensError,
+        isLoading: isApiTokensLoading
+    } = useGetApiTokens()
+    const { data: scopes, error: scopesError, isLoading: isScopesLoading } = useGetScopes()
+
+    // Без этих данных страницу не нарисовать: ошибку показывает экран сбоя с перезагрузкой,
+    // иначе вместо неё вечно крутилась бы загрузка.
+    const loadError = remnawaveSettingsError ?? apiTokensError ?? scopesError
+    if (loadError) throw loadError
 
     if (
         isRemnawaveSettingsLoading ||

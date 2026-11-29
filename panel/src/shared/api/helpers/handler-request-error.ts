@@ -1,3 +1,4 @@
+import { ERRORS } from '@remnawave/backend-contract'
 import { isAxiosError } from 'axios'
 import { consola } from 'consola/browser'
 import i18n from 'i18next'
@@ -6,6 +7,12 @@ import { ZodError } from 'zod'
 // Ответ валидации без кода ошибки: так его отдаёт ZodValidationPipe бэкенда.
 const VALIDATION_FAILED_MESSAGE = 'Validation failed'
 
+// Стандартный текст каждого кода. Другой текст с тем же кодом — подробности причины
+// (ошибка конфига Xray, плагина, списка), их перевод кода не должен прятать.
+const DEFAULT_ERROR_MESSAGES = new Map<string, string>(
+    Object.values(ERRORS).map((error) => [error.code, error.message])
+)
+
 /**
  * Текст ошибки на языке панели по коду бэкенда. Для кода без перевода (английский,
  * новый код из upstream) остаётся текст бэкенда.
@@ -13,7 +20,12 @@ const VALIDATION_FAILED_MESSAGE = 'Validation failed'
 export function translateApiError(data: { errorCode?: string; message?: string } | undefined) {
     const message = data?.message || 'Request failed'
     if (data?.errorCode) {
-        return i18n.t(`bolt.api-errors.${data.errorCode}`, { defaultValue: message })
+        const translated = i18n.t(`bolt.api-errors.${data.errorCode}`, { defaultValue: message })
+        const defaultMessage = DEFAULT_ERROR_MESSAGES.get(data.errorCode)
+        if (translated !== message && defaultMessage && message !== defaultMessage) {
+            return `${translated}: ${message}`
+        }
+        return translated
     }
     if (message === VALIDATION_FAILED_MESSAGE) {
         return i18n.t('bolt.api-errors.validation', { defaultValue: message })

@@ -26,6 +26,7 @@ import {
     proxyCheckMiddleware,
     getRealIp,
     noRobotsMiddleware,
+    rejectNulBytesMiddleware,
     toolsAuthMiddleware,
 } from '@common/middlewares';
 import { customLogFilter } from '@common/utils/filter-logs';
@@ -78,6 +79,7 @@ async function bootstrap(): Promise<void> {
     app.disable('x-powered-by');
 
     app.use(json({ limit: '100mb' }));
+    app.use(rejectNulBytesMiddleware);
 
     const config = app.get(TypedConfigService);
 

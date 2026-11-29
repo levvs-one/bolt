@@ -17,16 +17,7 @@ import { getDefaultDateRange } from '@shared/utils/time-utils'
 
 import { NodeUsersSparklineCardWidget } from './usage-sparkline-card'
 
-const TOP_USERS_LIMIT_OPTIONS = [
-    { value: '5', label: 'Top 5' },
-    { value: '10', label: 'Top 10' },
-    { value: '30', label: 'Top 30' },
-    { value: '50', label: 'Top 50' },
-    { value: '100', label: 'Top 100' },
-    { value: '500', label: 'Top 500' },
-    { value: '1000', label: 'Top 1000' },
-    { value: '2000', label: 'Top 2000' }
-]
+const TOP_USERS_LIMIT_OPTIONS = [5, 10, 30, 50, 100, 500, 1000, 2000]
 
 const DEFAULT_TOP_USERS_LIMIT = 100
 
@@ -139,7 +130,10 @@ export const NodeUsageStatsDrawer = NiceModal.create((props: IProps) => {
             <Stack gap="md">
                 <Group gap="xs" justify="space-between" wrap="nowrap">
                     <NativeSelect
-                        data={TOP_USERS_LIMIT_OPTIONS}
+                        data={TOP_USERS_LIMIT_OPTIONS.map((count) => ({
+                            value: String(count),
+                            label: t('bolt.text.top', { count })
+                        }))}
                         leftSection={<TbUsers size="20px" />}
                         onChange={(value) => setTopUsersLimit(Number(value.target.value))}
                         size="md"

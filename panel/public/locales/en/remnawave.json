@@ -2083,7 +2083,10 @@
       "open": "Open client",
       "plugin-name": "Enter plugin name",
       "subpage-config-name": "Enter config name",
-      "template-name": "Enter template name"
+      "template-name": "Enter template name",
+      "integration-name": "Integration",
+      "ssh-snippet-name": "Docker stats",
+      "token-name": "Support bot"
     },
     "toast": {
       "api-token-created": "Api token created",

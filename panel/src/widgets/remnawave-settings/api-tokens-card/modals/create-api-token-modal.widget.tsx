@@ -220,7 +220,7 @@ export const CreateApiTokenContentWidget = ({ isMobile }: IProps) => {
                     data-autofocus
                     flex={isMobile ? undefined : 1}
                     label={t('api-tokens-card.widget.token-name')}
-                    placeholder="Service Bot"
+                    placeholder={t('bolt.create.token-name')}
                     required
                     {...tokenNameField.getInputProps()}
                 />

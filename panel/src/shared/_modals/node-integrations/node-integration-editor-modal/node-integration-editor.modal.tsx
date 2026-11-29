@@ -212,7 +212,7 @@ export const NodeIntegrationEditorModal = NiceModal.create((props: IProps) => {
                             <TextInput
                                 key={form.key('name')}
                                 label={t('common.field.name')}
-                                placeholder="Integration"
+                                placeholder={t('bolt.create.integration-name')}
                                 required
                                 {...form.getInputProps('name')}
                             />

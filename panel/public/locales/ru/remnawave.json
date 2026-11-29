@@ -2083,7 +2083,10 @@
       "open": "Открыть клиента",
       "plugin-name": "Введите название плагина",
       "subpage-config-name": "Введите название конфигурации",
-      "template-name": "Введите название шаблона"
+      "template-name": "Введите название шаблона",
+      "integration-name": "Интеграция",
+      "ssh-snippet-name": "Статистика Docker",
+      "token-name": "Бот поддержки"
     },
     "toast": {
       "api-token-created": "Токен создан",

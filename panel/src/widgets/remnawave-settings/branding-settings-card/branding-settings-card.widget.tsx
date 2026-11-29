@@ -205,7 +205,7 @@ export const BrandingSettingsCardWidget = (props: IProps) => {
                             >
                                 <TextInput
                                     key={form.key('brandingSettings.title')}
-                                    placeholder="Remnawave"
+                                    placeholder="Bolt"
                                     rightSection={brandingTitleHoverCard()}
                                     {...form.getInputProps('brandingSettings.title')}
                                 />

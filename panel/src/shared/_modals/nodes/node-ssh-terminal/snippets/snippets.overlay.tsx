@@ -89,7 +89,11 @@ export const SnippetsOverlay = (props: IProps) => {
                             titleOrder={5}
                         />
 
-                        <CloseButton aria-label={t('common.action.close')} ml="auto" onClick={onClose} />
+                        <CloseButton
+                            aria-label={t('common.action.close')}
+                            ml="auto"
+                            onClick={onClose}
+                        />
                     </Group>
                 </SectionCard.Section>
 
@@ -103,7 +107,7 @@ export const SnippetsOverlay = (props: IProps) => {
                                     onChange={(event) =>
                                         setDraft({ ...draft, name: event.currentTarget.value })
                                     }
-                                    placeholder="Docker Stats"
+                                    placeholder={t('bolt.create.ssh-snippet-name')}
                                     value={draft.name}
                                 />
                                 <Textarea

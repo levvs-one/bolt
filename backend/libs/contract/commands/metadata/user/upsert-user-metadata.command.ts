@@ -15,7 +15,7 @@ export namespace UpsertUserMetadataCommand {
     );
 
     export const RequestParamsSchema = z.object({
-        userId: z.coerce.number(),
+        userId: z.coerce.number().int().positive(),
     });
 
     export const RequestBodySchema = z.object({

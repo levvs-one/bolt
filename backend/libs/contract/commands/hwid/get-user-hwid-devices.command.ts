@@ -16,7 +16,7 @@ export namespace GetUserHwidDevicesCommand {
     );
 
     export const RequestParamSchema = z.object({
-        userId: z.coerce.number(),
+        userId: z.coerce.number().int().positive(),
     });
 
     export const ResponseSchema = z.object({

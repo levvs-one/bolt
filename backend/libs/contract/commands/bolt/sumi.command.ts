@@ -82,7 +82,8 @@ export namespace GetUserSumiCommand {
         { scope: 'sumi-user-get', kind: 'read' },
     );
 
-    export const RequestParamSchema = z.object({ userId: z.string().regex(/^\d+$/) });
+    // До 18 цифр: длиннее не влезает в bigint базы и падало с 500.
+    export const RequestParamSchema = z.object({ userId: z.string().regex(/^\d{1,18}$/) });
     export const ResponseSchema = z.object({ response: UserSumiSchema });
 
     export type RequestParam = z.infer<typeof RequestParamSchema>;
@@ -100,7 +101,8 @@ export namespace UpdateUserSumiCommand {
         { scope: 'sumi-user-update', kind: 'write' },
     );
 
-    export const RequestParamSchema = z.object({ userId: z.string().regex(/^\d+$/) });
+    // До 18 цифр: длиннее не влезает в bigint базы и падало с 500.
+    export const RequestParamSchema = z.object({ userId: z.string().regex(/^\d{1,18}$/) });
     export const RequestSchema = UserSumiSchema.partial();
     export const ResponseSchema = z.object({ response: UserSumiSchema });
 

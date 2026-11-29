@@ -2345,6 +2345,11 @@
       "hour": "h",
       "minute": "m",
       "second": "s"
+    },
+    "headers": {
+      "invalid-name": "Invalid header name: {{name}}",
+      "multiline-needs-base64": "Multiline value of \"{{name}}\" requires the rwEncodeBase64: prefix",
+      "invalid-value": "Invalid header value: {{value}}"
     }
   }
 }

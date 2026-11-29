@@ -2345,6 +2345,11 @@
       "hour": "ساعت",
       "minute": "دقیقه",
       "second": "ثانیه"
+    },
+    "headers": {
+      "invalid-name": "نام سرآیند نامعتبر است: {{name}}",
+      "multiline-needs-base64": "مقدار چندخطی «{{name}}» باید با پیشوند rwEncodeBase64: شروع شود",
+      "invalid-value": "مقدار سرآیند نامعتبر است: {{value}}"
     }
   }
 }

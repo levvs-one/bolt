@@ -2606,6 +2606,11 @@
       "hour": "ч",
       "minute": "мин",
       "second": "с"
+    },
+    "headers": {
+      "invalid-name": "Недопустимое имя заголовка: {{name}}",
+      "multiline-needs-base64": "Многострочное значение «{{name}}» нужно начинать с префикса rwEncodeBase64:",
+      "invalid-value": "Недопустимое значение заголовка: {{value}}"
     }
   }
 }

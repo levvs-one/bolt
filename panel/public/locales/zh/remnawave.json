@@ -2345,6 +2345,11 @@
       "hour": "小时",
       "minute": "分",
       "second": "秒"
+    },
+    "headers": {
+      "invalid-name": "无效的响应头名称：{{name}}",
+      "multiline-needs-base64": "“{{name}}”的多行值需要以 rwEncodeBase64: 前缀开头",
+      "invalid-value": "无效的响应头值：{{value}}"
     }
   }
 }

@@ -61,7 +61,8 @@ export const SubscriptionResponseHeadersCardWidget = (props: IProps) => {
     })
 
     const handleSubmit = form.onSubmit((values) => {
-        const headersFiltered = headers
+        // Из полей напрямую: копия в headers отстаёт на 100 мс и теряет последний ввод.
+        const headersFiltered = localHeaders
             .map((header) => ({
                 key: header.key.trim(),
                 value: header.value.trim()
@@ -80,13 +81,16 @@ export const SubscriptionResponseHeadersCardWidget = (props: IProps) => {
 
         for (const header of uniqueHeaders) {
             if (!HEADER_NAME_REGEX.test(header.key)) {
-                form.setFieldError('customResponseHeaders', `Invalid header name: ${header.key}`)
+                form.setFieldError(
+                    'customResponseHeaders',
+                    t('bolt.headers.invalid-name', { name: header.key })
+                )
                 return
             }
             if (header.value.includes('\n') && !header.value.startsWith('rwEncodeBase64:')) {
                 form.setFieldError(
                     'customResponseHeaders',
-                    `Multiline value of "${header.key}" requires the rwEncodeBase64: prefix`
+                    t('bolt.headers.multiline-needs-base64', { name: header.key })
                 )
                 return
             }
@@ -94,7 +98,10 @@ export const SubscriptionResponseHeadersCardWidget = (props: IProps) => {
                 !header.value.startsWith('rwEncodeBase64:') &&
                 !HEADER_VALUE_REGEX.test(header.value)
             ) {
-                form.setFieldError('customResponseHeaders', `Invalid header value: ${header.value}`)
+                form.setFieldError(
+                    'customResponseHeaders',
+                    t('bolt.headers.invalid-value', { value: header.value })
+                )
                 return
             }
         }

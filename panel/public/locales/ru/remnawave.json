@@ -1969,7 +1969,17 @@
       "prev": "Назад",
       "next": "Дальше",
       "view-list": "Список",
-      "view-table": "Таблица"
+      "view-table": "Таблица",
+      "field-username": "Имя",
+      "field-telegramId": "Telegram ID",
+      "field-email": "Почта",
+      "field-description": "Описание",
+      "field-shortUuid": "ID подписки",
+      "search-username": "Поиск по имени",
+      "search-telegramId": "Поиск по Telegram ID",
+      "search-email": "Поиск по почте",
+      "search-description": "Поиск по описанию",
+      "search-shortUuid": "Поиск по ID подписки"
     },
     "user": {
       "metadata": "Метаданные",

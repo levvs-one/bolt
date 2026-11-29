@@ -23,8 +23,17 @@ import classes from './bolt-users-list.module.css'
 type TUser = GetUsersCommand.Response['response']['users'][number]
 type TStatusFilter = 'ALL' | TUsersStatus
 type TSort = 'created' | 'expire' | 'online' | 'traffic'
+type TSearchField = 'description' | 'email' | 'shortUuid' | 'telegramId' | 'username'
 
 const PAGE_SIZE = 50
+// Поля, по которым сервер ищет подстроку; таблица с этими фильтрами на телефоне недоступна.
+const SEARCH_FIELDS: TSearchField[] = [
+    'username',
+    'telegramId',
+    'email',
+    'description',
+    'shortUuid'
+]
 const SEARCH_DEBOUNCE_MS = 250
 const ONLINE_WINDOW_MS = 2 * 60 * 1000
 const UNLIMITED_EXPIRE_YEAR = 2099
@@ -118,6 +127,7 @@ export function BoltUsersListWidget() {
     const { t } = useTranslation()
     const isMobile = useIsMobile()
     const [search, setSearch] = useState('')
+    const [searchField, setSearchField] = useState<TSearchField>('username')
     const [debouncedSearch] = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS)
     const [status, setStatus] = useState<TStatusFilter>('ALL')
     const [sort, setSort] = useState<TSort>('created')
@@ -129,7 +139,7 @@ export function BoltUsersListWidget() {
 
     const { data: stats } = useGetSystemStats()
     const filters: NonNullable<GetUsersCommand.RequestQuery['filters']> = []
-    if (debouncedSearch) filters.push({ id: 'username', value: debouncedSearch })
+    if (debouncedSearch) filters.push({ id: searchField, value: debouncedSearch })
     if (status !== 'ALL') filters.push({ id: 'status', value: status })
 
     const { data, isFetching, isLoading } = useGetUsers({
@@ -137,7 +147,7 @@ export function BoltUsersListWidget() {
             start: page * PAGE_SIZE,
             size: PAGE_SIZE,
             filters,
-            filterModes: { username: 'contains', status: 'equals' },
+            filterModes: { [searchField]: 'contains', status: 'equals' },
             sorting: SORTING[sort]
         },
         rQueryParams: { refetchInterval: selectedCount === 0 ? sToMs(25) : false }
@@ -185,7 +195,7 @@ export function BoltUsersListWidget() {
         <>
             <div className={classes.toolbar}>
                 <TextInput
-                    aria-label={t('bolt.users.search')}
+                    aria-label={t(`bolt.users.search-${searchField}`)}
                     className={classes.search}
                     classNames={{ input: classes.searchInput }}
                     type="search"
@@ -194,9 +204,28 @@ export function BoltUsersListWidget() {
                         setSearch(event.currentTarget.value)
                         setPage(0)
                     }}
-                    placeholder={t('bolt.users.search')}
+                    placeholder={t(`bolt.users.search-${searchField}`)}
                     value={search}
                 />
+                <Menu position="bottom-end" width={220}>
+                    <Menu.Target>
+                        <Button h={40}>{t(`bolt.users.field-${searchField}`)}</Button>
+                    </Menu.Target>
+                    <Menu.Dropdown>
+                        {SEARCH_FIELDS.map((field) => (
+                            <Menu.Item
+                                fw={field === searchField ? 700 : 500}
+                                key={field}
+                                onClick={() => {
+                                    setSearchField(field)
+                                    setPage(0)
+                                }}
+                            >
+                                {t(`bolt.users.field-${field}`)}
+                            </Menu.Item>
+                        ))}
+                    </Menu.Dropdown>
+                </Menu>
                 <Menu position="bottom-end" width={220}>
                     <Menu.Target>
                         {isMobile ? (

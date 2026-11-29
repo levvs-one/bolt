@@ -1969,7 +1969,17 @@
       "prev": "上一页",
       "next": "下一页",
       "view-list": "列表",
-      "view-table": "表格"
+      "view-table": "表格",
+      "field-username": "用户名",
+      "field-telegramId": "Telegram ID",
+      "field-email": "邮箱",
+      "field-description": "描述",
+      "field-shortUuid": "订阅 ID",
+      "search-username": "按用户名搜索",
+      "search-telegramId": "按 Telegram ID 搜索",
+      "search-email": "按邮箱搜索",
+      "search-description": "按描述搜索",
+      "search-shortUuid": "按订阅 ID 搜索"
     },
     "user": {
       "metadata": "元数据",

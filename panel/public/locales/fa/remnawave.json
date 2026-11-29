@@ -1969,7 +1969,17 @@
       "prev": "قبلی",
       "next": "بعدی",
       "view-list": "فهرست",
-      "view-table": "جدول"
+      "view-table": "جدول",
+      "field-username": "نام",
+      "field-telegramId": "شناسه تلگرام",
+      "field-email": "ایمیل",
+      "field-description": "توضیحات",
+      "field-shortUuid": "شناسه اشتراک",
+      "search-username": "جستجو بر اساس نام کاربری",
+      "search-telegramId": "جستجو بر اساس شناسه تلگرام",
+      "search-email": "جستجو بر اساس ایمیل",
+      "search-description": "جستجو بر اساس توضیحات",
+      "search-shortUuid": "جستجو بر اساس شناسه اشتراک"
     },
     "user": {
       "metadata": "فراداده",

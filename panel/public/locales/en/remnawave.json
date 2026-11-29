@@ -2080,7 +2080,10 @@
       "name-invalid": "Name is 3–36 characters: Latin letters, digits, _ and -",
       "link": "Link",
       "copied": "Link copied",
-      "open": "Open client"
+      "open": "Open client",
+      "plugin-name": "Enter plugin name",
+      "subpage-config-name": "Enter config name",
+      "template-name": "Enter template name"
     },
     "toast": {
       "api-token-created": "Api token created",

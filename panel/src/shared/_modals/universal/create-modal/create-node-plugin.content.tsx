@@ -63,7 +63,7 @@ export const CreateNodePluginContent = (props: IProps) => {
                 <TextInput
                     data-autofocus
                     label={t('common.field.name')}
-                    placeholder="My Node Plugin"
+                    placeholder={t('bolt.create.plugin-name')}
                     required
                     {...nameField.getInputProps()}
                 />

@@ -69,7 +69,7 @@ export const CreateTemplateContent = (props: IProps) => {
                 <TextInput
                     data-autofocus
                     label={t('header-action-buttons.feature.template-name')}
-                    placeholder="My Mihomo template"
+                    placeholder={t('bolt.create.template-name')}
                     required
                     {...nameField.getInputProps()}
                 />

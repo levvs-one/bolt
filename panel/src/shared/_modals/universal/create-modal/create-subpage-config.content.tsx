@@ -62,7 +62,7 @@ export const CreateSubpageConfigContent = (props: IProps) => {
                 <TextInput
                     data-autofocus
                     label={t('common.field.name')}
-                    placeholder="My Subscription Page Config"
+                    placeholder={t('bolt.create.subpage-config-name')}
                     required
                     {...nameField.getInputProps()}
                 />

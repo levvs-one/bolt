@@ -62,7 +62,7 @@ export const CreateExternalSquadContent = (props: IProps) => {
                 <TextInput
                     data-autofocus
                     label={t('header-action-buttons.feature.external-squad-name')}
-                    placeholder="My Awesome Squad"
+                    placeholder={t('internal-squad-header-action-buttons.feature.enter-squad-name')}
                     required
                     {...nameField.getInputProps()}
                 />

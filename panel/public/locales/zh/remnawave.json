@@ -1373,7 +1373,7 @@
       "open-svg-library": "打开 SVG 库",
       "installation-guides-design": "安装指南标题"
     },
-    "subpage-config-saved-line-1": "若要应用更改，请重启Remnawave 订阅页面容器。",
+    "subpage-config-saved-line-1": "要应用更改，请重启 Bolt 订阅页面容器。",
     "subpage-config-saved-line-2": "例如，您可以在终端中使用以下命令："
   },
   "app-editor-drawer-content": {

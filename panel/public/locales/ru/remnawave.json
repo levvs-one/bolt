@@ -1373,7 +1373,7 @@
       "open-svg-library": "Открыть библиотеку SVG",
       "installation-guides-design": "Оформление инструкций по установке"
     },
-    "subpage-config-saved-line-1": "Чтобы изменения применились, перезапустите docker-контейнер Remnawave Subscription-page.",
+    "subpage-config-saved-line-1": "Чтобы изменения применились, перезапустите контейнер страницы подписки Bolt.",
     "subpage-config-saved-line-2": "Например, можно выполнить в терминале такую команду:"
   },
   "app-editor-drawer-content": {

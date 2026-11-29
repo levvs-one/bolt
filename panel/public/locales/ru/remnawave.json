@@ -1979,7 +1979,13 @@
       "search-telegramId": "Поиск по Telegram ID",
       "search-email": "Поиск по почте",
       "search-description": "Поиск по описанию",
-      "search-shortUuid": "Поиск по ID подписки"
+      "search-shortUuid": "Поиск по ID подписки",
+      "filter": "Отбор",
+      "filter-active": "Отбор {{count}}",
+      "filter-tag": "Метка",
+      "filter-external-squad": "Внешний сквад",
+      "filter-node": "Последняя нода",
+      "filter-internal-squad": "Внутренний сквад"
     },
     "user": {
       "metadata": "Метаданные",

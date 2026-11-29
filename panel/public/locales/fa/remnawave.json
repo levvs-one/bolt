@@ -1979,7 +1979,13 @@
       "search-telegramId": "جستجو بر اساس شناسه تلگرام",
       "search-email": "جستجو بر اساس ایمیل",
       "search-description": "جستجو بر اساس توضیحات",
-      "search-shortUuid": "جستجو بر اساس شناسه اشتراک"
+      "search-shortUuid": "جستجو بر اساس شناسه اشتراک",
+      "filter": "فیلتر",
+      "filter-active": "فیلتر {{count}}",
+      "filter-tag": "برچسب",
+      "filter-external-squad": "اسکواد خارجی",
+      "filter-node": "آخرین نود",
+      "filter-internal-squad": "اسکواد داخلی"
     },
     "user": {
       "metadata": "فراداده",

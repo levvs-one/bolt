@@ -1979,7 +1979,13 @@
       "search-telegramId": "按 Telegram ID 搜索",
       "search-email": "按邮箱搜索",
       "search-description": "按描述搜索",
-      "search-shortUuid": "按订阅 ID 搜索"
+      "search-shortUuid": "按订阅 ID 搜索",
+      "filter": "筛选",
+      "filter-active": "筛选 {{count}}",
+      "filter-tag": "标签",
+      "filter-external-squad": "外部小组",
+      "filter-node": "最近节点",
+      "filter-internal-squad": "内部小组"
     },
     "user": {
       "metadata": "元数据",

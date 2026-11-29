@@ -1,4 +1,13 @@
-import { ActionIcon, Button, Checkbox, Menu, TextInput } from '@mantine/core'
+import {
+    ActionIcon,
+    Button,
+    Checkbox,
+    Menu,
+    Popover,
+    Select,
+    Stack,
+    TextInput
+} from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
 import { GetUsersCommand, TUsersStatus, USERS_STATUS } from '@remnawave/backend-contract'
 import dayjs from 'dayjs'
@@ -7,7 +16,15 @@ import { useTranslation } from 'react-i18next'
 import { TbArrowsSort, TbPlus, TbSearch, TbUser, TbUserOff } from 'react-icons/tb'
 
 import { showModal } from '@shared/_modals/show-modal'
-import { QueryKeys, useGetSystemStats, useGetUsers } from '@shared/api/hooks'
+import {
+    QueryKeys,
+    useGetExternalSquads,
+    useGetInternalSquads,
+    useGetNodes,
+    useGetSystemStats,
+    useGetUsers,
+    useGetUserTags
+} from '@shared/api/hooks'
 import { queryClient } from '@shared/api/query-client'
 import { useIsMobile, useNow } from '@shared/hooks'
 import { compactBytesUtil } from '@shared/utils/bytes'
@@ -24,6 +41,8 @@ type TUser = GetUsersCommand.Response['response']['users'][number]
 type TStatusFilter = 'ALL' | TUsersStatus
 type TSort = 'created' | 'expire' | 'online' | 'traffic'
 type TSearchField = 'description' | 'email' | 'shortUuid' | 'telegramId' | 'username'
+// Отбор по тем же фильтрам сервера, что и в таблице: на телефоне таблицы нет.
+type TListFilter = 'activeInternalSquads' | 'externalSquadUuid' | 'nodeName' | 'tag'
 
 const PAGE_SIZE = 50
 // Поля, по которым сервер ищет подстроку; таблица с этими фильтрами на телефоне недоступна.
@@ -128,6 +147,7 @@ export function BoltUsersListWidget() {
     const isMobile = useIsMobile()
     const [search, setSearch] = useState('')
     const [searchField, setSearchField] = useState<TSearchField>('username')
+    const [listFilters, setListFilters] = useState<Partial<Record<TListFilter, string>>>({})
     const [debouncedSearch] = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS)
     const [status, setStatus] = useState<TStatusFilter>('ALL')
     const [sort, setSort] = useState<TSort>('created')
@@ -141,13 +161,44 @@ export function BoltUsersListWidget() {
     const filters: NonNullable<GetUsersCommand.RequestQuery['filters']> = []
     if (debouncedSearch) filters.push({ id: searchField, value: debouncedSearch })
     if (status !== 'ALL') filters.push({ id: 'status', value: status })
+    for (const [id, value] of Object.entries(listFilters)) {
+        if (value) filters.push({ id, value })
+    }
+    const activeFilterCount = Object.values(listFilters).filter(Boolean).length
+
+    const { data: tagsData } = useGetUserTags()
+    const { data: internalSquads } = useGetInternalSquads()
+    const { data: externalSquads } = useGetExternalSquads()
+    const { data: nodes } = useGetNodes()
+    const filterOptions: Record<TListFilter, { label: string; value: string }[]> = {
+        tag: (tagsData?.tags ?? []).map((tag) => ({ label: tag, value: tag })),
+        activeInternalSquads: (internalSquads?.internalSquads ?? []).map((squad) => ({
+            label: squad.name,
+            value: squad.uuid
+        })),
+        externalSquadUuid: (externalSquads?.externalSquads ?? []).map((squad) => ({
+            label: squad.name,
+            value: squad.uuid
+        })),
+        nodeName: (nodes ?? []).map((node) => ({ label: node.name, value: node.uuid }))
+    }
+    const filterLabels: Record<TListFilter, string> = {
+        tag: t('bolt.users.filter-tag'),
+        activeInternalSquads: t('bolt.users.filter-internal-squad'),
+        externalSquadUuid: t('bolt.users.filter-external-squad'),
+        nodeName: t('bolt.users.filter-node')
+    }
+    const setListFilter = (id: TListFilter, value: null | string) => {
+        setListFilters((previous) => ({ ...previous, [id]: value ?? undefined }))
+        setPage(0)
+    }
 
     const { data, isFetching, isLoading } = useGetUsers({
         query: {
             start: page * PAGE_SIZE,
             size: PAGE_SIZE,
             filters,
-            filterModes: { [searchField]: 'contains', status: 'equals' },
+            filterModes: { [searchField]: 'contains', status: 'equals', tag: 'equals' },
             sorting: SORTING[sort]
         },
         rQueryParams: { refetchInterval: selectedCount === 0 ? sToMs(25) : false }
@@ -207,6 +258,31 @@ export function BoltUsersListWidget() {
                     placeholder={t(`bolt.users.search-${searchField}`)}
                     value={search}
                 />
+                <Popover position="bottom-end" width={280}>
+                    <Popover.Target>
+                        <Button h={40}>
+                            {activeFilterCount > 0
+                                ? t('bolt.users.filter-active', { count: activeFilterCount })
+                                : t('bolt.users.filter')}
+                        </Button>
+                    </Popover.Target>
+                    <Popover.Dropdown>
+                        <Stack gap={12}>
+                            {(Object.keys(filterLabels) as TListFilter[]).map((id) => (
+                                <Select
+                                    clearable
+                                    comboboxProps={{ withinPortal: false }}
+                                    data={filterOptions[id]}
+                                    key={id}
+                                    label={filterLabels[id]}
+                                    onChange={(value) => setListFilter(id, value)}
+                                    searchable
+                                    value={listFilters[id] ?? null}
+                                />
+                            ))}
+                        </Stack>
+                    </Popover.Dropdown>
+                </Popover>
                 <Menu position="bottom-end" width={220}>
                     <Menu.Target>
                         <Button h={40}>{t(`bolt.users.field-${searchField}`)}</Button>

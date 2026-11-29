@@ -1979,7 +1979,13 @@
       "search-telegramId": "Search by Telegram ID",
       "search-email": "Search by email",
       "search-description": "Search by description",
-      "search-shortUuid": "Search by subscription ID"
+      "search-shortUuid": "Search by subscription ID",
+      "filter": "Filter",
+      "filter-active": "Filter {{count}}",
+      "filter-tag": "Tag",
+      "filter-external-squad": "External squad",
+      "filter-node": "Last node",
+      "filter-internal-squad": "Internal squad"
     },
     "user": {
       "metadata": "Metadata",

@@ -1337,7 +1337,19 @@
     "node-v": "节点 V.",
     "provider": "服务商",
     "total-ram": "内存总数",
-    "cpu-model": "CPU 型号"
+    "cpu-model": "CPU 型号",
+    "xray-uptime": "Xray 运行时间",
+    "plugin": "插件",
+    "cpu-cores": "CPU 核心",
+    "free-ram": "可用内存",
+    "used-ram": "已用内存",
+    "server-uptime": "服务器运行时间",
+    "network-interfaces": "网络接口",
+    "rx-speed": "接收速度",
+    "tx-speed": "发送速度",
+    "rx-total": "总接收",
+    "tx-total": "总发送",
+    "os-release": "系统版本"
   },
   "subpage-config-visual-editor": {
     "widget": {
@@ -1550,7 +1562,10 @@
     "widget": {
       "node-plugins-are-an-advanced-feature-please-review-the-documentation-before-use": "节点插件属于进阶功能。请在使用前查看文档。",
       "no-node-plugins-yet": "尚无节点插件",
-      "create-a-plugin-to-extend-node-capabilities-with": "创建插件以扩展功能"
+      "create-a-plugin-to-extend-node-capabilities-with": "创建插件以扩展功能",
+      "ingress-filter": "入站过滤",
+      "egress-filter": "出站过滤",
+      "connection-drop": "断开连接"
     }
   },
   "node-plugin-executor": {
@@ -2030,7 +2045,13 @@
       "name-invalid": "Name is 3–36 characters: Latin letters, digits, _ and -",
       "link": "Link",
       "copied": "Link copied",
-      "open": "Open client"
+      "open": "Open client",
+      "plugin-name": "输入插件名称",
+      "subpage-config-name": "输入配置名称",
+      "template-name": "输入模板名称",
+      "integration-name": "集成",
+      "ssh-snippet-name": "Docker 统计",
+      "token-name": "客服机器人"
     },
     "toast": {
       "api-token-created": "Api token created",
@@ -2116,7 +2137,38 @@
     },
     "sumi": {
       "metered-node": "Mobile quota on {{node}}",
-      "node-dns": "Ad-free DNS on {{node}}"
+      "node-dns": "Ad-free DNS on {{node}}",
+      "title": "SUMI",
+      "brand-prefix": "账户前缀",
+      "brand-title": "配置标题",
+      "brand-announce": "标题下方的文字",
+      "brand-blocked-label": "访问结束时的条目",
+      "brand-blocked-announce": "访问结束时的文字",
+      "brand-add": "添加品牌",
+      "key-shared": "共享",
+      "key-entry": "入口",
+      "key-metered": "移动网络",
+      "metered-default-gb": "默认移动流量配额，GB",
+      "auto-host": "自动首选入口",
+      "subscription-url": "订阅链接",
+      "mirror-url": "俄罗斯镜像",
+      "entry-prefix": "入口标签前缀",
+      "device-limit": "默认设备数",
+      "device-forget-days": "遗忘时间，天",
+      "allow-without-device-id": "无设备 ID 时也提供",
+      "routing-profiles": "Happ 路由配置，JSON",
+      "routing-invalid": "路由配置不是 JSON 数组",
+      "saved": "已保存",
+      "save": "保存",
+      "user-metered": "移动网络",
+      "user-metered-value": "{{used}} / {{limit}}",
+      "user-metered-limit": "移动流量配额，GB",
+      "user-metered-blocked": "移动网络已关闭",
+      "user-enable": "启用 SUMI 密钥",
+      "user-title": "自定义标题",
+      "user-announce": "自定义标题下方文字",
+      "user-notice": "封禁时的标签",
+      "user-personal": "个人订阅"
     },
     "text": {
       "auth-cancelled": "Sign-in cancelled",

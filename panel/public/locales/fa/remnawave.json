@@ -1337,7 +1337,19 @@
     "node-v": "نسخه نود",
     "provider": "ارائه‌دهنده",
     "total-ram": "کل RAM",
-    "cpu-model": "مدل پردازنده"
+    "cpu-model": "مدل پردازنده",
+    "xray-uptime": "زمان کار Xray",
+    "plugin": "افزونه",
+    "cpu-cores": "هسته‌های CPU",
+    "free-ram": "RAM آزاد",
+    "used-ram": "RAM مصرف‌شده",
+    "server-uptime": "زمان کار سرور",
+    "network-interfaces": "رابط‌های شبکه",
+    "rx-speed": "سرعت دریافت",
+    "tx-speed": "سرعت ارسال",
+    "rx-total": "کل دریافت",
+    "tx-total": "کل ارسال",
+    "os-release": "نسخه سیستم‌عامل"
   },
   "subpage-config-visual-editor": {
     "widget": {
@@ -1550,7 +1562,10 @@
     "widget": {
       "node-plugins-are-an-advanced-feature-please-review-the-documentation-before-use": "Node Plugins are an advanced feature. Please review the documentation before use.",
       "no-node-plugins-yet": "No node plugins yet",
-      "create-a-plugin-to-extend-node-capabilities-with": "Create a plugin to extend node capabilities with"
+      "create-a-plugin-to-extend-node-capabilities-with": "Create a plugin to extend node capabilities with",
+      "ingress-filter": "فیلتر ورودی",
+      "egress-filter": "فیلتر خروجی",
+      "connection-drop": "قطع اتصال"
     }
   },
   "node-plugin-executor": {
@@ -2030,7 +2045,13 @@
       "name-invalid": "Name is 3–36 characters: Latin letters, digits, _ and -",
       "link": "Link",
       "copied": "Link copied",
-      "open": "Open client"
+      "open": "Open client",
+      "plugin-name": "نام افزونه را وارد کنید",
+      "subpage-config-name": "نام پیکربندی را وارد کنید",
+      "template-name": "نام قالب را وارد کنید",
+      "integration-name": "یکپارچه‌سازی",
+      "ssh-snippet-name": "آمار Docker",
+      "token-name": "ربات پشتیبانی"
     },
     "toast": {
       "api-token-created": "Api token created",
@@ -2116,7 +2137,38 @@
     },
     "sumi": {
       "metered-node": "Mobile quota on {{node}}",
-      "node-dns": "Ad-free DNS on {{node}}"
+      "node-dns": "Ad-free DNS on {{node}}",
+      "title": "SUMI",
+      "brand-prefix": "پیشوند حساب",
+      "brand-title": "عنوان پروفایل",
+      "brand-announce": "خط زیر عنوان",
+      "brand-blocked-label": "ورودی پس از پایان دسترسی",
+      "brand-blocked-announce": "خط پس از پایان دسترسی",
+      "brand-add": "افزودن برند",
+      "key-shared": "مشترک",
+      "key-entry": "ورودی",
+      "key-metered": "موبایل",
+      "metered-default-gb": "سهمیه پیش‌فرض موبایل، GB",
+      "auto-host": "اولین ورودی خودکار",
+      "subscription-url": "لینک اشتراک",
+      "mirror-url": "آینه برای روسیه",
+      "entry-prefix": "پیشوند برچسب ورودی",
+      "device-limit": "دستگاه‌های پیش‌فرض",
+      "device-forget-days": "فراموشی پس از، روز",
+      "allow-without-device-id": "ارائه بدون شناسه دستگاه",
+      "routing-profiles": "پروفایل‌های مسیریابی Happ، JSON",
+      "routing-invalid": "پروفایل‌های مسیریابی آرایه JSON نیستند",
+      "saved": "ذخیره شد",
+      "save": "ذخیره",
+      "user-metered": "شبکه موبایل",
+      "user-metered-value": "{{used}} از {{limit}}",
+      "user-metered-limit": "سهمیه موبایل، GB",
+      "user-metered-blocked": "شبکه موبایل خاموش",
+      "user-enable": "فعال‌سازی کلیدهای SUMI",
+      "user-title": "عنوان اختصاصی",
+      "user-announce": "خط اختصاصی زیر عنوان",
+      "user-notice": "برچسب هنگام مسدودی",
+      "user-personal": "اشتراک شخصی"
     },
     "text": {
       "auth-cancelled": "Sign-in cancelled",

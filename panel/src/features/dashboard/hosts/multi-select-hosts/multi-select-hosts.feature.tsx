@@ -32,6 +32,7 @@ import {
     useBulkDeleteHosts,
     useBulkDisableHosts
 } from '@shared/api/hooks/hosts/hosts.mutation.hooks'
+import { NO_TAG } from '@shared/ui'
 
 import { useHostsActiveTag } from '@entities/dashboard/view-preferences-store'
 
@@ -82,8 +83,15 @@ export const MultiSelectHostsFeature = (props: IProps) => {
     })
     const { mutateAsync: cloneHost } = useCloneHost()
 
+    // «Выбрать всё» — только видимые под активным тегом: иначе массовое удаление или
+    // отключение задело бы хосты, скрытые фильтром.
     const selectAllHosts = () => {
-        setSelectedHosts(hosts?.map((host) => host.uuid) || [])
+        const visibleHosts = (hosts ?? []).filter((host) => {
+            if (activeTag === null) return true
+            if (activeTag === NO_TAG) return (host.tags ?? []).length === 0
+            return (host.tags ?? []).includes(activeTag)
+        })
+        setSelectedHosts(visibleHosts.map((host) => host.uuid))
     }
 
     const clearSelection = () => {
@@ -209,6 +217,7 @@ export const MultiSelectHostsFeature = (props: IProps) => {
                                     <Group gap={0} justify="flex-end">
                                         <Tooltip label={t('common.action.select-all')} withArrow>
                                             <ActionIcon
+                                                aria-label={t('common.action.select-all')}
                                                 color="gray"
                                                 onClick={selectAllHosts}
                                                 size="lg"

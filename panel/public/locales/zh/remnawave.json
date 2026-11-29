@@ -2250,6 +2250,7 @@
       "pick-profile": "选择配置文件和入站",
       "base-translations": "基础翻译",
       "configure": "配置",
+      "show-info-block": "显示订阅状态块",
       "variant-collapsed": "折叠",
       "variant-expanded": "展开",
       "variant-cards": "卡片",

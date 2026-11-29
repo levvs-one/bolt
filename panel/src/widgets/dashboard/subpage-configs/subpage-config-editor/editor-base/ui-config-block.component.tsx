@@ -1,16 +1,18 @@
-import { Card, Divider, Select, SimpleGrid, Stack } from '@mantine/core'
+import { Card, Checkbox, Divider, Group, Stack, Text, ThemeIcon } from '@mantine/core'
 import { UseFormReturnType } from '@mantine/form'
-import {
-    INSTALLATION_GUIDE_BLOCKS_VARIANTS_VALUES,
-    SUBSCRIPTION_INFO_BLOCK_VARIANTS_VALUES,
-    TSubscriptionPageRawConfig
-} from '@remnawave/subscription-page-types'
+import { TSubscriptionPageRawConfig } from '@remnawave/subscription-page-types'
 import { IconPalette } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
+import { TbUserCircle } from 'react-icons/tb'
 
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 
 import styles from '../subpage-config-visual-editor.module.css'
+
+// Страница подписки Bolt рисует блоки одним видом и учитывает только «скрыт»: остальные
+// варианты оформления из upstream ничего бы не меняли.
+const SHOWN_INFO_BLOCK = 'expanded'
+const HIDDEN_INFO_BLOCK = 'hidden'
 
 interface IProps {
     form: UseFormReturnType<TSubscriptionPageRawConfig>
@@ -18,6 +20,7 @@ interface IProps {
 
 export function UiConfigBlockComponent({ form }: IProps) {
     const { t } = useTranslation()
+    const isInfoShown = form.getValues().uiConfig.subscriptionInfoBlockType !== HIDDEN_INFO_BLOCK
 
     return (
         <Card className={styles.sectionCard} p="lg" radius="lg">
@@ -33,33 +36,30 @@ export function UiConfigBlockComponent({ form }: IProps) {
 
                 <Divider className={styles.divider} />
 
-                <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
-                    <Select
-                        allowDeselect={false}
-                        data={SUBSCRIPTION_INFO_BLOCK_VARIANTS_VALUES.map((value) => ({
-                            value,
-                            label: t(`bolt.text.variant-${value}`)
-                        }))}
-                        key={form.key('uiConfig.subscriptionInfoBlockType')}
-                        label={t(
-                            'subpage-config-visual-editor.widget.subscription-info-block-design'
-                        )}
-                        required
-                        {...form.getInputProps('uiConfig.subscriptionInfoBlockType')}
-                    />
-
-                    <Select
-                        allowDeselect={false}
-                        data={INSTALLATION_GUIDE_BLOCKS_VARIANTS_VALUES.map((value) => ({
-                            value,
-                            label: t(`bolt.text.variant-${value}`)
-                        }))}
-                        key={form.key('uiConfig.installationGuidesBlockType')}
-                        label={t('subpage-config-visual-editor.widget.installation-guides-design')}
-                        required
-                        {...form.getInputProps('uiConfig.installationGuidesBlockType')}
-                    />
-                </SimpleGrid>
+                <Checkbox.Card
+                    defaultChecked={isInfoShown}
+                    key={form.key('uiConfig.subscriptionInfoBlockType')}
+                    onChange={(checked) =>
+                        form.setFieldValue(
+                            'uiConfig.subscriptionInfoBlockType',
+                            checked ? SHOWN_INFO_BLOCK : HIDDEN_INFO_BLOCK
+                        )
+                    }
+                    p="md"
+                    radius="md"
+                >
+                    <Group justify="space-between" wrap="nowrap">
+                        <Group gap="sm" wrap="nowrap">
+                            <ThemeIcon color="cyan" size="lg" variant="soft">
+                                <TbUserCircle size={20} />
+                            </ThemeIcon>
+                            <Text fw={600} size="sm">
+                                {t('bolt.text.show-info-block')}
+                            </Text>
+                        </Group>
+                        <Checkbox.Indicator color="cyan.8" size="md" />
+                    </Group>
+                </Checkbox.Card>
             </Stack>
         </Card>
     )

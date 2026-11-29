@@ -2250,6 +2250,7 @@
       "pick-profile": "Pick a profile and inbounds",
       "base-translations": "Base translations",
       "configure": "Configure",
+      "show-info-block": "Show subscription status block",
       "variant-collapsed": "Collapsed",
       "variant-expanded": "Expanded",
       "variant-cards": "Cards",

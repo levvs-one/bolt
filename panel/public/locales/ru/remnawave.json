@@ -1481,8 +1481,8 @@
       "meta-description": "Meta description",
       "show-connection-keys": "Показывать ключи подключения",
       "show-or-hide-raw-connection-keys": "Показать или скрыть сырые ключи подключения",
-      "hide-get-link-button": "Скрыть кнопку «Get Link»",
-      "hide-the-get-link-button-top-right-corner": "Скрыть кнопку «Get Link» в правом верхнем углу"
+      "hide-get-link-button": "Скрыть ссылку на подписку",
+      "hide-the-get-link-button-top-right-corner": "Скрывает строки «Скопировать ссылку» и «QR-код» на странице подписки"
     }
   },
   "import-config-sections": {

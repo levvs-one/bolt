@@ -1481,8 +1481,8 @@
       "meta-description": "Meta 描述",
       "show-connection-keys": "显示连接密钥",
       "show-or-hide-raw-connection-keys": "是否显示原始连接密钥",
-      "hide-get-link-button": "隐藏“获取链接”按钮",
-      "hide-the-get-link-button-top-right-corner": "从右上角隐藏“获取链接”按钮"
+      "hide-get-link-button": "隐藏订阅链接",
+      "hide-the-get-link-button-top-right-corner": "在订阅页面隐藏复制链接和二维码"
     }
   },
   "import-config-sections": {

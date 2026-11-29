@@ -1481,8 +1481,8 @@
       "meta-description": "توضیحات متا",
       "show-connection-keys": "نمایش کلیدهای اتصال",
       "show-or-hide-raw-connection-keys": "نمایش یا مخفی‍ی‌سازی کلیدهای اتصال خام",
-      "hide-get-link-button": "مخفی کردن دکمه \"دریافت لینک\"",
-      "hide-the-get-link-button-top-right-corner": "دکمه \"دریافت لینک\" از گوشه بالا راست مخفی شود"
+      "hide-get-link-button": "پنهان کردن لینک اشتراک",
+      "hide-the-get-link-button-top-right-corner": "ردیف‌های کپی لینک و کد QR را در صفحه اشتراک پنهان می‌کند"
     }
   },
   "import-config-sections": {

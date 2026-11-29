@@ -96,6 +96,16 @@ export class SubscriptionTemplateService {
                 return fail(ERRORS.TEMPLATE_JSON_AND_YAML_CANNOT_BE_UPDATED_SIMULTANEOUSLY);
             }
 
+            const templateYaml = encodedTemplateYaml
+                ? Buffer.from(encodedTemplateYaml, 'base64').toString('utf8')
+                : undefined;
+
+            // Шаблон разбирается заново при каждой выдаче подписки: битый YAML отдал бы всем
+            // клиентам Mihomo, Clash и Stash пустой конфиг. Проверяется тем же разбором.
+            if (isYamlTemplate && templateYaml !== undefined && !this.isYamlObject(templateYaml)) {
+                return fail(ERRORS.INVALID_TEMPLATE_YAML);
+            }
+
             if (
                 isJsonTemplate &&
                 templateJson &&
@@ -139,9 +149,7 @@ export class SubscriptionTemplateService {
                 uuid: template.uuid,
                 name: name ?? undefined,
                 templateJson: templateJson ?? undefined,
-                templateYaml: encodedTemplateYaml
-                    ? Buffer.from(encodedTemplateYaml, 'base64').toString('utf8')
-                    : undefined,
+                templateYaml,
             });
 
             await this.removeCachedTemplate(template.uuid, template.templateType, template.name);
@@ -386,6 +394,20 @@ export class SubscriptionTemplateService {
         } catch (error) {
             this.logger.error(error);
             return fail(ERRORS.SET_ENTITY_TAGS_ERROR);
+        }
+    }
+
+    private isYamlObject(yaml: string): boolean {
+        try {
+            const parsed = load(yaml, {
+                schema: YAML_MERGE_SCHEMA,
+                maxAliases: -1,
+                maxTotalMergeKeys: -1,
+            });
+            return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed);
+        } catch {
+            // Разбор не удался — это и есть ответ; причину покажет редактор шаблона.
+            return false;
         }
     }
 }

@@ -1294,4 +1294,10 @@ export const ERRORS = {
         message: 'Clone host error',
         httpCode: 500,
     },
+    // Коды Bolt идут серией B, чтобы не пересечься с новыми кодами upstream.
+    INVALID_TEMPLATE_YAML: {
+        code: 'B001',
+        message: 'Template YAML is invalid or not a mapping',
+        httpCode: 400,
+    },
 } as const;

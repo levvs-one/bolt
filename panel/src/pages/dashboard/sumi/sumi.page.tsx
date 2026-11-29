@@ -78,7 +78,10 @@ export function SumiPage() {
     const { data: squads, isLoading: isSquadsLoading } = useGetInternalSquads()
     const { data: saved, isLoading: isSettingsLoading } = useQuery({
         queryKey: SETTINGS_QUERY_KEY,
-        queryFn: async () => SettingsSchema.parse((await instance.get(SETTINGS_URL)).data.response)
+        queryFn: async () => SettingsSchema.parse((await instance.get(SETTINGS_URL)).data.response),
+        // Без настроек страницу не нарисовать: ошибку показывает экран сбоя с перезагрузкой,
+        // иначе вместо неё вечно крутилась бы загрузка.
+        throwOnError: true
     })
 
     // Правки живут в черновике, пока их не сохранили; до первой правки — сохранённое.

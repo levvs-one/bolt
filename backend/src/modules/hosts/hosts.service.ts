@@ -4,6 +4,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { QueryBus } from '@nestjs/cqrs';
 
 import { fail, ok, TResult } from '@common/types';
+import { missingReferenceError } from '@common/utils';
 import { cloneString } from '@common/utils/clone-string.util';
 import { nullifyEmpty } from '@common/utils/convert-type';
 import { ERRORS } from '@libs/contracts/constants';
@@ -108,6 +109,9 @@ export class HostsService {
             return ok(result);
         } catch (error) {
             this.logger.error(error);
+
+            const missingReference = missingReferenceError(error);
+            if (missingReference) return fail(missingReference);
 
             return fail(ERRORS.CREATE_HOST_ERROR);
         }
@@ -239,6 +243,9 @@ export class HostsService {
             return ok(result);
         } catch (error) {
             this.logger.error(error);
+
+            const missingReference = missingReferenceError(error);
+            if (missingReference) return fail(missingReference);
 
             return fail(ERRORS.UPDATE_HOST_ERROR);
         }

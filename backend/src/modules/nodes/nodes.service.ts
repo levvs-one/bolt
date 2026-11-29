@@ -6,7 +6,7 @@ import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 import { fail, ok, TResult } from '@common/types';
-import { atLeastOneDefined, mapDefined, wrapBigInt } from '@common/utils';
+import { atLeastOneDefined, mapDefined, wrapBigInt, missingReferenceError } from '@common/utils';
 import { toNano } from '@common/utils/nano';
 
 import { NodeEvent } from '@integration-modules/notifications/interfaces';
@@ -339,6 +339,9 @@ export class NodesService {
                 }
             }
             this.logger.error(error);
+            const missingReference = missingReferenceError(error);
+            if (missingReference) return fail(missingReference);
+
             return fail(ERRORS.UPDATE_NODE_ERROR);
         }
     }

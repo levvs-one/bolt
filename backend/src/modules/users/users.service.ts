@@ -15,6 +15,7 @@ import {
     SHORT_UUID_ALPHABET,
     wrapBigInt,
     wrapBigIntNullable,
+    missingReferenceError,
 } from '@common/utils';
 import { ERRORS, USERS_STATUS, EVENTS } from '@libs/contracts/constants';
 
@@ -133,6 +134,9 @@ export class UsersService {
                     return fail(ERRORS.USER_SUBSCRIPTION_UUID_ALREADY_EXISTS);
                 }
             }
+
+            const missingReference = missingReferenceError(error);
+            if (missingReference) return fail(missingReference);
 
             return fail(ERRORS.CREATE_USER_ERROR);
         }
@@ -257,6 +261,9 @@ export class UsersService {
             return ok(updatedUser);
         } catch (error) {
             this.logger.error(error);
+
+            const missingReference = missingReferenceError(error);
+            if (missingReference) return fail(missingReference);
 
             return fail(ERRORS.UPDATE_USER_ERROR);
         }

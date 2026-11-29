@@ -6,6 +6,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { EventBus, QueryBus } from '@nestjs/cqrs';
 
 import { fail, ok, TResult } from '@common/types';
+import { missingReferenceError } from '@common/utils';
 import { getDateRangeArrayUtil } from '@common/utils/get-date-range-array.util';
 import { ERRORS } from '@libs/contracts/constants/errors';
 
@@ -99,6 +100,9 @@ export class InternalSquadService {
             }
 
             this.logger.error(error);
+            const missingReference = missingReferenceError(error);
+            if (missingReference) return fail(missingReference);
+
             return fail(ERRORS.CREATE_INTERNAL_SQUAD_ERROR);
         }
     }
@@ -202,6 +206,9 @@ export class InternalSquadService {
             }
 
             this.logger.error(error);
+            const missingReference = missingReferenceError(error);
+            if (missingReference) return fail(missingReference);
+
             return fail(ERRORS.UPDATE_INTERNAL_SQUAD_ERROR);
         }
     }

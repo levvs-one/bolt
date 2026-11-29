@@ -5,6 +5,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { RawCacheService } from '@common/raw-cache';
 import { fail, ok, TResult } from '@common/types';
+import { missingReferenceError } from '@common/utils';
 import { CACHE_KEYS, TSubscriptionTemplateType } from '@libs/contracts/constants';
 import { ERRORS } from '@libs/contracts/constants/errors';
 import { ResolvedProxyConfigSchema } from '@libs/contracts/models';
@@ -80,6 +81,9 @@ export class ExternalSquadService {
             }
 
             this.logger.error(error);
+            const missingReference = missingReferenceError(error);
+            if (missingReference) return fail(missingReference);
+
             return fail(ERRORS.CREATE_EXTERNAL_SQUAD_ERROR);
         }
     }
@@ -177,6 +181,9 @@ export class ExternalSquadService {
             }
 
             this.logger.error(error);
+            const missingReference = missingReferenceError(error);
+            if (missingReference) return fail(missingReference);
+
             return fail(ERRORS.UPDATE_EXTERNAL_SQUAD_ERROR);
         }
     }

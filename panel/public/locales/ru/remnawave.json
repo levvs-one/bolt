@@ -1562,7 +1562,10 @@
     "widget": {
       "node-plugins-are-an-advanced-feature-please-review-the-documentation-before-use": "Плагины нод — продвинутая возможность. Прочитайте документацию перед использованием.",
       "no-node-plugins-yet": "Плагинов нод пока нет",
-      "create-a-plugin-to-extend-node-capabilities-with": "Создайте плагин, чтобы расширить возможности ноды через"
+      "create-a-plugin-to-extend-node-capabilities-with": "Создайте плагин, чтобы расширить возможности ноды через",
+      "ingress-filter": "Фильтр входящих",
+      "egress-filter": "Фильтр исходящих",
+      "connection-drop": "Разрыв соединений"
     }
   },
   "node-plugin-executor": {

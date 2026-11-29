@@ -164,7 +164,7 @@ export function NodePluginsGridWidget(props: IProps) {
                                     size="lg"
                                     variant="light"
                                 >
-                                    Ingress Filter
+                                    {t('node-plugins-grid.widget.ingress-filter')}
                                 </Badge>
                                 <Badge
                                     color="orange"
@@ -173,7 +173,7 @@ export function NodePluginsGridWidget(props: IProps) {
                                     size="lg"
                                     variant="light"
                                 >
-                                    Egress Filter
+                                    {t('node-plugins-grid.widget.egress-filter')}
                                 </Badge>
                                 <Badge
                                     color="grape"
@@ -182,7 +182,7 @@ export function NodePluginsGridWidget(props: IProps) {
                                     size="lg"
                                     variant="light"
                                 >
-                                    Connection Drop
+                                    {t('node-plugins-grid.widget.connection-drop')}
                                 </Badge>
                             </Group>
                         </Stack>

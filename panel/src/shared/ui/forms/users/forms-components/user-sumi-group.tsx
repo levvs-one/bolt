@@ -131,7 +131,16 @@ export function UserSumiGroup({ userId }: IProps) {
                         label={t('bolt.sumi.user-metered-limit')}
                         min={0}
                         onBlur={(event) => {
-                            const bytes = Number(event.currentTarget.value.replace(/\D/g, '')) * GIB
+                            const digits = event.currentTarget.value.replace(/\D/g, '')
+                            // Пустое поле — «не трогал», а не квота 0: иначе случайная очистка
+                            // тут же отключила бы человеку мобильную связь.
+                            if (digits === '') {
+                                event.currentTarget.value = String(
+                                    Math.round(sumi.meteredLimitBytes / GIB)
+                                )
+                                return
+                            }
+                            const bytes = Number(digits) * GIB
                             if (bytes !== sumi.meteredLimitBytes)
                                 update({ meteredLimitBytes: bytes })
                         }}

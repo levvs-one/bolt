@@ -167,7 +167,7 @@ export const UserHwidDevicesTable = (props: IProps) => {
         },
         {
             accessor: 'updatedAt',
-            title: 'Updated',
+            title: t('bolt.text.updated'),
             sortable: true,
             ellipsis: false,
             toggleable: true,
@@ -222,7 +222,7 @@ export const UserHwidDevicesTable = (props: IProps) => {
             deviceModel: t('get-hwid-user-devices.feature.model'),
             userAgent: t('common.field.user-agent'),
             createdAt: t('get-hwid-user-devices.feature.added'),
-            updatedAt: 'Updated'
+            updatedAt: t('bolt.text.updated')
         }),
         [t]
     )

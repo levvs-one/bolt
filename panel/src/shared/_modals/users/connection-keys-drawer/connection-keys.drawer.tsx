@@ -148,20 +148,20 @@ export const ConnectionKeysDrawer = NiceModal.create((props: IProps) => {
             <Stack gap="md">
                 {renderSection(
                     connectionKeys?.enabledKeys ?? [],
-                    'Active',
+                    t('bolt.hosts.state-active'),
                     <PiWifiHighDuotone />,
                     'teal'
                 )}
 
                 {renderSection(
                     connectionKeys?.hiddenKeys ?? [],
-                    'Hidden',
+                    t('bolt.hosts.state-hidden'),
                     <PiEyeSlashDuotone />,
                     'gray'
                 )}
                 {renderSection(
                     connectionKeys?.disabledKeys ?? [],
-                    'Disabled',
+                    t('bolt.hosts.state-disabled'),
                     <PiProhibitDuotone />,
                     'orange'
                 )}
@@ -178,7 +178,7 @@ export const ConnectionKeysDrawer = NiceModal.create((props: IProps) => {
                     iconColor="teal"
                     IconComponent={TbJson}
                     iconVariant="soft"
-                    title="Raw Subscription"
+                    title={t('bolt.text.raw-subscription')}
                 />
             ),
             children: (
@@ -230,7 +230,7 @@ export const ConnectionKeysDrawer = NiceModal.create((props: IProps) => {
                     variant="soft"
                     loading={isRawSubscriptionLoading}
                 >
-                    Raw Subscription
+                    {t('bolt.text.raw-subscription')}
                 </Button>
                 {isLoading ? <LoaderModalShared mih="240px" /> : <Stack>{renderLinks()}</Stack>}
             </Stack>

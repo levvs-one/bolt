@@ -2274,7 +2274,9 @@
       "metrics-refresh": "هر ۳۰ ثانیه از /metrics به‌روز می‌شود",
       "metrics-partial": "همه داده‌ها اینجا نمایش داده نمی‌شوند",
       "metrics-traffic": "ترافیک ورودی و خروجی از زمان راه‌اندازی پنل یا نود شمرده می‌شود",
-      "platform": "پلتفرم"
+      "platform": "پلتفرم",
+      "raw-subscription": "اشتراک خام",
+      "updated": "به‌روزرسانی"
     },
     "scopes": {
       "read": "خواندن",

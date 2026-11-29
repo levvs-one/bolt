@@ -2274,7 +2274,9 @@
       "metrics-refresh": "Refreshed every 30 seconds from /metrics",
       "metrics-partial": "Not all data is shown here",
       "metrics-traffic": "Inbound and outbound traffic counts from panel or node startup",
-      "platform": "Platform"
+      "platform": "Platform",
+      "raw-subscription": "Raw subscription",
+      "updated": "Updated"
     },
     "scopes": {
       "read": "Read",

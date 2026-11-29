@@ -133,7 +133,7 @@ export const UserHwidDeviceItem = (props: IProps) => {
                     />
 
                     <CopyableFieldShared
-                        label="Updated"
+                        label={t('bolt.text.updated')}
                         size="sm"
                         value={formatTimeUtil({
                             time: device.updatedAt,

@@ -38,6 +38,8 @@ import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 
 import { useUsersTableSelectionStoreActions } from '@entities/dashboard/users/users-table-selection'
 
+import { runInUserBatches } from '../run-in-user-batches'
+
 interface IProps {
     usersCount: number
     onClose: () => void
@@ -59,13 +61,13 @@ export const BulkManyUsersActionsModal = NiceModal.create((props: IProps) => {
 
     const { data: internalSquads } = useGetInternalSquads()
 
-    const { mutate: deleteUsers, isPending: isDeletePending } = useBulkDeleteUsers()
-    const { mutate: revokeUsersSubscription, isPending: isRevokePending } =
+    const { mutateAsync: deleteUsers, isPending: isDeletePending } = useBulkDeleteUsers()
+    const { mutateAsync: revokeUsersSubscription, isPending: isRevokePending } =
         useBulkRevokeUsersSubscription()
-    const { mutate: resetTraffic, isPending: isResetPending } = useBulkResetTraffic()
-    const { mutate: setActiveInternalSquads, isPending: isSetActiveInternalSquadsPending } =
+    const { mutateAsync: resetTraffic, isPending: isResetPending } = useBulkResetTraffic()
+    const { mutateAsync: setActiveInternalSquads, isPending: isSetActiveInternalSquadsPending } =
         useBulkSetActiveInternalSquads()
-    const { mutate: extendExpirationDate, isPending: isExtendExpirationDatePending } =
+    const { mutateAsync: extendExpirationDate, isPending: isExtendExpirationDatePending } =
         useBulkExtendUsersExpirationDate()
 
     const userIds = actions.getIds()
@@ -117,12 +119,14 @@ export const BulkManyUsersActionsModal = NiceModal.create((props: IProps) => {
                         mt="md"
                         onClick={() => {
                             modals.closeAll()
-                            extendExpirationDate({
-                                variables: {
-                                    userIds,
-                                    extendDays: userInput
-                                }
-                            })
+                            runInUserBatches(userIds, (batch) =>
+                                extendExpirationDate({
+                                    variables: {
+                                        userIds: batch,
+                                        extendDays: userInput
+                                    }
+                                })
+                            )
                         }}
                     >
                         {t('bulk-user-actions.actions.tab.feature.extend')}
@@ -179,9 +183,9 @@ export const BulkManyUsersActionsModal = NiceModal.create((props: IProps) => {
                     iconColor="blue"
                     isLoading={isResetPending}
                     onClick={() =>
-                        resetTraffic({
-                            variables: { userIds }
-                        })
+                        runInUserBatches(userIds, (batch) =>
+                            resetTraffic({ variables: { userIds: batch } })
+                        )
                     }
                     title={t('common.action.reset-traffic')}
                     variant="soft"
@@ -195,9 +199,9 @@ export const BulkManyUsersActionsModal = NiceModal.create((props: IProps) => {
                     iconColor="orange"
                     isLoading={isRevokePending}
                     onClick={() =>
-                        revokeUsersSubscription({
-                            variables: { userIds }
-                        })
+                        runInUserBatches(userIds, (batch) =>
+                            revokeUsersSubscription({ variables: { userIds: batch } })
+                        )
                     }
                     title={t('bulk-user-actions.actions.tab.feature.revoke-subscription')}
                     variant="soft"
@@ -211,9 +215,9 @@ export const BulkManyUsersActionsModal = NiceModal.create((props: IProps) => {
                     iconColor="red"
                     isLoading={isDeletePending}
                     onClick={() =>
-                        deleteUsers({
-                            variables: { userIds }
-                        })
+                        runInUserBatches(userIds, (batch) =>
+                            deleteUsers({ variables: { userIds: batch } })
+                        )
                     }
                     title={t('bulk-user-actions.danger.tab.feature.delete-users')}
                     variant="soft"
@@ -256,12 +260,15 @@ export const BulkManyUsersActionsModal = NiceModal.create((props: IProps) => {
                             color="cyan"
                             loading={isSetActiveInternalSquadsPending}
                             onClick={() => {
-                                setActiveInternalSquads({
-                                    variables: {
-                                        userIds,
-                                        activeInternalSquads: form.getValues().activeInternalSquads
-                                    }
-                                })
+                                runInUserBatches(userIds, (batch) =>
+                                    setActiveInternalSquads({
+                                        variables: {
+                                            userIds: batch,
+                                            activeInternalSquads:
+                                                form.getValues().activeInternalSquads
+                                        }
+                                    })
+                                )
                             }}
                             variant="soft"
                         >

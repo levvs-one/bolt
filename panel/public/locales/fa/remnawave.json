@@ -2163,7 +2163,8 @@
       "users-expiration-date-extended": "تاریخ انقضای کاربران تمدید شد",
       "all-users-expiration-date-extended": "تاریخ انقضای همه کاربران تمدید شد",
       "wrong-credentials": "نام کاربری یا رمز عبور اشتباه است",
-      "unknown-error": "درخواست ناموفق بود"
+      "unknown-error": "درخواست ناموفق بود",
+      "batch-partial": "{{processed}} از {{total}} کاربر پردازش شد؛ بقیه تغییر نکردند"
     },
     "sumi": {
       "metered-node": "سهمیه موبایل روی {{node}}",

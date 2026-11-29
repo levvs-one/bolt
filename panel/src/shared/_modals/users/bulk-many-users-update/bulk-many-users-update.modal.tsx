@@ -19,6 +19,8 @@ import { handleFormErrors } from '@shared/utils/misc'
 
 import { useUsersTableSelectionStoreActions } from '@entities/dashboard/users/users-table-selection'
 
+import { runInUserBatches } from '../run-in-user-batches'
+
 const MotionWrapper = motion.div
 const MotionStack = motion.create(Stack)
 
@@ -92,7 +94,7 @@ export const BulkManyUsersUpdateModal = NiceModal.create((props: IProps) => {
         validate: schemaResolver(customSchema)
     })
 
-    const { mutate: updateUsers, isPending: isUpdatePending } = useBulkUpdateUsers({
+    const { mutateAsync: updateUsers, isPending: isUpdatePending } = useBulkUpdateUsers({
         mutationFns: {
             onSuccess: () => {
                 form.reset()
@@ -101,37 +103,39 @@ export const BulkManyUsersUpdateModal = NiceModal.create((props: IProps) => {
     })
 
     const handleBulkUpdate = form.onSubmit(async (values) => {
-        updateUsers(
-            {
-                variables: {
-                    userIds: actions.getIds(),
-                    fields: {
-                        ...values.fields,
-                        trafficLimitBytes: values.fields.trafficLimitBytes,
-                        telegramId:
+        await runInUserBatches(actions.getIds(), (batch) =>
+            updateUsers(
+                {
+                    variables: {
+                        userIds: batch,
+                        fields: {
+                            ...values.fields,
+                            trafficLimitBytes: values.fields.trafficLimitBytes,
+                            telegramId:
+                                // @ts-expect-error - TODO: fix ZOD schema
+                                values.fields.telegramId === '' ? null : values.fields.telegramId,
+                            email: values.fields.email === '' ? null : values.fields.email,
                             // @ts-expect-error - TODO: fix ZOD schema
-                            values.fields.telegramId === '' ? null : values.fields.telegramId,
-                        email: values.fields.email === '' ? null : values.fields.email,
-                        // @ts-expect-error - TODO: fix ZOD schema
-                        expireAt: values.fields.expireAt
-                            ? dayjs(values.fields.expireAt).toISOString()
-                            : undefined,
-                        tag: values.fields.tag === '' ? null : values.fields.tag,
+                            expireAt: values.fields.expireAt
+                                ? dayjs(values.fields.expireAt).toISOString()
+                                : undefined,
+                            tag: values.fields.tag === '' ? null : values.fields.tag,
 
-                        hwidDeviceLimit:
-                            // @ts-expect-error - TODO: fix ZOD schema
-                            values.fields.hwidDeviceLimit === ''
-                                ? null
-                                : values.fields.hwidDeviceLimit,
-                        externalSquadUuid: values.fields.externalSquadUuid
+                            hwidDeviceLimit:
+                                // @ts-expect-error - TODO: fix ZOD schema
+                                values.fields.hwidDeviceLimit === ''
+                                    ? null
+                                    : values.fields.hwidDeviceLimit,
+                            externalSquadUuid: values.fields.externalSquadUuid
+                        }
+                    }
+                },
+                {
+                    onError: (error) => {
+                        handleFormErrors(form, error)
                     }
                 }
-            },
-            {
-                onError: (error) => {
-                    handleFormErrors(form, error)
-                }
-            }
+            )
         )
     })
 

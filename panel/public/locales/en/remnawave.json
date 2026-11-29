@@ -2198,7 +2198,8 @@
       "users-expiration-date-extended": "Users expiration date extended",
       "all-users-expiration-date-extended": "All users expiration date extended",
       "wrong-credentials": "Wrong username or password",
-      "unknown-error": "Request failed"
+      "unknown-error": "Request failed",
+      "batch-partial": "Processed {{processed}} of {{total}} users; the rest were not changed"
     },
     "text": {
       "auth-cancelled": "Sign-in cancelled",

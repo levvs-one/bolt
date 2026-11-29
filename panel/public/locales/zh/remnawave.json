@@ -2163,7 +2163,8 @@
       "users-expiration-date-extended": "用户到期日已延长",
       "all-users-expiration-date-extended": "所有用户到期日已延长",
       "wrong-credentials": "用户名或密码错误",
-      "unknown-error": "请求失败"
+      "unknown-error": "请求失败",
+      "batch-partial": "已处理 {{processed}}/{{total}} 个用户，其余未更改"
     },
     "sumi": {
       "metered-node": "{{node}} 上的移动配额",

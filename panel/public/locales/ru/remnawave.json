@@ -2198,7 +2198,8 @@
       "users-expiration-date-extended": "Срок продлён",
       "all-users-expiration-date-extended": "Срок продлён всем",
       "wrong-credentials": "Неверный логин или пароль",
-      "unknown-error": "Запрос не удался"
+      "unknown-error": "Запрос не удался",
+      "batch-partial": "Обработано {{processed}} из {{total}} клиентов, остальные не изменены"
     },
     "text": {
       "auth-cancelled": "Вход отменён",

@@ -1201,6 +1201,17 @@
       "keycloakDomain": {
         "label": "Keycloak 域",
         "description": "无协议头的 Keycloak 服务器域 (例如keycloak.docs.rw)"
+      },
+      "authorizationUrl": {
+        "label": "授权地址",
+        "description": "OAuth2 提供方的授权地址"
+      },
+      "tokenUrl": {
+        "label": "令牌地址",
+        "description": "OAuth2 提供方的令牌地址"
+      },
+      "withPkce": {
+        "label": "使用 PKCE"
       }
     }
   },

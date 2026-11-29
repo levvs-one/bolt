@@ -1201,6 +1201,17 @@
       "keycloakDomain": {
         "label": "دامنه Keycloak",
         "description": "دامنه سرور Keycloak بدون پروتکل (مثلا keycloak.docs.rw)"
+      },
+      "authorizationUrl": {
+        "label": "آدرس مجوز",
+        "description": "آدرس مجوز ارائه‌دهنده OAuth2"
+      },
+      "tokenUrl": {
+        "label": "آدرس توکن",
+        "description": "آدرس توکن ارائه‌دهنده OAuth2"
+      },
+      "withPkce": {
+        "label": "استفاده از PKCE"
       }
     }
   },

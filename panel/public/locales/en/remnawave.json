@@ -1201,6 +1201,17 @@
       "keycloakDomain": {
         "label": "Keycloak domain",
         "description": "Keycloak server domain without protocol (e.g., keycloak.docs.rw)"
+      },
+      "authorizationUrl": {
+        "label": "Authorization URL",
+        "description": "OAuth2 provider authorization URL"
+      },
+      "tokenUrl": {
+        "label": "Token URL",
+        "description": "OAuth2 provider token URL"
+      },
+      "withPkce": {
+        "label": "Use PKCE"
       }
     }
   },

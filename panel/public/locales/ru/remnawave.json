@@ -1201,6 +1201,17 @@
       "keycloakDomain": {
         "label": "Домен Keycloak",
         "description": "Домен сервера Keycloak без протокола (напр. keycloak.docs.rw)"
+      },
+      "authorizationUrl": {
+        "label": "Адрес авторизации",
+        "description": "Адрес авторизации у провайдера OAuth2"
+      },
+      "tokenUrl": {
+        "label": "Адрес токена",
+        "description": "Адрес выдачи токена у провайдера OAuth2"
+      },
+      "withPkce": {
+        "label": "Использовать PKCE"
       }
     }
   },

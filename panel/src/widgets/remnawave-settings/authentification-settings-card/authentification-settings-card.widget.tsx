@@ -165,19 +165,19 @@ const getFieldConfig = (t: TFunction) =>
             type: 'text' as const
         },
         authorizationUrl: {
-            label: 'Authorization URL',
-            description: 'Authorization URL for the OAuth2 provider',
+            label: t('auth-settings.fields.authorizationUrl.label'),
+            description: t('auth-settings.fields.authorizationUrl.description'),
             placeholder: 'https://example.com/oauth2/authorize',
             type: 'text' as const
         },
         tokenUrl: {
-            label: 'Token URL',
-            description: 'Token URL for the OAuth2 provider',
+            label: t('auth-settings.fields.tokenUrl.label'),
+            description: t('auth-settings.fields.tokenUrl.description'),
             placeholder: 'https://example.com/oauth2/token',
             type: 'text' as const
         },
         withPkce: {
-            label: 'With PKCE',
+            label: t('auth-settings.fields.withPkce.label'),
             description: '',
             placeholder: 'false',
             type: 'checkbox' as const

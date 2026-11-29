@@ -2276,7 +2276,8 @@
       "metrics-traffic": "ترافیک ورودی و خروجی از زمان راه‌اندازی پنل یا نود شمرده می‌شود",
       "platform": "پلتفرم",
       "raw-subscription": "اشتراک خام",
-      "updated": "به‌روزرسانی"
+      "updated": "به‌روزرسانی",
+      "snippet-items-objects": "هر عنصر قطعه باید یک شیء JSON باشد"
     },
     "scopes": {
       "read": "خواندن",

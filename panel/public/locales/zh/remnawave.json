@@ -2276,7 +2276,8 @@
       "metrics-traffic": "入站和出站流量自面板或节点启动起计算",
       "platform": "平台",
       "raw-subscription": "原始订阅",
-      "updated": "更新时间"
+      "updated": "更新时间",
+      "snippet-items-objects": "片段中的每一项都必须是 JSON 对象"
     },
     "scopes": {
       "read": "读取",

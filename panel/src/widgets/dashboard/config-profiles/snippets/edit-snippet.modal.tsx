@@ -82,6 +82,17 @@ export const EditSnippetModal = (props: IProps) => {
             return
         }
 
+        // [null], строки и массивы — не элементы сниппета; Object.keys(null) к тому же
+        // бросил бы TypeError вместо подсказки.
+        if (
+            currentValue.some(
+                (item) => item === null || typeof item !== 'object' || Array.isArray(item)
+            )
+        ) {
+            editSnippetForm.setFieldError('snippet', t('bolt.text.snippet-items-objects'))
+            return
+        }
+
         if (currentValue.some((item) => Object.keys(item).length === 0)) {
             editSnippetForm.setFieldError(
                 'snippet',

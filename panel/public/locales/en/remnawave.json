@@ -2276,7 +2276,8 @@
       "metrics-traffic": "Inbound and outbound traffic counts from panel or node startup",
       "platform": "Platform",
       "raw-subscription": "Raw subscription",
-      "updated": "Updated"
+      "updated": "Updated",
+      "snippet-items-objects": "Each snippet item must be a JSON object"
     },
     "scopes": {
       "read": "Read",

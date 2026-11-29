@@ -2569,6 +2569,12 @@
       "auth": "Вход",
       "passkeys": "Passkey",
       "api-tokens": "Токены API"
+    },
+    "units": {
+      "day": "д",
+      "hour": "ч",
+      "minute": "мин",
+      "second": "с"
     }
   }
 }

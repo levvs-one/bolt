@@ -2308,6 +2308,12 @@
       "auth": "Sign-in",
       "passkeys": "Passkeys",
       "api-tokens": "API tokens"
+    },
+    "units": {
+      "day": "d",
+      "hour": "h",
+      "minute": "m",
+      "second": "s"
     }
   }
 }

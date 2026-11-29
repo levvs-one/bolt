@@ -2308,6 +2308,12 @@
       "auth": "ورود",
       "passkeys": "Passkey",
       "api-tokens": "توکن‌های API"
+    },
+    "units": {
+      "day": "روز",
+      "hour": "ساعت",
+      "minute": "دقیقه",
+      "second": "ثانیه"
     }
   }
 }

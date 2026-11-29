@@ -148,6 +148,10 @@ export function BoltUsersListWidget() {
     const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
     const counts = stats?.users.statusCounts
 
+    // После удаления последняя страница могла исчезнуть: без этого список пуст, а кнопки
+    // «Назад» нет, если страница осталась одна.
+    if (data && page >= pageCount) setPage(pageCount - 1)
+
     const changeStatus = (next: TStatusFilter) => {
         setStatus(next)
         setPage(0)
@@ -211,7 +215,10 @@ export function BoltUsersListWidget() {
                             <Menu.Item
                                 fw={key === sort ? 700 : 500}
                                 key={key}
-                                onClick={() => setSort(key)}
+                                onClick={() => {
+                                    setSort(key)
+                                    setPage(0)
+                                }}
                             >
                                 {t(`bolt.users.sort-${key}`)}
                             </Menu.Item>

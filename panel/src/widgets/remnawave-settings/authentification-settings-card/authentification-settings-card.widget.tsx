@@ -155,13 +155,13 @@ const getFieldConfig = (t: TFunction) =>
         frontendDomain: {
             label: t('auth-settings.passkey.rpId.label'),
             description: t('auth-settings.passkey.rpId.description'),
-            placeholder: 'docs.rw',
+            placeholder: 'panel.example.com',
             type: 'text' as const
         },
         keycloakDomain: {
             label: t('auth-settings.fields.keycloakDomain.label'),
             description: t('auth-settings.fields.keycloakDomain.description'),
-            placeholder: 'keycloak.docs.rw',
+            placeholder: 'keycloak.example.com',
             type: 'text' as const
         },
         authorizationUrl: {

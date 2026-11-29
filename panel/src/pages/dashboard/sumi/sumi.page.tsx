@@ -291,14 +291,14 @@ export function SumiPage() {
 
                     <BoltGroup className={classes.form}>
                         {nodeList.map((node) => (
+                            // Список разбирается при уходе из поля: разбор на каждый ввод съедал
+                            // запятую, и «1.1.1.1, 8.8.8.8» склеивался в «1.1.1.18.8.8.8».
                             <TextInput
-                                key={node.uuid}
+                                defaultValue={(draft.nodeDns[node.uuid] ?? []).join(', ')}
+                                key={`${node.uuid}-${(saved.nodeDns[node.uuid] ?? []).join(',')}`}
                                 label={t('bolt.sumi.node-dns', { node: node.name })}
-                                onChange={(event) =>
-                                    setNodeDns(node.uuid, event.currentTarget.value)
-                                }
+                                onBlur={(event) => setNodeDns(node.uuid, event.currentTarget.value)}
                                 placeholder="tcp+local://127.0.0.2:53"
-                                value={(draft.nodeDns[node.uuid] ?? []).join(', ')}
                             />
                         ))}
                     </BoltGroup>

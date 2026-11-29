@@ -2,12 +2,18 @@ import i18n from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import HttpApi from 'i18next-http-backend'
 import { initReactI18next } from 'react-i18next'
+import { z } from 'zod'
+import { en, fa, ru, zhCN } from 'zod/locales'
+
+// Тексты ошибок валидации схем контракта — на языке панели, а не всегда по-английски.
+const ZOD_LOCALES: Record<string, () => Parameters<typeof z.config>[0]> = { en, fa, ru, zh: zhCN }
 
 // Язык и направление страницы — из выбранного языка, в том числе после перезагрузки:
 // DirectionProvider берёт направление из <html dir> при монтировании.
 i18n.on('languageChanged', (language) => {
     document.documentElement.lang = language
     document.documentElement.dir = i18n.dir(language)
+    z.config((ZOD_LOCALES[language] ?? en)())
 })
 
 i18n.use(initReactI18next)

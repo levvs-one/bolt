@@ -45,6 +45,11 @@ export function handleRequestError(error: unknown): never {
 
     if (error instanceof ZodError) {
         consola.error(error.format())
+        // Сырой JSON списка ошибок в уведомлении не читается: поле и причина каждой ошибки.
+        const message = error.issues
+            .map((issue) => [issue.path.join('.'), issue.message].filter(Boolean).join(': '))
+            .join('; ')
+        throw new Error(message, { cause: error })
     }
 
     consola.log(error)

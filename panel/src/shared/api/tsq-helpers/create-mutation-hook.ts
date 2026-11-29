@@ -42,11 +42,17 @@ export function createMutationHook<
         }) => {
             const url = createUrl(baseUrl, query, route)
 
+            // Ошибка тела запроса идёт через тот же обработчик, что и ответ сервера.
+            const body = bodySchema?.safeParse(variables)
+            if (body && !body.success) {
+                handleRequestError(body.error)
+            }
+
             return instance
                 .request({
                     method: requestMethod,
                     url,
-                    data: bodySchema?.parse(variables)
+                    data: body?.data
                 })
                 .then(async (response) => {
                     if (!responseSchema) {

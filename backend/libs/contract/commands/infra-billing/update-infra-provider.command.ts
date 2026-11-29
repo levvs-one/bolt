@@ -18,8 +18,8 @@ export namespace UpdateInfraProviderCommand {
     export const RequestBodySchema = z.object({
         uuid: z.uuid(),
         name: z.string().min(2).max(30).optional(),
-        faviconLink: z.url().nullish(),
-        loginUrl: z.url().nullish(),
+        faviconLink: z.url({ protocol: /^https?$/ }).nullish(),
+        loginUrl: z.url({ protocol: /^https?$/ }).nullish(),
     });
 
     export const ResponseSchema = z.object({

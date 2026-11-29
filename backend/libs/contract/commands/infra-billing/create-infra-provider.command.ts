@@ -20,8 +20,9 @@ export namespace CreateInfraProviderCommand {
             .string()
             .min(2, 'Name must be at least 2 characters')
             .max(30, 'Name must be less than 30 characters'),
-        faviconLink: z.url().optional(),
-        loginUrl: z.url().optional(),
+        // Только веб-ссылки: javascript: из API выполнился бы в панели по клику админа.
+        faviconLink: z.url({ protocol: /^https?$/ }).optional(),
+        loginUrl: z.url({ protocol: /^https?$/ }).optional(),
     });
 
     export const ResponseSchema = z.object({

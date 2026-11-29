@@ -80,7 +80,10 @@ const PlatformSchema = z.object({
 const BrandingSettingsSchema = z.object({
     title: z.string(),
     logoUrl: z.string(),
-    supportUrl: z.url(),
+    // Ссылка открывается на странице подписки: tg:// и https:// нужны, исполняемые схемы — нет.
+    supportUrl: z.url().refine((url) => !/^(javascript|data|vbscript):/i.test(url), {
+        error: 'Unsafe URL scheme',
+    }),
 });
 
 const UiConfigSchema = z.object({

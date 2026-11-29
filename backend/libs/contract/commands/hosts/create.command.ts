@@ -30,7 +30,7 @@ export namespace CreateHostCommand {
         remark: z.string().min(1).max(100),
 
         address: HostDomainSchema,
-        port: z.int(),
+        port: z.int().min(1).max(65535),
         path: z.string().nullish(),
         sni: HostDomainSchema.nullish(),
         host: HostDomainSchema.nullish(),

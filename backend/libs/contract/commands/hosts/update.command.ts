@@ -38,7 +38,7 @@ export namespace UpdateHostCommand {
             .optional(),
         remark: z.string().min(1).max(100).optional(),
         address: HostDomainSchema.optional(),
-        port: z.int().optional(),
+        port: z.int().min(1).max(65535).optional(),
         path: z.string().nullish(),
         sni: HostDomainSchema.nullish(),
         host: HostDomainSchema.nullish(),

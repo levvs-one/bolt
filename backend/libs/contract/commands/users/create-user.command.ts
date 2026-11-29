@@ -99,7 +99,7 @@ export namespace CreateUserCommand {
             ),
 
         telegramId: z
-            .number()
+            .int()
             .nullish()
             .describe('Optional. Telegram user ID for notifications. Must be an integer.'),
         email: z

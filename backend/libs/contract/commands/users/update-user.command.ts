@@ -48,7 +48,7 @@ export namespace UpdateUserCommand {
                     .max(16, 'Tag must be less than 16 characters')
                     .nullable(),
             ),
-            telegramId: z.number().nullish(),
+            telegramId: z.int().nullish(),
             email: z.email().nullish(),
             hwidDeviceLimit: z.int().min(0).nullish(),
             activeInternalSquads: z.array(z.uuid()).optional(),

@@ -2277,7 +2277,12 @@
       "platform": "Platform",
       "raw-subscription": "Raw subscription",
       "updated": "Updated",
-      "snippet-items-objects": "Each snippet item must be a JSON object"
+      "snippet-items-objects": "Each snippet item must be a JSON object",
+      "snippet-missing": "Snippet not found: {{names}}",
+      "config-invalid-json": "Invalid JSON.",
+      "config-valid": "Xray config is valid.",
+      "wasm-restarting": "Validator crashed, restarting…",
+      "validation-error": "Validation error: {{message}}"
     },
     "scopes": {
       "read": "Read",

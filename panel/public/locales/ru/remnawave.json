@@ -2281,7 +2281,12 @@
       "platform": "Платформа",
       "raw-subscription": "Исходная подписка",
       "updated": "Обновлено",
-      "snippet-items-objects": "Каждый элемент сниппета должен быть объектом JSON"
+      "snippet-items-objects": "Каждый элемент сниппета должен быть объектом JSON",
+      "snippet-missing": "Нет сниппета: {{names}}",
+      "config-invalid-json": "Неверный JSON.",
+      "config-valid": "Конфиг Xray верный.",
+      "wasm-restarting": "Проверка упала, перезапускаю…",
+      "validation-error": "Ошибка проверки: {{message}}"
     },
     "api-errors": {
       "A001": "Ошибка сервера",

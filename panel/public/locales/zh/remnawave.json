@@ -2277,7 +2277,12 @@
       "platform": "平台",
       "raw-subscription": "原始订阅",
       "updated": "更新时间",
-      "snippet-items-objects": "片段中的每一项都必须是 JSON 对象"
+      "snippet-items-objects": "片段中的每一项都必须是 JSON 对象",
+      "snippet-missing": "找不到片段：{{names}}",
+      "config-invalid-json": "JSON 无效。",
+      "config-valid": "Xray 配置有效。",
+      "wasm-restarting": "校验器崩溃，正在重启…",
+      "validation-error": "校验错误：{{message}}"
     },
     "scopes": {
       "read": "读取",

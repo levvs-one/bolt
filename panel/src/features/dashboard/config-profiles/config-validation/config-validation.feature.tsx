@@ -1,8 +1,8 @@
 import type { editor } from 'monaco-editor'
 
 import { GetSnippetsCommand } from '@remnawave/backend-contract'
-import consola from 'consola/browser'
 import dayjs from 'dayjs'
+import { t } from 'i18next'
 import { RefObject } from 'react'
 
 const PROTECTED_ROOT_KEYS = new Set(['api', 'inbounds', 'metrics', 'snippets', 'stats'])
@@ -10,7 +10,8 @@ const PROTECTED_ROOT_KEYS = new Set(['api', 'inbounds', 'metrics', 'snippets', '
 const replaceSnippetsInRoot = (
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     config: any,
-    snippetsMap: Map<string, unknown>
+    snippetsMap: Map<string, unknown>,
+    missing: string[]
 ): void => {
     const names = config.snippets
 
@@ -24,7 +25,7 @@ const replaceSnippetsInRoot = (
         const snippet = snippetsMap.get(name)
 
         if (!snippet) {
-            consola.error(`Snippet ${name} not found`)
+            missing.push(name)
             continue
         }
 
@@ -42,8 +43,12 @@ const replaceSnippetsInRoot = (
     }
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const replaceSnippetsInArray = (array: any[], snippetsMap: Map<string, unknown>): void => {
+const replaceSnippetsInArray = (
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    array: any[],
+    snippetsMap: Map<string, unknown>,
+    missing: string[]
+): void => {
     for (let i = array.length - 1; i >= 0; i--) {
         const item = array[i]
 
@@ -58,8 +63,7 @@ const replaceSnippetsInArray = (array: any[], snippetsMap: Map<string, unknown>)
                     array[i] = snippet
                 }
             } else {
-                consola.error(`Snippet ${item.snippet} not found`)
-                array.splice(i, 1)
+                missing.push(item.snippet)
             }
         }
     }
@@ -86,37 +90,52 @@ export const ConfigValidationFeature = {
             try {
                 clonedCurrentValue = JSON.parse(currentValue)
             } catch {
-                setResult(`${dayjs().format('HH:mm:ss')} | Invalid JSON.`)
+                setResult(`${dayjs().format('HH:mm:ss')} | ${t('bolt.text.config-invalid-json')}`)
                 setIsConfigValid(false)
                 return
             }
 
-            replaceSnippetsInRoot(clonedCurrentValue, snippetsMap)
+            // Ссылка на несуществующий сниппет — ошибка конфига: молча выкинутое правило
+            // дало бы «конфиг верный» для конфига, который нода не примет.
+            const missing: string[] = []
+            replaceSnippetsInRoot(clonedCurrentValue, snippetsMap, missing)
 
             if (clonedCurrentValue.outbounds) {
-                replaceSnippetsInArray(clonedCurrentValue.outbounds, snippetsMap)
+                replaceSnippetsInArray(clonedCurrentValue.outbounds, snippetsMap, missing)
             }
 
             if (clonedCurrentValue.routing?.rules) {
-                replaceSnippetsInArray(clonedCurrentValue.routing.rules, snippetsMap)
+                replaceSnippetsInArray(clonedCurrentValue.routing.rules, snippetsMap, missing)
             }
 
             if (clonedCurrentValue.routing?.balancers) {
-                replaceSnippetsInArray(clonedCurrentValue.routing.balancers, snippetsMap)
+                replaceSnippetsInArray(clonedCurrentValue.routing.balancers, snippetsMap, missing)
+            }
+
+            if (missing.length > 0) {
+                setResult(
+                    `${dayjs().format('HH:mm:ss')} | ${t('bolt.text.snippet-missing', {
+                        names: [...new Set(missing)].join(', ')
+                    })}`
+                )
+                setIsConfigValid(false)
+                return
             }
 
             const validationResult = window.XrayParseConfig(JSON.stringify(clonedCurrentValue))
 
             setResult(
-                `${dayjs().format('HH:mm:ss')} | ${validationResult || 'Xray config is valid.'}`
+                `${dayjs().format('HH:mm:ss')} | ${validationResult || t('bolt.text.config-valid')}`
             )
             setIsConfigValid(!validationResult)
         } catch (err: unknown) {
             const message = (err as Error).message
             if (message?.includes('Go program has already exited')) {
-                setResult(`${dayjs().format('HH:mm:ss')} | WASM module crashed, restarting...`)
+                setResult(`${dayjs().format('HH:mm:ss')} | ${t('bolt.text.wasm-restarting')}`)
             } else {
-                setResult(`${dayjs().format('HH:mm:ss')} | Validation error: ${message}`)
+                setResult(
+                    `${dayjs().format('HH:mm:ss')} | ${t('bolt.text.validation-error', { message })}`
+                )
             }
             setIsConfigValid(false)
         }

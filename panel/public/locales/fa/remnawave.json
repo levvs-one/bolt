@@ -2277,7 +2277,12 @@
       "platform": "پلتفرم",
       "raw-subscription": "اشتراک خام",
       "updated": "به‌روزرسانی",
-      "snippet-items-objects": "هر عنصر قطعه باید یک شیء JSON باشد"
+      "snippet-items-objects": "هر عنصر قطعه باید یک شیء JSON باشد",
+      "snippet-missing": "قطعه یافت نشد: {{names}}",
+      "config-invalid-json": "JSON نامعتبر است.",
+      "config-valid": "پیکربندی Xray معتبر است.",
+      "wasm-restarting": "بررسی‌کننده از کار افتاد، راه‌اندازی دوباره…",
+      "validation-error": "خطای اعتبارسنجی: {{message}}"
     },
     "scopes": {
       "read": "خواندن",

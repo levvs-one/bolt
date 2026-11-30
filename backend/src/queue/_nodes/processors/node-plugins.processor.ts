@@ -51,12 +51,7 @@ export class NodePluginsProcessor extends WorkerHost {
             const getNodeResult = await this.queryBus.execute(new GetNodeByUuidQuery(nodeUuid));
 
             if (!getNodeResult.isOk) {
-                this.logger.error(`Failed to get node: ${getNodeResult.message}`);
-                return {
-                    success: false,
-                    nodeUuid,
-                    error: getNodeResult.message,
-                };
+                throw new Error(`Failed to get node: ${getNodeResult.message}`);
             }
 
             const { response: node } = getNodeResult;
@@ -76,12 +71,7 @@ export class NodePluginsProcessor extends WorkerHost {
                 );
 
                 if (!response.isOk) {
-                    this.logger.error(`Failed to sync node plugins: ${response.message}`);
-                    return {
-                        success: false,
-                        nodeUuid,
-                        error: response.message,
-                    };
+                    throw new Error(`Failed to sync node plugins: ${response.message}`);
                 }
 
                 return;
@@ -92,8 +82,7 @@ export class NodePluginsProcessor extends WorkerHost {
             );
 
             if (!getNodePluginResult.isOk) {
-                this.logger.error(`Failed to get node plugin: ${getNodePluginResult.message}`);
-                return;
+                throw new Error(`Failed to get node plugin: ${getNodePluginResult.message}`);
             }
 
             const { response: nodePlugin } = getNodePluginResult;
@@ -114,15 +103,10 @@ export class NodePluginsProcessor extends WorkerHost {
             );
 
             if (!syncNodePluginsResponse.isOk) {
-                this.logger.error(
-                    `Failed to sync node plugins: ${syncNodePluginsResponse.message}`,
-                );
-                return;
+                throw new Error(`Failed to sync node plugins: ${syncNodePluginsResponse.message}`);
             }
 
             this.logger.log(`Node plugins synced successfully: ${nodeUuid}`);
-
-            // TODO: retry
 
             return {
                 success: true,
@@ -130,6 +114,7 @@ export class NodePluginsProcessor extends WorkerHost {
             };
         } catch (error) {
             this.logger.error(`Failed to sync node plugins: ${error}`);
+            throw error;
         }
     }
 
@@ -145,13 +130,7 @@ export class NodePluginsProcessor extends WorkerHost {
             const response = await this.axios.collectTorrentBlockerReports(connectionOpts);
 
             if (!response.isOk) {
-                this.logger.error(`Failed to collect reports: ${response.message}`);
-
-                return {
-                    success: false,
-                    nodeUuid,
-                    collectedReports: [],
-                };
+                throw new Error(`Failed to collect reports: ${response.message}`);
             }
 
             const { response: collectedReports } = response;
@@ -172,6 +151,7 @@ export class NodePluginsProcessor extends WorkerHost {
             };
         } catch (error) {
             this.logger.error(`Failed to collect reports: ${error}`);
+            throw error;
         }
     }
 }

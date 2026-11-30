@@ -2613,6 +2613,15 @@
       "invalid-name": "Недопустимое имя заголовка: {{name}}",
       "multiline-needs-base64": "Многострочное значение «{{name}}» нужно начинать с префикса rwEncodeBase64:",
       "invalid-value": "Недопустимое значение заголовка: {{value}}"
+    },
+    "json": {
+      "items_one": "{{count}} элемент",
+      "items_few": "{{count}} элемента",
+      "items_many": "{{count}} элементов",
+      "items_other": "{{count}} элемента",
+      "show-less": "(Свернуть)",
+      "empty-string": "<пустая строка>",
+      "copy": "Копировать"
     }
   }
 }

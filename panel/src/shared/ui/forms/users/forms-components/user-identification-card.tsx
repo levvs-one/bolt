@@ -28,7 +28,7 @@ import {
 
 import { showModal } from '@shared/_modals/show-modal'
 import { useGetUserMetadata } from '@shared/api/hooks'
-import { useJsonEditorTheme, useNow } from '@shared/hooks'
+import { JSON_EDITOR_TEXT, useJsonEditorTheme, useNow } from '@shared/hooks'
 import { BoltGroup, BoltRow } from '@shared/ui/bolt-list'
 import { compactBytesUtil } from '@shared/utils/bytes'
 import { getTimeAgoUtil } from '@shared/utils/time-utils'
@@ -76,6 +76,7 @@ export const UserIdentificationCard = memo((props: IProps) => {
                 <Box>
                     <JsonEditor
                         collapse={3}
+                        customText={JSON_EDITOR_TEXT}
                         data={metadata.metadata as object}
                         indent={4}
                         maxWidth="100%"

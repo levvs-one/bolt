@@ -7,7 +7,7 @@ import { JsonEditor } from 'json-edit-react'
 import { useTranslation } from 'react-i18next'
 import { TbCode } from 'react-icons/tb'
 
-import { useJsonEditorTheme } from '@shared/hooks'
+import { JSON_EDITOR_TEXT, useJsonEditorTheme } from '@shared/hooks'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 
 import classes from './FlatInboundCheckboxCard.module.css'
@@ -25,6 +25,7 @@ export const FlatInboundCheckboxCardShared = (props: IProps) => {
             children: (
                 <JsonEditor
                     collapse={3}
+                    customText={JSON_EDITOR_TEXT}
                     data={inbound.rawInbound!}
                     indent={4}
                     maxWidth="100%"

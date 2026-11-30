@@ -29,7 +29,7 @@ import { TbJson } from 'react-icons/tb'
 
 import { useNiceMantineModal } from '@shared/_modals/use-nice-modal'
 import { useGetConnectionKeysByUserId, useGetRawSubscription } from '@shared/api/hooks'
-import { useJsonEditorTheme } from '@shared/hooks'
+import { JSON_EDITOR_TEXT, useJsonEditorTheme } from '@shared/hooks'
 import { EmptyPageLayout } from '@shared/ui/layouts/empty-page'
 import { LoaderModalShared } from '@shared/ui/loader-modal'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
@@ -189,6 +189,7 @@ export const ConnectionKeysDrawer = NiceModal.create((props: IProps) => {
                             if (path[0] !== 'resolvedProxyConfigs') return true
                             return path.length > 2
                         }}
+                        customText={JSON_EDITOR_TEXT}
                         data={JSON.parse(JSON.stringify(rawSubscription))}
                         indent={4}
                         keySort={([a], [b]) => {

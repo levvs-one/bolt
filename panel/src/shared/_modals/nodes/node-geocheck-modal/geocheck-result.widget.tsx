@@ -29,7 +29,7 @@ import {
     TbRoute
 } from 'react-icons/tb'
 
-import { useJsonEditorTheme, usePseudoFullscreen } from '@shared/hooks'
+import { JSON_EDITOR_TEXT, useJsonEditorTheme, usePseudoFullscreen } from '@shared/hooks'
 import { fullscreenClasses } from '@shared/ui/fullscreen-toggle-button'
 import { ZoomableImage } from '@shared/ui/zoomable-image'
 import {
@@ -222,6 +222,7 @@ export const GeocheckResultWidget = (props: IProps) => {
                 <Box display={view === 'json' ? 'block' : 'none'} p="xs">
                     <JsonEditor
                         collapse={2}
+                        customText={JSON_EDITOR_TEXT}
                         data={result.rawReport ?? {}}
                         indent={4}
                         maxWidth="100%"

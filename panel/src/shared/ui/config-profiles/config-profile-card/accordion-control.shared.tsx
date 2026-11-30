@@ -12,7 +12,7 @@ import { GetConfigProfilesCommand } from '@remnawave/backend-contract'
 import { JsonEditor } from 'json-edit-react'
 import { PiCheckBold, PiXBold } from 'react-icons/pi'
 
-import { useJsonEditorTheme } from '@shared/hooks'
+import { JSON_EDITOR_TEXT, useJsonEditorTheme } from '@shared/hooks'
 import { XrayLogo } from '@shared/ui/logos'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 
@@ -37,6 +37,7 @@ export const AccordionControlShared = (props: IProps) => {
                 <Box>
                     <JsonEditor
                         collapse={3}
+                        customText={JSON_EDITOR_TEXT}
                         data={profile.config as object}
                         indent={4}
                         maxWidth="100%"

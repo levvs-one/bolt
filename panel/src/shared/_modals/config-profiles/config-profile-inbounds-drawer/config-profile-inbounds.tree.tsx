@@ -22,7 +22,7 @@ import { PiCheck, PiCopy, PiTag, PiUsers } from 'react-icons/pi'
 import { TbChevronRight, TbCirclesRelation, TbTag } from 'react-icons/tb'
 
 import { showModal } from '@shared/_modals/show-modal'
-import { useJsonEditorTheme } from '@shared/hooks'
+import { JSON_EDITOR_TEXT, useJsonEditorTheme } from '@shared/hooks'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { SectionCard } from '@shared/ui/section-card'
 import { formatInt } from '@shared/utils/misc'
@@ -50,6 +50,7 @@ const openRawInboundModal = (inbound: ProfileInbound, jsonTheme: Theme) => {
             <Box>
                 <JsonEditor
                     collapse={3}
+                    customText={JSON_EDITOR_TEXT}
                     data={inbound.rawInbound as object}
                     indent={4}
                     maxWidth="100%"

@@ -36,7 +36,7 @@ import {
 
 import { queryClient } from '@shared/api'
 import { QueryKeys, useDisableNode, useEnableNode, useGetNodeMetadata } from '@shared/api/hooks'
-import { useJsonEditorTheme } from '@shared/hooks'
+import { JSON_EDITOR_TEXT, useJsonEditorTheme } from '@shared/hooks'
 import { BoltRow } from '@shared/ui/bolt-list'
 import { XrayLogo } from '@shared/ui/logos'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
@@ -243,6 +243,7 @@ export const NodeDetailsCardWidget = memo((props: IProps) => {
                                             <Box>
                                                 <JsonEditor
                                                     collapse={3}
+                                                    customText={JSON_EDITOR_TEXT}
                                                     data={metadata.metadata as object}
                                                     indent={4}
                                                     maxWidth="100%"

@@ -28,7 +28,7 @@ import {
     useGetTorrentBlockerStats,
     useTruncateTorrentBlockerReports
 } from '@shared/api/hooks'
-import { useJsonEditorTheme, usePreventTableBackScroll } from '@shared/hooks'
+import { JSON_EDITOR_TEXT, useJsonEditorTheme, usePreventTableBackScroll } from '@shared/hooks'
 import { useIsMobile } from '@shared/hooks'
 import { DEFAULT_PAGINATION_STATE, useMrtTableBinding } from '@shared/lib/mrt-table-store'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
@@ -190,6 +190,7 @@ export function TorrentBlockerReportsTableWidget() {
                                 <Box>
                                     <JsonEditor
                                         collapse={3}
+                                        customText={JSON_EDITOR_TEXT}
                                         data={JSON.parse(JSON.stringify(row.original.report))}
                                         indent={2}
                                         maxWidth="100%"

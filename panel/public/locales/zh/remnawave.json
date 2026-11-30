@@ -2352,6 +2352,12 @@
       "invalid-name": "无效的响应头名称：{{name}}",
       "multiline-needs-base64": "“{{name}}”的多行值需要以 rwEncodeBase64: 前缀开头",
       "invalid-value": "无效的响应头值：{{value}}"
+    },
+    "json": {
+      "items_other": "{{count}} 项",
+      "show-less": "（收起）",
+      "empty-string": "<空字符串>",
+      "copy": "复制"
     }
   }
 }

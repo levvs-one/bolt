@@ -12,7 +12,7 @@ import { showModal } from '@shared/_modals/show-modal'
 import { useGetComputedConfigProfile } from '@shared/api/hooks/config-profiles/config-profiles.query.hooks'
 import { ROUTES } from '@shared/constants'
 import { WithDndSortable } from '@shared/hocs/with-dnd-sortable'
-import { useJsonEditorTheme } from '@shared/hooks'
+import { JSON_EDITOR_TEXT, useJsonEditorTheme } from '@shared/hooks'
 import { EntityCardShared } from '@shared/ui/entity-card'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { formatInt } from '@shared/utils/misc'
@@ -89,6 +89,7 @@ export function ConfigProfileCardWidget(props: IProps) {
                         </Text>
                         <Divider my="md" />
                         <JsonEditor
+                            customText={JSON_EDITOR_TEXT}
                             data={computedConfigProfile.data.config as object}
                             indent={4}
                             maxWidth="100%"
@@ -215,6 +216,7 @@ export function ConfigProfileCardWidget(props: IProps) {
                                         <Box>
                                             <JsonEditor
                                                 collapse={3}
+                                                customText={JSON_EDITOR_TEXT}
                                                 data={configProfile.config as object}
                                                 indent={4}
                                                 maxWidth="100%"

@@ -2352,6 +2352,13 @@
       "invalid-name": "نام سرآیند نامعتبر است: {{name}}",
       "multiline-needs-base64": "مقدار چندخطی «{{name}}» باید با پیشوند rwEncodeBase64: شروع شود",
       "invalid-value": "مقدار سرآیند نامعتبر است: {{value}}"
+    },
+    "json": {
+      "items_one": "{{count}} مورد",
+      "items_other": "{{count}} مورد",
+      "show-less": "(نمایش کمتر)",
+      "empty-string": "<رشته خالی>",
+      "copy": "کپی"
     }
   }
 }

@@ -5,7 +5,7 @@ import { JsonEditor } from 'json-edit-react'
 import { useTranslation } from 'react-i18next'
 import { TbExternalLink, TbFlame, TbJson } from 'react-icons/tb'
 
-import { useJsonEditorTheme } from '@shared/hooks'
+import { JSON_EDITOR_TEXT, useJsonEditorTheme } from '@shared/hooks'
 import { CopyableFieldShared } from '@shared/ui/copyable-field/copyable-field'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { SettingsCardShared } from '@shared/ui/settings-card'
@@ -40,6 +40,7 @@ export const UserTorrentBlockerReportItem = (props: IProps) => {
                                 <Box>
                                     <JsonEditor
                                         collapse={3}
+                                        customText={JSON_EDITOR_TEXT}
                                         data={JSON.parse(JSON.stringify(report.report))}
                                         indent={2}
                                         maxWidth="100%"

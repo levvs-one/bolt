@@ -17,7 +17,7 @@ export class BatchResetUserTrafficHandler implements ICommandHandler<BatchResetU
             return;
         } catch (error: unknown) {
             this.logger.error(error);
-            return;
+            throw error;
         }
     }
 }

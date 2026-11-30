@@ -67,6 +67,7 @@ export class ResetUserTrafficQueueProcessor extends WorkerHost {
             }
         } catch (error) {
             this.logger.error(`Error handling "${job.name}" job: ${error}`);
+            throw error;
         } finally {
             await activateQueues();
         }
@@ -81,7 +82,7 @@ export class ResetUserTrafficQueueProcessor extends WorkerHost {
             );
 
             if (!updatedUsersResult.isOk) {
-                return;
+                throw new Error(updatedUsersResult.message);
             }
 
             const updatedUsers = updatedUsersResult.response;
@@ -114,6 +115,7 @@ export class ResetUserTrafficQueueProcessor extends WorkerHost {
             this.logger.error(
                 `Error handling "${USERS_JOB_NAMES.RESET_DAILY_USER_TRAFFIC}" job: ${error}`,
             );
+            throw error;
         }
     }
 
@@ -139,6 +141,7 @@ export class ResetUserTrafficQueueProcessor extends WorkerHost {
             this.logger.error(
                 `Error handling "${USERS_JOB_NAMES.RESET_ALL_USER_TRAFFIC}" job: ${error}`,
             );
+            throw error;
         }
     }
 }

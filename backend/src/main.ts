@@ -29,7 +29,7 @@ import {
     rejectNulBytesMiddleware,
     toolsAuthMiddleware,
 } from '@common/middlewares';
-import { customLogFilter } from '@common/utils/filter-logs';
+import { customLogFilter, httpLogFormat } from '@common/utils/filter-logs';
 import { getDocs, isDevelopment, isDevOrDebugLogsEnabled } from '@common/utils/startup-app';
 
 import { AppModule } from './app.module';
@@ -114,7 +114,7 @@ async function bootstrap(): Promise<void> {
     if (config.getOrThrow('IS_HTTP_LOGGING_ENABLED')) {
         app.use(
             morgan(
-                ':remote-addr - ":method :url HTTP/:http-version" :status :res[content-length] ":referrer" ":user-agent"',
+                httpLogFormat,
                 // {
                 //     skip: (req) => req.url === ROOT + METRICS_ROOT,
                 //     stream: {

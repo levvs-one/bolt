@@ -24,7 +24,7 @@ import {
     checkAssetsCookieMiddleware,
     getRealIp,
 } from '@common/middlewares';
-import { customLogFilter } from '@common/utils/filter-logs/filter-logs';
+import { customLogFilter, httpLogFormat } from '@common/utils/filter-logs/filter-logs';
 import { getAssetsPath, isDevelopment, isDevOrDebugLogsEnabled } from '@common/utils/startup-app';
 import { getStartMessage } from '@common/utils/startup-app/get-start-message';
 
@@ -108,12 +108,9 @@ async function bootstrap(): Promise<void> {
     app.use(helmet({ contentSecurityPolicy: false }));
 
     app.use(
-        morgan(
-            ':remote-addr - ":method :url HTTP/:http-version" :status :res[content-length] ":referrer" ":user-agent"',
-            {
-                skip: (req) => req?.url?.startsWith('/assets') ?? false,
-            },
-        ),
+        morgan(httpLogFormat, {
+            skip: (req) => req?.url?.startsWith('/assets') ?? false,
+        }),
     );
 
     const customSubPrefix = config.get('CUSTOM_SUB_PREFIX');

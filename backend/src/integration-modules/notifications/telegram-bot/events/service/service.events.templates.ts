@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import { escape } from 'lodash';
 
 import { EVENTS, TServiceEvents, TErrorsEvents } from '@libs/contracts/constants';
 
@@ -41,19 +42,19 @@ ${separator}
         message: `
 <tg-emoji emoji-id='5330115548900501467'>🔑</tg-emoji> <tg-emoji emoji-id='5472267631979405211'>❌</tg-emoji><b>#login_attempt_failed</b>
 ${separator}
-<tg-emoji emoji-id='5256143829672672750'>👥</tg-emoji> <code>${e.data.loginAttempt?.username}</code>
-<tg-emoji emoji-id='5447410659077661506'>🌐</tg-emoji> <b>IP:</b> <code>${e.data.loginAttempt?.ip}</code>
-<tg-emoji emoji-id='5460756166143405924'>💻</tg-emoji> <b>User agent:</b> <code>${e.data.loginAttempt?.userAgent}</code>
-<tg-emoji emoji-id='5443038326535759644'>💬</tg-emoji> <b>Description:</b> <code>${e.data.loginAttempt?.description}</code>`,
+<tg-emoji emoji-id='5256143829672672750'>👥</tg-emoji> <code>${escape(e.data.loginAttempt?.username)}</code>
+<tg-emoji emoji-id='5447410659077661506'>🌐</tg-emoji> <b>IP:</b> <code>${escape(e.data.loginAttempt?.ip)}</code>
+<tg-emoji emoji-id='5460756166143405924'>💻</tg-emoji> <b>User agent:</b> <code>${escape(e.data.loginAttempt?.userAgent)}</code>
+<tg-emoji emoji-id='5443038326535759644'>💬</tg-emoji> <b>Description:</b> <code>${escape(e.data.loginAttempt?.description)}</code>`,
     }),
     [EVENTS.SERVICE.LOGIN_ATTEMPT_SUCCESS]: (e) => ({
         message: `
 <tg-emoji emoji-id='5330115548900501467'>🔑</tg-emoji> <tg-emoji emoji-id='5461117441612462242'>✅</tg-emoji> <b>#login_attempt_success</b>
 ${separator}
-<tg-emoji emoji-id='5256143829672672750'>👥</tg-emoji> <code>${e.data.loginAttempt?.username}</code>
-<tg-emoji emoji-id='5447410659077661506'>🌐</tg-emoji> <b>IP:</b> <code>${e.data.loginAttempt?.ip}</code>
-<tg-emoji emoji-id='5460756166143405924'>💻</tg-emoji> <b>User agent:</b> <code>${e.data.loginAttempt?.userAgent}</code>
-<tg-emoji emoji-id='5443038326535759644'>💬</tg-emoji> <b>Description:</b> <code>${e.data.loginAttempt?.description}</code>`,
+<tg-emoji emoji-id='5256143829672672750'>👥</tg-emoji> <code>${escape(e.data.loginAttempt?.username)}</code>
+<tg-emoji emoji-id='5447410659077661506'>🌐</tg-emoji> <b>IP:</b> <code>${escape(e.data.loginAttempt?.ip)}</code>
+<tg-emoji emoji-id='5460756166143405924'>💻</tg-emoji> <b>User agent:</b> <code>${escape(e.data.loginAttempt?.userAgent)}</code>
+<tg-emoji emoji-id='5443038326535759644'>💬</tg-emoji> <b>Description:</b> <code>${escape(e.data.loginAttempt?.description)}</code>`,
     }),
     [EVENTS.SERVICE.SUBPAGE_CONFIG_CHANGED]: (e) => ({
         message: `
@@ -66,7 +67,7 @@ ${separator}
         message: `
 <tg-emoji emoji-id='5334882760735598374'>📝</tg-emoji> <b>#api_token_created</b>
 ${separator}
-<b>Name:</b> <code>${e.data.apiToken!.name}</code>
+<b>Name:</b> <code>${escape(e.data.apiToken!.name)}</code>
 <b>Expire at:</b> <tg-time unix="${dayjs(e.data.apiToken!.expireAt).unix()}" format="DT">${dayjs(e.data.apiToken!.expireAt).format('DD.MM.YYYY HH:mm:ss')}</tg-time>
 <b>Scopes:</b> <code>${e.data.apiToken!.scopes.length}</code>
 <b>UUID:</b> <code>${e.data.apiToken!.uuid}</code>`,
@@ -75,7 +76,7 @@ ${separator}
         message: `
 <tg-emoji emoji-id='5334882760735598374'>📝</tg-emoji> <b>#api_token_deleted</b>
 ${separator}
-<b>Name:</b> <code>${e.data.apiToken!.name}</code>
+<b>Name:</b> <code>${escape(e.data.apiToken!.name)}</code>
 <b>Expire at:</b> <tg-time unix="${dayjs(e.data.apiToken!.expireAt).unix()}" format="DT">${dayjs(e.data.apiToken!.expireAt).format('DD.MM.YYYY HH:mm:ss')}</tg-time>
 <b>Scopes:</b> <code>${e.data.apiToken!.scopes.length}</code>
 <b>UUID:</b> <code>${e.data.apiToken!.uuid}</code>`,

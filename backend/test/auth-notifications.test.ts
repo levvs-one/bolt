@@ -104,3 +104,41 @@ test('failed-login Telegram template has no password field', () => {
     assert.ok(template);
     assert.equal(template.message.includes('Password:'), false);
 });
+
+for (const eventName of [
+    EVENTS.SERVICE.LOGIN_ATTEMPT_FAILED,
+    EVENTS.SERVICE.LOGIN_ATTEMPT_SUCCESS,
+]) {
+    test(`${eventName} escapes request-controlled text in Telegram HTML`, () => {
+        const event = new ServiceEvent(eventName, {
+            loginAttempt: {
+                username: 'admin <name>',
+                ip: 'test <ip>',
+                userAgent: 'agent <unclosed> & value',
+                description: 'reason <detail>',
+            },
+        });
+        const template = SERVICE_EVENTS_TEMPLATES[eventName](event);
+        assert.ok(template);
+        assert.ok(template.message.includes('admin &lt;name&gt;'));
+        assert.ok(template.message.includes('test &lt;ip&gt;'));
+        assert.ok(template.message.includes('agent &lt;unclosed&gt; &amp; value'));
+        assert.ok(template.message.includes('reason &lt;detail&gt;'));
+    });
+}
+
+for (const eventName of [EVENTS.SERVICE.API_TOKEN_CREATED, EVENTS.SERVICE.API_TOKEN_DELETED]) {
+    test(`${eventName} escapes the token name in Telegram HTML`, () => {
+        const event = new ServiceEvent(eventName, {
+            apiToken: {
+                name: 'API <production> & automation',
+                uuid: 'test-uuid',
+                expireAt: new Date(),
+                scopes: [],
+            },
+        });
+        const template = SERVICE_EVENTS_TEMPLATES[eventName](event);
+        assert.ok(template);
+        assert.ok(template.message.includes('API &lt;production&gt; &amp; automation'));
+    });
+}

@@ -1,5 +1,7 @@
 **/node_modules
 **/dist
+**/.wip
+**/test-results
 **/.env
 docs
 .github

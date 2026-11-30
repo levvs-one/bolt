@@ -75,3 +75,27 @@ export const HostDomainSchema = z.string().transform((address) =>
         )
         .join(','),
 );
+
+const HostIpv6Schema = z.ipv6();
+
+export const HostAddressSchema = HostDomainSchema.transform((address) =>
+    address
+        .split(',')
+        .map((part) => {
+            const domain = part.replace(/[?#].*$/, '');
+            const ipv6 = domain.match(/^\[([^\]]+)\](?::\d+)?$/)?.[1];
+            if (ipv6 && HostIpv6Schema.safeParse(ipv6).success) return ipv6;
+            if (HostIpv6Schema.safeParse(domain).success) return domain;
+            return domain.replace(/:\d+$/, '');
+        })
+        .join(','),
+).refine(
+    (address) =>
+        address
+            .split(',')
+            .every(
+                (part) =>
+                    HostIpv6Schema.safeParse(part).success || /^[\p{L}\p{N}._*-]+$/u.test(part),
+            ),
+    'Host must contain valid hostnames or IPv6 addresses without empty list entries',
+);

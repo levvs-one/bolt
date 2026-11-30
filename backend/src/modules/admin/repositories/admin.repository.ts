@@ -1,5 +1,6 @@
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterPrisma } from '@nestjs-cls/transactional-adapter-prisma';
+import { Prisma } from '@prisma/client';
 
 import { Injectable } from '@nestjs/common';
 
@@ -7,6 +8,8 @@ import { ICrud } from '@common/types/crud-port';
 
 import { AdminConverter } from '../converters/admin.converter';
 import { AdminEntity } from '../entities/admin.entity';
+
+const ADMIN_REGISTRATION_LOCK_KEY = 0x41444d494en;
 
 @Injectable()
 export class AdminRepository implements ICrud<AdminEntity> {
@@ -22,6 +25,21 @@ export class AdminRepository implements ICrud<AdminEntity> {
         });
 
         return this.adminConverter.fromPrismaModelToEntity(result);
+    }
+
+    public async createIfRoleIsEmpty(entity: AdminEntity): Promise<AdminEntity | null> {
+        return this.prisma.withTransaction(
+            { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted },
+            async () => {
+                // Registration status can be stale across concurrent API requests.
+                await this.prisma.tx
+                    .$executeRaw`SELECT pg_advisory_xact_lock(${ADMIN_REGISTRATION_LOCK_KEY})`;
+                if ((await this.countByCriteria({ role: entity.role })) > 0) {
+                    return null;
+                }
+                return this.create(entity);
+            },
+        );
     }
 
     public async findByUUID(uuid: string): Promise<AdminEntity | null> {

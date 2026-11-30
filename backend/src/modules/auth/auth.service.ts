@@ -196,7 +196,7 @@ export class AuthService {
             });
 
             if (!createAdminResponse.isOk) {
-                return fail(ERRORS.CREATE_ADMIN_ERROR);
+                return createAdminResponse;
             }
 
             const accessToken = this.jwtService.sign(

@@ -21,13 +21,17 @@ export class CreateAdminHandler implements ICommandHandler<
 
     async execute(command: CreateAdminCommand): Promise<TResult<AdminEntity>> {
         try {
-            const result = await this.adminRepository.create(
+            const result = await this.adminRepository.createIfRoleIsEmpty(
                 new AdminEntity({
                     username: command.username,
                     passwordHash: command.password,
                     role: command.role,
                 }),
             );
+
+            if (!result) {
+                return fail(ERRORS.FORBIDDEN);
+            }
 
             return ok(result);
         } catch (error: unknown) {

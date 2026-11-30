@@ -536,7 +536,7 @@ export class NodesService {
         try {
             const { uuids, action } = body;
 
-            const actionMap: Record<string, (uuid: string) => Promise<unknown>> = {
+            const actionMap: Record<string, (uuid: string) => Promise<TResult<unknown>>> = {
                 [NODES_BULK_ACTIONS.ENABLE]: (uuid) => this.enableNode(uuid),
                 [NODES_BULK_ACTIONS.DISABLE]: (uuid) => this.disableNode(uuid),
                 [NODES_BULK_ACTIONS.RESTART]: (uuid) => this.restartNode(uuid, true),
@@ -550,7 +550,10 @@ export class NodesService {
             }
 
             for (const uuid of uuids) {
-                await handler(uuid);
+                const result = await handler(uuid);
+                if (!result.isOk) {
+                    return result;
+                }
             }
 
             return ok(true);

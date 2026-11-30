@@ -86,6 +86,7 @@ interface ProxyNode {
 
 const UNSUPPORTED_TRANSPORTS = new Set(['kcp']);
 const UNSUPPORTED_PROTOCOLS = new Set<string>();
+const CERTIFICATE_SHA256_HEX_PATTERN = /^[a-f0-9]{64}$/i;
 
 const XHTTP_FIELD_MAP: [string, string, boolean?][] = [
     ['noGRPCHeader', 'no-grpc-header'],
@@ -273,9 +274,10 @@ export class MihomoGeneratorService {
                     node.alpn = opts.alpn.split(',');
                 }
 
-                // allowInsecure
                 if (opts.pinnedPeerCertSha256 && node.type !== 'ss') {
-                    node['skip-cert-verify'] = true;
+                    node.fingerprint = this.resolveCertificateFingerprint(
+                        opts.pinnedPeerCertSha256,
+                    );
                 }
                 break;
             }
@@ -315,6 +317,15 @@ export class MihomoGeneratorService {
         }
 
         return FINGERPRINTS.find((fp) => raw.includes(fp)) ?? 'chrome';
+    }
+
+    private resolveCertificateFingerprint(pins: string): string {
+        // Mihomo supports a single certificate pin, while Xray accepts a comma-separated list.
+        const fingerprint = pins.split(',')[0].replaceAll(':', '').trim();
+        if (!CERTIFICATE_SHA256_HEX_PATTERN.test(fingerprint)) {
+            throw new Error('Invalid pinned certificate SHA-256');
+        }
+        return fingerprint.toLowerCase();
     }
 
     private resolveClashNetwork(host: ResolvedProxyConfig): string {
@@ -746,7 +757,9 @@ export class MihomoGeneratorService {
 
         return {
             ...(serverName && { sni: serverName }),
-            ...(pinnedPeerCertSha256 && { 'skip-cert-verify': true }),
+            ...(pinnedPeerCertSha256 && {
+                fingerprint: this.resolveCertificateFingerprint(pinnedPeerCertSha256),
+            }),
             ...(fingerprint && { 'client-fingerprint': fingerprint }),
             ...(alpn && { alpn: alpn.split(',') }),
         };

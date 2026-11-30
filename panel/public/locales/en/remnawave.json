@@ -2305,7 +2305,9 @@
       "plain-text": "Text",
       "invalid-base64": "Value is not valid base64",
       "base64-editor": "Base64 editor",
-      "wasm-loading": "Loading the Xray validator…"
+      "wasm-loading": "Loading the Xray validator…",
+      "json-repair": "Repair JSON",
+      "json-repaired": "JSON repaired"
     },
     "scopes": {
       "read": "Read",

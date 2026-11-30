@@ -2305,7 +2305,9 @@
       "plain-text": "متن",
       "invalid-base64": "مقدار base64 معتبر نیست",
       "base64-editor": "ویرایشگر base64",
-      "wasm-loading": "در حال بارگیری اعتبارسنج Xray…"
+      "wasm-loading": "در حال بارگیری اعتبارسنج Xray…",
+      "json-repair": "اصلاح JSON",
+      "json-repaired": "JSON اصلاح شد"
     },
     "scopes": {
       "read": "خواندن",

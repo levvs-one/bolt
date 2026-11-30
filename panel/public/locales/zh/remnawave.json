@@ -2305,7 +2305,9 @@
       "plain-text": "文本",
       "invalid-base64": "不是有效的 base64",
       "base64-editor": "Base64 编辑器",
-      "wasm-loading": "正在加载 Xray 校验器…"
+      "wasm-loading": "正在加载 Xray 校验器…",
+      "json-repair": "修复 JSON",
+      "json-repaired": "JSON 已修复"
     },
     "scopes": {
       "read": "读取",

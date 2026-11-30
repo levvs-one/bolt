@@ -21,12 +21,11 @@ import styles from './CodeEditor.module.css'
 
 const REPAIR_ACTION_ID = 'remnawave.repairJson'
 
-const REPAIR_LABEL = 'Repair JSON'
-
-const RESULT_COLORS: Record<RepairResult, { color: string; message: string }> = {
-    failed: { color: 'red', message: t('bolt.text.json-repair-failed') },
-    repaired: { color: 'teal', message: 'JSON repaired' },
-    unchanged: { color: 'gray', message: t('bolt.text.json-nothing') }
+// Текст — функцией: перевод на момент показа, после загрузки и смены языка.
+const RESULT_COLORS: Record<RepairResult, { color: string; message: () => string }> = {
+    failed: { color: 'red', message: () => t('bolt.text.json-repair-failed') },
+    repaired: { color: 'teal', message: () => t('bolt.text.json-repaired') },
+    unchanged: { color: 'gray', message: () => t('bolt.text.json-nothing') }
 }
 
 interface Props extends Omit<EditorProps, 'wrapperProps'> {
@@ -96,7 +95,7 @@ export function CodeEditor(props: Props) {
         if (isJson) {
             instance.addAction({
                 id: REPAIR_ACTION_ID,
-                label: REPAIR_LABEL,
+                label: t('bolt.text.json-repair'),
                 contextMenuGroupId: '1_modification',
                 contextMenuOrder: 1.32,
                 run: (target) => {
@@ -104,8 +103,8 @@ export function CodeEditor(props: Props) {
 
                     notifications.show({
                         color: RESULT_COLORS[result].color,
-                        message: RESULT_COLORS[result].message,
-                        title: REPAIR_LABEL
+                        message: RESULT_COLORS[result].message(),
+                        title: t('bolt.text.json-repair')
                     })
                 }
             })

@@ -2309,7 +2309,9 @@
       "plain-text": "Текст",
       "invalid-base64": "Значение не в формате base64",
       "base64-editor": "Редактор base64",
-      "wasm-loading": "Загружаю проверку Xray…"
+      "wasm-loading": "Загружаю проверку Xray…",
+      "json-repair": "Исправить JSON",
+      "json-repaired": "JSON исправлен"
     },
     "api-errors": {
       "A001": "Ошибка сервера",

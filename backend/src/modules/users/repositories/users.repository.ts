@@ -9,6 +9,7 @@ import type {
 import { TResetPeriods, TUsersStatus, USERS_STATUS } from '@contract/constants';
 import { Transactional, TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterPrisma } from '@nestjs-cls/transactional-adapter-prisma';
+import { Prisma } from '@prisma/client';
 import dayjs from 'dayjs';
 import { SelectExpression, sql, ExpressionBuilder } from 'kysely';
 import { jsonArrayFrom } from 'kysely/helpers/postgres';
@@ -61,6 +62,18 @@ const USERS_FILTER_COLUMN_MAP = {
     activeInternalSquads: null,
     nodeName: null,
 } as const;
+
+const USERS_SORT_COLUMN_MAP = new Map<string, ReturnType<typeof sql.ref>>();
+for (const column of Object.values(Prisma.UsersScalarFieldEnum)) {
+    const reference = sql.ref(`users.${column}`);
+    USERS_SORT_COLUMN_MAP.set(column, reference);
+    USERS_SORT_COLUMN_MAP.set(`users.${column}`, reference);
+}
+for (const column of Object.values(Prisma.UserTrafficScalarFieldEnum)) {
+    const reference = sql.ref(`userTraffic.${column}`);
+    USERS_SORT_COLUMN_MAP.set(`userTraffic.${column}`, reference);
+    if (column !== 'id') USERS_SORT_COLUMN_MAP.set(column, reference);
+}
 
 const NUMERIC_FILTER_IDS = new Set([
     'hwidDeviceLimit',
@@ -229,6 +242,7 @@ export class UsersRepository {
             qb = this.applyUsersFilters(qb, filters, filterModes);
         }
 
+        let hasSorting = false;
         if (sorting?.length) {
             for (const sort of sorting) {
                 if (sort.id === 'usedTrafficPercentage') {
@@ -241,17 +255,18 @@ export class UsersRepository {
                             ),
                         (ob) => (sort.desc ? ob.desc() : ob.asc()).nullsLast(),
                     );
+                    hasSorting = true;
                     continue;
                 }
 
                 // Только известные колонки: незнакомое имя падало в базе с 500.
-                const column = Object.hasOwn(USERS_FILTER_COLUMN_MAP, sort.id)
-                    ? USERS_FILTER_COLUMN_MAP[sort.id as AllowedUsersFilterId]
-                    : null;
+                const column = USERS_SORT_COLUMN_MAP.get(sort.id);
                 if (!column) continue;
                 qb = qb.orderBy(column, (ob) => (sort.desc ? ob.desc() : ob.asc()).nullsLast());
+                hasSorting = true;
             }
-        } else {
+        }
+        if (!hasSorting) {
             qb = qb.orderBy('users.id', 'desc');
         }
 

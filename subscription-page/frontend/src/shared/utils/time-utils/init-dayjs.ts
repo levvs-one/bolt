@@ -20,6 +20,7 @@ import 'dayjs/locale/tk'
 import 'dayjs/locale/th'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import duration from 'dayjs/plugin/duration'
+import localizedFormat from 'dayjs/plugin/localizedFormat'
 import timezone from 'dayjs/plugin/timezone'
 import utc from 'dayjs/plugin/utc'
 import dayjs from 'dayjs'
@@ -30,4 +31,5 @@ export function initDayjs() {
     dayjs.extend(duration)
     dayjs.extend(timezone)
     dayjs.extend(customParseFormat)
+    dayjs.extend(localizedFormat)
 }

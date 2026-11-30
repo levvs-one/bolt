@@ -57,5 +57,6 @@ export const formatDate = (
             minute: undefined
         }).format(new Date(dateStr))
     }
-    return dayjs(dateStr).locale(currentLang).format('DD MMMM, YYYY')
+    // Длинная дата по правилам языка: шаблон «DD MMMM, YYYY» давал «22 十一月, 2026».
+    return dayjs(dateStr).locale(currentLang).format('LL')
 }

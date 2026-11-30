@@ -17,6 +17,9 @@ export function LanguagePicker(props: IProps) {
     const { toggleDirection, dir } = useDirection()
 
     useEffect(() => {
+        // Язык документа — для скринридеров и выбора начертаний (китайские иероглифы).
+        document.documentElement.lang = currentLang
+
         if (currentLang === 'fa' && dir === 'ltr') {
             toggleDirection()
         }

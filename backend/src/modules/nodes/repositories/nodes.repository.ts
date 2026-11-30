@@ -311,12 +311,27 @@ export class NodesRepository implements ICrud<NodesEntity> {
             })),
         );
 
+        if (values.length === 0) return true;
+
         const result = await this.qb.kysely
             .insertInto('configProfileInboundsToNodes')
             .values(values)
+            .onConflict((oc) => oc.doNothing())
             .executeTakeFirst();
 
         return !!result;
+    }
+
+    public async updateConfigProfile(
+        nodeUuids: string[],
+        profileUuid: string,
+        inboundUuids: string[],
+    ): Promise<void> {
+        await this.prisma.withTransaction(async () => {
+            await this.updateMany(nodeUuids, { activeConfigProfileUuid: profileUuid });
+            await this.removeInboundsFromNodes(nodeUuids);
+            await this.addInboundsToNodes(nodeUuids, inboundUuids);
+        });
     }
 
     public async clearActiveConfigProfileForNodesWithoutInbounds(): Promise<number> {

@@ -27,6 +27,103 @@ const INBOUND_UUID = 'd1557cd2-617f-43cf-9ba0-aaf457b514ea';
 const OTHER_INBOUND_UUID = '921f85e4-89ea-4623-94a1-bd510fb8ba26';
 const MISSING_INBOUND_UUID = '11111111-1111-4111-8111-111111111111';
 
+for (const scenario of [
+    'missing inbound',
+    'missing node',
+    'valid',
+    'duplicate inbounds',
+] as const) {
+    test(
+        `bulk profile modification commits all nodes together: ${scenario}`,
+        { skip: !databaseUrl },
+        async (context) => {
+            context.mock.method(Logger.prototype, 'error', () => undefined);
+            await withNodeTables(async (prisma, repository) => {
+                for (const name of ['first', 'second']) {
+                    await prisma.nodes.create({
+                        data: {
+                            name,
+                            address: `${name}.example`,
+                            activeConfigProfileUuid: PROFILE_UUID,
+                            configProfileInboundsToNodes: {
+                                createMany: { data: [{ configProfileInboundUuid: INBOUND_UUID }] },
+                            },
+                        },
+                    });
+                }
+                const originalNodes = await prisma.nodes.findMany({ orderBy: { uuid: 'asc' } });
+                const originalBindings = await prisma.configProfileInboundsToNodes.findMany({
+                    orderBy: { nodeUuid: 'asc' },
+                });
+                const startAllNodesByProfile = context.mock.fn(async () => undefined);
+                const selectedInbounds =
+                    scenario === 'missing inbound'
+                        ? [MISSING_INBOUND_UUID]
+                        : scenario === 'duplicate inbounds'
+                          ? [OTHER_INBOUND_UUID, OTHER_INBOUND_UUID]
+                          : [OTHER_INBOUND_UUID];
+                const nextProfileUuid = randomUUID();
+                const service = new NodesService(
+                    repository,
+                    new EventEmitter2(),
+                    { startAllNodesByProfile } as unknown as NodesQueuesService,
+                    {
+                        execute: async () => ({
+                            isOk: true,
+                            response: { inbounds: selectedInbounds.map((uuid) => ({ uuid })) },
+                        }),
+                    } as unknown as QueryBus,
+                    {} as CommandBus,
+                    {} as NodesSystemCacheService,
+                );
+                const result = await service.profileModification({
+                    uuids: [
+                        ...originalNodes.map(({ uuid }) => uuid),
+                        ...(scenario === 'missing node' ? [randomUUID()] : []),
+                    ],
+                    configProfile: {
+                        activeConfigProfileUuid: nextProfileUuid,
+                        activeInbounds: selectedInbounds,
+                    },
+                });
+                if (scenario.startsWith('missing')) {
+                    assert.equal(result.isOk, false);
+                    assert.deepEqual(
+                        await prisma.nodes.findMany({ orderBy: { uuid: 'asc' } }),
+                        originalNodes,
+                    );
+                    assert.deepEqual(
+                        await prisma.configProfileInboundsToNodes.findMany({
+                            orderBy: { nodeUuid: 'asc' },
+                        }),
+                        originalBindings,
+                    );
+                    assert.equal(startAllNodesByProfile.mock.callCount(), 0);
+                    return;
+                }
+                assert.equal(result.isOk, true);
+                assert.equal(
+                    await prisma.nodes.count({
+                        where: { activeConfigProfileUuid: nextProfileUuid },
+                    }),
+                    originalNodes.length,
+                );
+                assert.equal(
+                    await prisma.configProfileInboundsToNodes.count({
+                        where: { configProfileInboundUuid: OTHER_INBOUND_UUID },
+                    }),
+                    originalNodes.length,
+                );
+                assert.equal(
+                    await prisma.configProfileInboundsToNodes.count(),
+                    originalNodes.length,
+                );
+                assert.equal(startAllNodesByProfile.mock.callCount(), 1);
+            });
+        },
+    );
+}
+
 for (const action of ['create', 'update'] as const) {
     test(
         `node service ${action} rolls back a failed inbound binding`,

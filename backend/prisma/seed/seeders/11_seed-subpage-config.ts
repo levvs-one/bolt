@@ -39,10 +39,10 @@ export async function seedSubscriptionPageConfig(prisma: PrismaClient) {
             );
 
             if (!validationResult.success) {
-                consola.warn(`Invalid subpage config: ${config.name} will be deleted`);
-                await prisma.subscriptionPageConfig.delete({
-                    where: { uuid: config.uuid },
-                });
+                // Schema upgrades must not discard saved content or detach external squads.
+                consola.warn(
+                    `Invalid subpage config: ${config.name} kept unchanged: ${validationResult.error.message}`,
+                );
             } else {
                 await prisma.subscriptionPageConfig.update({
                     where: { uuid: config.uuid },

@@ -108,6 +108,7 @@ export class RawCacheService {
     async delMany(keys: string[]): Promise<void> {
         if (keys.length === 0) return;
         await this.redis.del(...keys);
+        await this.memoryCacheService.invalidateMany(keys);
     }
 
     async hgetallParsed<T>(key: string): Promise<T | null> {

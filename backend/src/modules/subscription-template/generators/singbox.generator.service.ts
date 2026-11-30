@@ -61,6 +61,7 @@ interface MultiplexConfig {
 
 interface TlsConfig {
     alpn?: string[];
+    disable_sni?: boolean;
     enabled?: boolean;
     insecure?: boolean;
     reality?: {
@@ -491,6 +492,8 @@ export class SingBoxGeneratorService {
 
         if (opts.serverName) {
             config.server_name = opts.serverName;
+        } else if (opts.serverName === '') {
+            config.disable_sni = true;
         }
 
         if (opts.fingerprint) {
@@ -549,6 +552,8 @@ export class SingBoxGeneratorService {
 
         if (opts.serverName) {
             config.server_name = opts.serverName;
+        } else if (opts.serverName === '') {
+            config.disable_sni = true;
         }
 
         if (opts.alpn) {

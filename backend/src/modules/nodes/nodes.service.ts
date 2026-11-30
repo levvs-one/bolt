@@ -45,6 +45,24 @@ export class NodesService {
         try {
             const { configProfile, ...nodeData } = body;
 
+            const configProfileResponse = await this.queryBus.execute(
+                new GetConfigProfileByUuidQuery(configProfile.activeConfigProfileUuid),
+            );
+
+            if (!configProfileResponse.isOk) {
+                return configProfileResponse;
+            }
+
+            const inbounds = configProfileResponse.response.inbounds;
+            const areAllInboundsFromConfigProfile = configProfile.activeInbounds.every(
+                (activeInboundUuid) =>
+                    inbounds.some((inbound) => inbound.uuid === activeInboundUuid),
+            );
+
+            if (!areAllInboundsFromConfigProfile) {
+                return fail(ERRORS.CONFIG_PROFILE_INBOUND_NOT_FOUND_IN_SPECIFIED_PROFILE);
+            }
+
             const nodeEntity = new NodesEntity({
                 ...nodeData,
                 address: nodeData.address.trim(),
@@ -59,29 +77,7 @@ export class NodesService {
 
             const result = await this.nodesRepository.create(nodeEntity);
 
-            if (configProfile) {
-                const configProfileResponse = await this.queryBus.execute(
-                    new GetConfigProfileByUuidQuery(configProfile.activeConfigProfileUuid),
-                );
-
-                if (configProfileResponse.isOk) {
-                    const inbounds = configProfileResponse.response.inbounds;
-
-                    const areAllInboundsFromConfigProfile = configProfile.activeInbounds.every(
-                        (activeInboundUuid) =>
-                            inbounds.some((inbound) => inbound.uuid === activeInboundUuid),
-                    );
-
-                    if (areAllInboundsFromConfigProfile) {
-                        await this.nodesRepository.addInboundsToNode(
-                            result.uuid,
-                            configProfile.activeInbounds,
-                        );
-                    } else {
-                        return fail(ERRORS.CONFIG_PROFILE_INBOUND_NOT_FOUND_IN_SPECIFIED_PROFILE);
-                    }
-                }
-            }
+            await this.nodesRepository.addInboundsToNode(result.uuid, configProfile.activeInbounds);
 
             const node = await this.nodesRepository.findByUUID(result.uuid);
 
@@ -260,25 +256,27 @@ export class NodesService {
                     new GetConfigProfileByUuidQuery(configProfile.activeConfigProfileUuid),
                 );
 
-                if (configProfileResponse.isOk) {
-                    const inbounds = configProfileResponse.response.inbounds;
-
-                    const areAllInboundsFromConfigProfile = configProfile.activeInbounds.every(
-                        (activeInboundUuid) =>
-                            inbounds.some((inbound) => inbound.uuid === activeInboundUuid),
-                    );
-
-                    if (areAllInboundsFromConfigProfile) {
-                        await this.nodesRepository.removeInboundsFromNode(node.uuid);
-
-                        await this.nodesRepository.addInboundsToNode(
-                            node.uuid,
-                            configProfile.activeInbounds,
-                        );
-                    } else {
-                        return fail(ERRORS.CONFIG_PROFILE_INBOUND_NOT_FOUND_IN_SPECIFIED_PROFILE);
-                    }
+                if (!configProfileResponse.isOk) {
+                    return configProfileResponse;
                 }
+
+                const inbounds = configProfileResponse.response.inbounds;
+
+                const areAllInboundsFromConfigProfile = configProfile.activeInbounds.every(
+                    (activeInboundUuid) =>
+                        inbounds.some((inbound) => inbound.uuid === activeInboundUuid),
+                );
+
+                if (!areAllInboundsFromConfigProfile) {
+                    return fail(ERRORS.CONFIG_PROFILE_INBOUND_NOT_FOUND_IN_SPECIFIED_PROFILE);
+                }
+
+                await this.nodesRepository.removeInboundsFromNode(node.uuid);
+
+                await this.nodesRepository.addInboundsToNode(
+                    node.uuid,
+                    configProfile.activeInbounds,
+                );
             }
 
             const result = await this.nodesRepository.update({

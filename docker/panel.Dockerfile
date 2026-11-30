@@ -11,7 +11,9 @@ COPY panel/package*.json ./
 RUN npm ci --no-audit --no-fund
 
 COPY panel/ .
-RUN NODE_ENV=production DOMAIN_OVERRIDE=0 npx vite build \
+COPY backend/libs/node-plugins /opt/backend/libs/node-plugins
+RUN ln -s /opt/panel/node_modules /opt/backend/node_modules \
+    && NODE_ENV=production DOMAIN_OVERRIDE=0 npx vite build \
     && curl -fL https://validator.remna.dev/wasm_exec.js -o dist/assets/wasm_exec.js \
     && curl -fL https://validator.remna.dev/xray.schema.json -o dist/assets/xray.schema.json \
     && curl -fL https://validator.remna.dev/xray.schema.cn.json -o dist/assets/xray.schema.cn.json \

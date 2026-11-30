@@ -380,7 +380,9 @@ export class XRayConfig {
 
         for (const name of names) {
             const snippet = snippetsMap.get(name);
-            if (!snippet) continue;
+            if (!snippet) {
+                throw new Error(`Snippet "${name}" not found.`);
+            }
 
             for (const part of Array.isArray(snippet) ? snippet : [snippet]) {
                 if (!part || typeof part !== 'object' || Array.isArray(part)) continue;
@@ -408,14 +410,14 @@ export class XRayConfig {
 
             const snippet = snippetsMap.get(item.snippet as string);
 
-            if (snippet) {
-                if (Array.isArray(snippet)) {
-                    array.splice(i, 1, ...snippet);
-                } else {
-                    array[i] = snippet as Record<string, unknown>;
-                }
+            if (!snippet) {
+                throw new Error(`Snippet "${item.snippet}" not found.`);
+            }
+
+            if (Array.isArray(snippet)) {
+                array.splice(i, 1, ...snippet);
             } else {
-                array.splice(i, 1);
+                array[i] = snippet as Record<string, unknown>;
             }
         }
     }

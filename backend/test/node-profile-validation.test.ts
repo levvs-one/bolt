@@ -37,10 +37,8 @@ function createService(profileResult: TResult<ConfigProfileWithInboundsAndNodesE
         trafficUsedBytes: 0n,
         trafficLimitBytes: 0n,
     });
-    const create = mock.fn(async () => node);
-    const update = mock.fn(async () => node);
-    const addInboundsToNode = mock.fn(async () => true);
-    const removeInboundsFromNode = mock.fn(async () => true);
+    const create = mock.fn(async (_entity: NodesEntity, _inbounds: string[]) => node);
+    const update = mock.fn(async (_entity: Partial<NodesEntity>, _inbounds?: string[]) => node);
     const startNode = mock.fn(async () => undefined);
     const emit = mock.fn(() => true);
     const execute = mock.fn(async () => {
@@ -51,8 +49,6 @@ function createService(profileResult: TResult<ConfigProfileWithInboundsAndNodesE
         {
             create,
             update,
-            addInboundsToNode,
-            removeInboundsFromNode,
             findByUUID: async () => node,
         } as unknown as NodesRepository,
         { emit } as unknown as EventEmitter2,
@@ -67,8 +63,6 @@ function createService(profileResult: TResult<ConfigProfileWithInboundsAndNodesE
         service,
         create,
         update,
-        addInboundsToNode,
-        removeInboundsFromNode,
         startNode,
         emit,
         execute,
@@ -124,8 +118,6 @@ for (const action of ['create', 'update'] as const) {
             for (const operation of [
                 fixture.create,
                 fixture.update,
-                fixture.addInboundsToNode,
-                fixture.removeInboundsFromNode,
                 fixture.startNode,
                 fixture.emit,
             ]) {
@@ -150,7 +142,8 @@ for (const action of ['create', 'update'] as const) {
         assert.equal(result.isOk, true);
         assert.equal(fixture.create.mock.callCount(), action === 'create' ? 1 : 0);
         assert.equal(fixture.update.mock.callCount(), action === 'update' ? 1 : 0);
-        assert.equal(fixture.addInboundsToNode.mock.callCount(), 1);
+        const operation = action === 'create' ? fixture.create : fixture.update;
+        assert.deepEqual(operation.mock.calls[0].arguments[1], configProfile.activeInbounds);
         assert.equal(fixture.startNode.mock.callCount(), 1);
     });
 }
@@ -163,7 +156,6 @@ test('node updates without a profile keep existing inbounds and skip profile val
     assert.equal(result.isOk, true);
     assert.equal(fixture.execute.mock.callCount(), 0);
     assert.equal(fixture.update.mock.callCount(), 1);
-    assert.equal(fixture.removeInboundsFromNode.mock.callCount(), 0);
-    assert.equal(fixture.addInboundsToNode.mock.callCount(), 0);
+    assert.equal(fixture.update.mock.calls[0].arguments[1], undefined);
     assert.equal(fixture.startNode.mock.callCount(), 0);
 });

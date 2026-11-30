@@ -45,10 +45,20 @@ export class NodesRepository implements ICrud<NodesEntity> {
         private readonly nodesConverter: NodesConverter,
     ) {}
 
-    public async create(entity: NodesEntity): Promise<NodesEntity> {
+    public async create(entity: NodesEntity, inboundUuids: string[] = []): Promise<NodesEntity> {
         const model = this.nodesConverter.fromEntityToPrismaModel(entity);
         const result = await this.prisma.tx.nodes.create({
-            data: model,
+            data: {
+                ...model,
+                configProfileInboundsToNodes: {
+                    createMany: {
+                        data: inboundUuids.map((configProfileInboundUuid) => ({
+                            configProfileInboundUuid,
+                        })),
+                        skipDuplicates: true,
+                    },
+                },
+            },
             include: INCLUDE_RESOLVED_INBOUNDS,
         });
 
@@ -179,13 +189,30 @@ export class NodesRepository implements ICrud<NodesEntity> {
         return new NodesEntity(result);
     }
 
-    public async update({ uuid, ...data }: Partial<NodesEntity>): Promise<NodesEntity> {
+    public async update(
+        { uuid, ...data }: Partial<NodesEntity>,
+        inboundUuids?: string[],
+    ): Promise<NodesEntity> {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { provider, activeInbounds, ...prismaData } = data;
 
         const result = await this.prisma.tx.nodes.update({
             where: { uuid },
-            data: prismaData,
+            data: {
+                ...prismaData,
+                configProfileInboundsToNodes:
+                    inboundUuids === undefined
+                        ? undefined
+                        : {
+                              deleteMany: {},
+                              createMany: {
+                                  data: inboundUuids.map((configProfileInboundUuid) => ({
+                                      configProfileInboundUuid,
+                                  })),
+                                  skipDuplicates: true,
+                              },
+                          },
+            },
             include: INCLUDE_RESOLVED_INBOUNDS,
         });
 
@@ -258,29 +285,6 @@ export class NodesRepository implements ICrud<NodesEntity> {
             .$executeRaw`SELECT setval('nodes_view_position_seq', (SELECT MAX(view_position) FROM nodes) + 1)`;
 
         return true;
-    }
-
-    public async removeInboundsFromNode(nodeUuid: string): Promise<boolean> {
-        const result = await this.qb.kysely
-            .deleteFrom('configProfileInboundsToNodes')
-            .where('nodeUuid', '=', getKyselyUuid(nodeUuid))
-            .executeTakeFirst();
-
-        return !!result;
-    }
-
-    public async addInboundsToNode(nodeUuid: string, inboundsUuids: string[]): Promise<boolean> {
-        const result = await this.qb.kysely
-            .insertInto('configProfileInboundsToNodes')
-            .values(
-                inboundsUuids.map((uuid) => ({
-                    nodeUuid: getKyselyUuid(nodeUuid),
-                    configProfileInboundUuid: getKyselyUuid(uuid),
-                })),
-            )
-            .executeTakeFirst();
-
-        return !!result;
     }
 
     public async removeInboundsFromNodes(nodeUuids: string[]): Promise<boolean> {

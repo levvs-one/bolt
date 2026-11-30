@@ -75,15 +75,10 @@ export class NodesService {
                 activeConfigProfileUuid: configProfile.activeConfigProfileUuid,
             });
 
-            const result = await this.nodesRepository.create(nodeEntity);
-
-            await this.nodesRepository.addInboundsToNode(result.uuid, configProfile.activeInbounds);
-
-            const node = await this.nodesRepository.findByUUID(result.uuid);
-
-            if (!node) {
-                throw new Error('Node not found');
-            }
+            const node = await this.nodesRepository.create(
+                nodeEntity,
+                configProfile.activeInbounds,
+            );
 
             await this.nodesQueuesService.startNode({
                 nodeUuid: node.uuid,
@@ -270,24 +265,23 @@ export class NodesService {
                 if (!areAllInboundsFromConfigProfile) {
                     return fail(ERRORS.CONFIG_PROFILE_INBOUND_NOT_FOUND_IN_SPECIFIED_PROFILE);
                 }
-
-                await this.nodesRepository.removeInboundsFromNode(node.uuid);
-
-                await this.nodesRepository.addInboundsToNode(
-                    node.uuid,
-                    configProfile.activeInbounds,
-                );
             }
 
-            const result = await this.nodesRepository.update({
-                ...nodeData,
-                name: nodeData.name ? nodeData.name.trim() : undefined,
-                address: nodeData.address ? nodeData.address.trim() : undefined,
-                trafficLimitBytes: wrapBigInt(nodeData.trafficLimitBytes),
-                consumptionMultiplier: mapDefined(nodeData.consumptionMultiplier, toNano),
-                nodeConsumptionMultiplier: mapDefined(nodeData.nodeConsumptionMultiplier, toNano),
-                activeConfigProfileUuid: configProfile?.activeConfigProfileUuid,
-            });
+            const result = await this.nodesRepository.update(
+                {
+                    ...nodeData,
+                    name: nodeData.name ? nodeData.name.trim() : undefined,
+                    address: nodeData.address ? nodeData.address.trim() : undefined,
+                    trafficLimitBytes: wrapBigInt(nodeData.trafficLimitBytes),
+                    consumptionMultiplier: mapDefined(nodeData.consumptionMultiplier, toNano),
+                    nodeConsumptionMultiplier: mapDefined(
+                        nodeData.nodeConsumptionMultiplier,
+                        toNano,
+                    ),
+                    activeConfigProfileUuid: configProfile?.activeConfigProfileUuid,
+                },
+                configProfile?.activeInbounds,
+            );
 
             if (!result) {
                 return fail(ERRORS.UPDATE_NODE_ERROR);

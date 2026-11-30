@@ -1,10 +1,17 @@
 import { PrismaClient } from '@prisma/client';
 import consola from 'consola';
+import { get, set } from 'lodash';
 
 const EXT_PREFIX = 'ext:';
 const SHARED_LISTS_KEY = 'sharedLists';
 const SHARED_LIST_TYPES = new Set(['ipList', 'asList']);
 const MAX_NAME_LENGTH = 255;
+const SHARED_LIST_REFERENCE_PATHS = [
+    ['torrentBlocker', 'ignoreLists', 'ip'],
+    ['ingressFilter', 'blockedIps'],
+    ['egressFilter', 'blockedIps'],
+    ['connectionDrop', 'whitelistIps'],
+] as const;
 
 interface IInlineSharedList {
     items: unknown;
@@ -56,26 +63,26 @@ const resolveFreeName = async (prisma: PrismaClient, name: string): Promise<stri
     }
 };
 
-const rewriteReferences = (value: unknown, renames: Map<string, string>): unknown => {
-    if (typeof value === 'string') {
-        return renames.get(value) ?? value;
+const rewriteReferences = (
+    config: Record<string, unknown>,
+    renames: Map<string, string>,
+): Record<string, unknown> => {
+    const result = structuredClone(config);
+
+    for (const path of SHARED_LIST_REFERENCE_PATHS) {
+        const references = get(result, path);
+        if (!Array.isArray(references)) continue;
+
+        set(
+            result,
+            path,
+            references.map((reference) =>
+                typeof reference === 'string' ? (renames.get(reference) ?? reference) : reference,
+            ),
+        );
     }
 
-    if (Array.isArray(value)) {
-        return value.map((item) => rewriteReferences(item, renames));
-    }
-
-    if (isRecord(value)) {
-        const result: Record<string, unknown> = {};
-
-        for (const [key, nested] of Object.entries(value)) {
-            result[key] = rewriteReferences(nested, renames);
-        }
-
-        return result;
-    }
-
-    return value;
+    return result;
 };
 
 export async function migrateSharedLists(prisma: PrismaClient) {
@@ -137,7 +144,7 @@ export async function migrateSharedLists(prisma: PrismaClient) {
 
         const { [SHARED_LISTS_KEY]: _extracted, ...rest } = pluginConfig;
 
-        const migratedConfig = rewriteReferences(rest, renames) as Record<string, unknown>;
+        const migratedConfig = rewriteReferences(rest, renames);
 
         if (keptInline.length > 0) {
             migratedConfig[SHARED_LISTS_KEY] = keptInline;

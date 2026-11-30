@@ -703,6 +703,7 @@ export class UsersRepository {
     }
 
     public async resetLimitedUserTraffic(strategy: TResetPeriods): Promise<{ id: bigint }[]> {
+        const now = new Date();
         let targetIdsQuery = this.qb.kysely
             .selectFrom('users')
             .select('id')
@@ -731,21 +732,29 @@ export class UsersRepository {
                     .updateTable('users')
                     .from('targetUsers')
                     .whereRef('users.id', '=', 'targetUsers.id')
-                    .set({
-                        lastTrafficResetAt: new Date(),
+                    .set((eb) => ({
+                        lastTrafficResetAt: now,
                         lastTriggeredThreshold: 0,
-                        status: USERS_STATUS.ACTIVE,
-                    })
-                    .returning('users.id'),
+                        // The expiry watchdog must still emit the expiration event for these users.
+                        status: eb
+                            .case()
+                            .when('users.expireAt', '>', now)
+                            .then(USERS_STATUS.ACTIVE)
+                            .else(USERS_STATUS.LIMITED)
+                            .end(),
+                    }))
+                    .returning(['users.id', 'users.status']),
             )
             .updateTable('userTraffic')
             .from('updateUsers')
             .whereRef('userTraffic.id', '=', 'updateUsers.id')
             .set({ usedTrafficBytes: 0n })
-            .returning('userTraffic.id')
+            .returning(['userTraffic.id', 'updateUsers.status'])
             .execute();
 
-        return result;
+        return result
+            .filter((user) => user.status === USERS_STATUS.ACTIVE)
+            .map(({ id }) => ({ id }));
     }
 
     public async deleteManyByStatus(status: TUsersStatus, limit?: number): Promise<number> {
@@ -959,6 +968,7 @@ export class UsersRepository {
             .from('userTraffic')
             .whereRef('userTraffic.id', '=', 'users.id')
             .where('users.status', '=', USERS_STATUS.LIMITED)
+            .where('users.expireAt', '>', new Date())
             .where((eb) =>
                 eb.or([
                     // trafficLimitBytes = 0

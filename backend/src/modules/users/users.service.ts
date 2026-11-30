@@ -182,15 +182,20 @@ export class UsersService {
                 newUserEntity.status = 'ACTIVE';
             }
 
-            if (user.status === 'ACTIVE' && status === 'DISABLED') {
+            if (user.status !== 'DISABLED' && status === 'DISABLED') {
                 removeFromNode = true;
                 newUserEntity.status = 'DISABLED';
             }
 
             if (trafficLimitBytes !== undefined) {
-                if (user.status === 'LIMITED' && trafficLimitBytes >= 0) {
+                if (
+                    user.status === 'LIMITED' &&
+                    trafficLimitBytes >= 0 &&
+                    status !== 'DISABLED' &&
+                    (dto.expireAt ?? user.expireAt) > new Date()
+                ) {
                     if (
-                        BigInt(trafficLimitBytes) > user.trafficLimitBytes ||
+                        BigInt(trafficLimitBytes) > user.userTraffic.usedTrafficBytes ||
                         trafficLimitBytes === 0
                     ) {
                         newUserEntity.status = 'ACTIVE';
@@ -544,18 +549,16 @@ export class UsersService {
         try {
             const user = await this.userRepository.getPartialUserByUniqueFields(
                 { id: BigInt(userId) },
-                ['id', 'status'],
+                ['id', 'status', 'expireAt'],
             );
 
             if (!user) return fail(ERRORS.USER_NOT_FOUND);
 
-            let status = undefined;
-            if (user.status === USERS_STATUS.LIMITED) {
-                status = USERS_STATUS.ACTIVE;
-                this.eventBus.publish(new AddUserToNodeEvent(user.id));
-            }
+            const now = new Date();
+            const shouldEnable = user.status === USERS_STATUS.LIMITED && user.expireAt > now;
+            const status = shouldEnable ? USERS_STATUS.ACTIVE : undefined;
 
-            await this.userRepository.updateStatusAndTrafficAndResetAt(user.id, new Date(), status);
+            await this.userRepository.updateStatusAndTrafficAndResetAt(user.id, now, status);
 
             const newUser = await this.userRepository.findUniqueByCriteria(
                 { id: user.id },
@@ -566,7 +569,8 @@ export class UsersService {
 
             if (!newUser) return fail(ERRORS.USER_NOT_FOUND);
 
-            if (user.status === USERS_STATUS.LIMITED) {
+            if (shouldEnable && newUser.status === USERS_STATUS.ACTIVE) {
+                this.eventBus.publish(new AddUserToNodeEvent(user.id));
                 this.eventEmitter.emit(
                     EVENTS.USER.ENABLED,
                     new UserEvent({

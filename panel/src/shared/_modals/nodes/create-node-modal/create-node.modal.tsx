@@ -62,7 +62,11 @@ export const CreateNodeModal = NiceModal.create(() => {
             variables: {
                 ...values,
                 name: values.name.trim(),
-                address: values.address.trim()
+                // Адрес нередко вставляют ссылкой: со схемой и путём нода недостижима.
+                address: values.address
+                    .trim()
+                    .replace(/^[a-z][a-z\d+.-]*:\/\//i, '')
+                    .replace(/\/.*$/, '')
             }
         })
     }

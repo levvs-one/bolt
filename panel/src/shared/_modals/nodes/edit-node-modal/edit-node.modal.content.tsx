@@ -124,6 +124,13 @@ export const EditNodeByUuidModalContent = (props: IProps) => {
             variables: {
                 ...changedValues,
                 uuid: fetchedNode.uuid,
+                // Адрес нередко вставляют ссылкой: со схемой и путём нода недостижима.
+                ...(changedValues.address !== undefined && {
+                    address: changedValues.address
+                        .trim()
+                        .replace(/^[a-z][a-z\d+.-]*:\/\//i, '')
+                        .replace(/\/.*$/, '')
+                }),
                 ...(changedValues.configProfile !== undefined && {
                     configProfile: {
                         activeConfigProfileUuid:

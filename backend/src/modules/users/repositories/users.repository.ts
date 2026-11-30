@@ -1173,21 +1173,37 @@ export class UsersRepository {
             | 'shortUuid'
             | 'updatedAt'
         >,
+        sumi?: { credentialSeed: string; forgetDevices: boolean },
     ): Promise<boolean> {
-        const result = await this.qb.kysely
-            .updateTable('users')
-            .set({
-                subRevokedAt: dto.subRevokedAt,
-                trojanPassword: dto.trojanPassword,
-                vlessUuid: getKyselyUuid(dto.vlessUuid),
-                ssPassword: dto.ssPassword,
-                shortUuid: dto.shortUuid,
-                updatedAt: dto.updatedAt,
-            })
-            .where('id', '=', dto.id)
-            .executeTakeFirst();
+        return this.prisma.withTransaction(async () => {
+            const result = await this.qb.kysely
+                .updateTable('users')
+                .set({
+                    subRevokedAt: dto.subRevokedAt,
+                    trojanPassword: dto.trojanPassword,
+                    vlessUuid: getKyselyUuid(dto.vlessUuid),
+                    ssPassword: dto.ssPassword,
+                    shortUuid: dto.shortUuid,
+                    updatedAt: dto.updatedAt,
+                })
+                .where('id', '=', dto.id)
+                .executeTakeFirst();
 
-        return !!result;
+            if (result.numUpdatedRows !== 1n) return false;
+
+            if (sumi) {
+                await this.prisma.tx.userSumi.update({
+                    where: { userId: dto.id },
+                    data: { credentialSeed: sumi.credentialSeed },
+                });
+                // Новая ссылка — новый список устройств, собранный уже с новым корнем ключей.
+                if (sumi.forgetDevices) {
+                    await this.prisma.tx.hwidUserDevices.deleteMany({ where: { userId: dto.id } });
+                }
+            }
+
+            return true;
+        });
     }
 
     public async getUserWithResolvedInbounds(

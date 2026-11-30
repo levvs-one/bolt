@@ -76,10 +76,6 @@ export class SumiUsersRepository {
         return this.prisma.tx.userSumi.update({ where: { userId }, data });
     }
 
-    public async forgetDevices(userId: bigint): Promise<void> {
-        await this.prisma.tx.hwidUserDevices.deleteMany({ where: { userId } });
-    }
-
     /**
      * Добавить трафик «Мобильной связи» и вернуть тех, кто только что упёрся в
      * квоту. Одним запросом: счётчики приходят с каждой ноды каждые полминуты.

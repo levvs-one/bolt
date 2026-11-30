@@ -349,27 +349,24 @@ export class UsersService {
                 shortUuid = dto.shortUuid ?? this.generateShortUuid();
             }
 
-            const updateResult = await this.userRepository.revokeUserSubscription({
-                id: user.id,
-                shortUuid,
-                trojanPassword: this.createPassword(),
-                vlessUuid: credentialSeed
-                    ? sharedUuid(credentialSeed, user.username)
-                    : this.createUuid(),
-                ssPassword: this.createPassword(),
-                subRevokedAt: new Date(),
-                updatedAt: new Date(),
-            });
+            const updateResult = await this.userRepository.revokeUserSubscription(
+                {
+                    id: user.id,
+                    shortUuid,
+                    trojanPassword: this.createPassword(),
+                    vlessUuid: credentialSeed
+                        ? sharedUuid(credentialSeed, user.username)
+                        : this.createUuid(),
+                    ssPassword: this.createPassword(),
+                    subRevokedAt: new Date(),
+                    updatedAt: new Date(),
+                },
+                credentialSeed
+                    ? { credentialSeed, forgetDevices: shortUuid !== user.shortUuid }
+                    : undefined,
+            );
 
             if (!updateResult) return fail(ERRORS.REVOKE_USER_SUBSCRIPTION_ERROR);
-
-            if (credentialSeed) {
-                await this.sumiUsers.update(user.id, { credentialSeed });
-                // Новая ссылка — новый список устройств: набранный по старой уже не про этого человека.
-                if (shortUuid !== user.shortUuid) {
-                    await this.sumiUsers.forgetDevices(user.id);
-                }
-            }
 
             const updatedUser = await this.userRepository.findUniqueByCriteria({ id: user.id });
 

@@ -10,6 +10,7 @@ import { SubscriptionTemplateService } from '@modules/subscription-template/subs
 
 import { applyHostMapper } from '../host-mapper';
 import { ResolvedProxyConfig } from '../resolve-proxy/interfaces';
+import { parseWebSocketPath, WEBSOCKET_EARLY_DATA_HEADER } from './parse-websocket-path';
 
 export interface MihomoData {
     proxies: ProxyNode[];
@@ -392,17 +393,7 @@ export class MihomoGeneratorService {
     ): NetworkConfig {
         const config: NetworkConfig = {};
 
-        let path = rawPath ?? '';
-        let maxEarlyData: number | undefined;
-        let earlyDataHeaderName = '';
-
-        if (path.includes('?ed=')) {
-            const [pathPart, edPart] = path.split('?ed=');
-            path = pathPart;
-            const parsed = parseInt(edPart.split('/')[0]);
-            maxEarlyData = isNaN(parsed) ? undefined : parsed;
-            earlyDataHeaderName = 'Sec-WebSocket-Protocol';
-        }
+        const { path, maxEarlyData } = parseWebSocketPath(rawPath);
 
         if (path) {
             config.path = path;
@@ -419,10 +410,7 @@ export class MihomoGeneratorService {
 
         if (maxEarlyData !== undefined) {
             config['max-early-data'] = maxEarlyData;
-        }
-
-        if (earlyDataHeaderName) {
-            config['early-data-header-name'] = earlyDataHeaderName;
+            config['early-data-header-name'] = WEBSOCKET_EARLY_DATA_HEADER;
         }
 
         if (isHttpUpgrade) {

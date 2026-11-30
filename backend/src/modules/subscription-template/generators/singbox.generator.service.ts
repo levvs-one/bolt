@@ -7,6 +7,7 @@ import { SubscriptionTemplateService } from '@modules/subscription-template/subs
 
 import { applyHostMapper } from '../host-mapper';
 import { ResolvedProxyConfig } from '../resolve-proxy/interfaces';
+import { parseWebSocketPath, WEBSOCKET_EARLY_DATA_HEADER } from './parse-websocket-path';
 
 /**
  * Target: sing-box 1.13.x
@@ -391,16 +392,11 @@ export class SingBoxGeneratorService {
             type: 'ws',
         };
 
-        let path = rawPath ?? '';
+        const { path, maxEarlyData } = parseWebSocketPath(rawPath);
 
-        if (path.includes('?ed=')) {
-            const [pathPart, edPart] = path.split('?ed=');
-            path = pathPart;
-            const parsed = Number(edPart.split('/')[0]);
-            if (!isNaN(parsed)) {
-                config.max_early_data = parsed;
-            }
-            config.early_data_header_name = 'Sec-WebSocket-Protocol';
+        if (maxEarlyData !== undefined) {
+            config.max_early_data = maxEarlyData;
+            config.early_data_header_name = WEBSOCKET_EARLY_DATA_HEADER;
         }
 
         if (path) {

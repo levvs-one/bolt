@@ -207,7 +207,6 @@ export class SingBoxGeneratorService {
                 config.method = host.protocolOptions.method;
 
                 if (host.protocolOptions.uot) {
-                    config.network = 'tcp';
                     config.udp_over_tcp = {
                         enabled: true,
                         ...(host.protocolOptions.uotVersion === 1 && { version: 1 }),

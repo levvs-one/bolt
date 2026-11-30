@@ -91,6 +91,25 @@ const DATE_FILTER_IDS = new Set([
 ]);
 const TEXT_MATCH_MODES = new Set(['contains', 'startsWith', 'endsWith']);
 const USER_ID_FILTER_SCHEMA = z.coerce.bigint().pipe(z.int64());
+// Prisma отвергает расширенные и отрицательные годы, которые JavaScript Date принимает.
+const USER_RFC3339_DATE_SCHEMA = z.iso.datetime();
+const USER_DATE_FILTER_SCHEMA = z
+    .union([z.string().min(1), z.number()])
+    .pipe(z.coerce.date())
+    .refine((date) => USER_RFC3339_DATE_SCHEMA.safeParse(date.toISOString()).success);
+const USER_OPTIONAL_DATE_FILTER_SCHEMA = z
+    .union([USER_DATE_FILTER_SCHEMA, z.literal(''), z.null()])
+    .optional();
+const USER_DATE_RANGE_FILTER_SCHEMA = z.tuple([
+    USER_OPTIONAL_DATE_FILTER_SCHEMA,
+    USER_OPTIONAL_DATE_FILTER_SCHEMA,
+]);
+const DATE_FILTER_OPERATORS = new Map([
+    ['lessThan', '<'],
+    ['lessThanOrEqualTo', '<='],
+    ['greaterThan', '>'],
+    ['greaterThanOrEqualTo', '>='],
+]);
 
 type AllowedUsersFilterId = keyof typeof USERS_FILTER_COLUMN_MAP;
 
@@ -348,15 +367,25 @@ export class UsersRepository {
             const mode = filterModes?.[filter.id] ?? 'contains';
 
             if (DATE_FILTER_IDS.has(filter.id)) {
-                const date = new Date(filter.value as string);
+                const column = USERS_FILTER_COLUMN_MAP[filter.id as AllowedUsersFilterId];
+                if (mode === 'between') {
+                    const range = USER_DATE_RANGE_FILTER_SCHEMA.safeParse(filter.value);
+                    if (!range.success) {
+                        qb = qb.where(sql<boolean>`false`);
+                        continue;
+                    }
+
+                    const [from, to] = range.data;
+                    if (from instanceof Date) qb = qb.where(column, '>=', from);
+                    if (to instanceof Date) qb = qb.where(column, '<=', to);
+                    continue;
+                }
+
+                const date = USER_DATE_FILTER_SCHEMA.safeParse(filter.value);
                 // Неразборчивая дата — пустой результат, а не 500 от базы.
-                qb = Number.isNaN(date.getTime())
-                    ? qb.where(sql<boolean>`false`)
-                    : qb.where(
-                          USERS_FILTER_COLUMN_MAP[filter.id as AllowedUsersFilterId],
-                          '=',
-                          date,
-                      );
+                qb = date.success
+                    ? qb.where(column, DATE_FILTER_OPERATORS.get(mode) ?? '=', date.data)
+                    : qb.where(sql<boolean>`false`);
                 continue;
             }
 

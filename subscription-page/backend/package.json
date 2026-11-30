@@ -80,7 +80,6 @@
     "ts-checker-rspack-plugin": "^1.6.0",
     "typescript": "~5.9.3",
     "webpack-node-externals": "^3.0.0"
-  }
   },
   "overrides": {
     "@remnawave/backend-contract": {
@@ -89,4 +88,5 @@
     "@remnawave/subscription-page-types": {
       "zod": "$zod"
     }
+  }
 }

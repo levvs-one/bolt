@@ -64,10 +64,13 @@ services:
     <<: [*common, *logging]
     volumes:
       - valkey-socket:/var/run/valkey
+      - bolt-valkey-data:/data
     command: >
       valkey-server
       --save ""
-      --appendonly no
+      --appendonly yes
+      --appendfsync everysec
+      --dir /data
       --maxmemory-policy noeviction
       --loglevel warning
       --unixsocket /var/run/valkey/valkey.sock
@@ -121,6 +124,8 @@ networks:
 volumes:
   bolt-db-data:
     name: bolt-db-data
+  bolt-valkey-data:
+    name: bolt-valkey-data
   valkey-socket:
     name: bolt-valkey-socket
   caddy-data:

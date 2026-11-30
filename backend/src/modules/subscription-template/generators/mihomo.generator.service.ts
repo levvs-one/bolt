@@ -515,18 +515,20 @@ export class MihomoGeneratorService {
         if (ds.security === 'tls' || ds.security === 'reality') {
             settings.tls = true;
 
-            const tlsSettings = ds.tlsSettings as Record<string, unknown> | undefined;
-            if (tlsSettings) {
-                if (tlsSettings.serverName) {
-                    settings.servername = tlsSettings.serverName;
+            const securitySettings = (
+                ds.security === 'reality' ? ds.realitySettings : ds.tlsSettings
+            ) as Record<string, unknown> | undefined;
+            if (securitySettings) {
+                if (securitySettings.serverName) {
+                    settings.servername = securitySettings.serverName;
                 }
-                if (tlsSettings.fingerprint) {
-                    settings['client-fingerprint'] = tlsSettings.fingerprint;
+                if (securitySettings.fingerprint) {
+                    settings['client-fingerprint'] = securitySettings.fingerprint;
                 }
-                if (tlsSettings.alpn) {
-                    settings.alpn = tlsSettings.alpn;
+                if (ds.security === 'tls' && securitySettings.alpn) {
+                    settings.alpn = securitySettings.alpn;
                 }
-                if (tlsSettings.allowInsecure) {
+                if (ds.security === 'tls' && securitySettings.allowInsecure) {
                     settings['skip-cert-verify'] = true;
                 }
             }

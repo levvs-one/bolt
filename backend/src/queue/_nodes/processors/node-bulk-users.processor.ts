@@ -59,7 +59,7 @@ export class NodeBulkUsersQueueProcessor extends WorkerHost {
             const result = await this.axios.addUsers(data, node);
 
             if (!result.isOk) {
-                this.logger.error(
+                throw new Error(
                     `Failed to add users to Node ${node.address}:${node.port}: ${result.message}`,
                 );
             }
@@ -69,7 +69,7 @@ export class NodeBulkUsersQueueProcessor extends WorkerHost {
             this.logger.error(
                 `Error handling "${NODES_JOB_NAMES.ADD_USERS_TO_NODE}" job: ${error}`,
             );
-            return;
+            throw error;
         }
     }
 
@@ -79,7 +79,7 @@ export class NodeBulkUsersQueueProcessor extends WorkerHost {
             const result = await this.axios.deleteUsers(data, node);
 
             if (!result.isOk) {
-                this.logger.error(
+                throw new Error(
                     `Failed to remove users from Node ${node.address}:${node.port}: ${result.message}`,
                 );
             }
@@ -89,7 +89,7 @@ export class NodeBulkUsersQueueProcessor extends WorkerHost {
             this.logger.error(
                 `Error handling "${NODES_JOB_NAMES.REMOVE_USERS_FROM_NODE}" job: ${error}`,
             );
-            return;
+            throw error;
         }
     }
 
@@ -99,7 +99,7 @@ export class NodeBulkUsersQueueProcessor extends WorkerHost {
             const result = await this.axios.dropUsersConnections(data, node);
 
             if (!result.isOk) {
-                this.logger.error(
+                throw new Error(
                     `Failed to drop users connections from Node ${node.address}:${node.port}: ${result.message}`,
                 );
             }
@@ -109,6 +109,7 @@ export class NodeBulkUsersQueueProcessor extends WorkerHost {
             this.logger.error(
                 `Error handling "${NODES_JOB_NAMES.DROP_USERS_CONNECTIONS}" job: ${error}`,
             );
+            throw error;
         }
     }
 
@@ -118,7 +119,7 @@ export class NodeBulkUsersQueueProcessor extends WorkerHost {
             const result = await this.axios.dropIpsConnections(data, node);
 
             if (!result.isOk) {
-                this.logger.error(
+                throw new Error(
                     `Failed to drop ips connections from Node ${node.address}:${node.port}: ${result.message}`,
                 );
             }
@@ -128,6 +129,7 @@ export class NodeBulkUsersQueueProcessor extends WorkerHost {
             this.logger.error(
                 `Error handling "${NODES_JOB_NAMES.DROP_IPS_CONNECTIONS}" job: ${error}`,
             );
+            throw error;
         }
     }
 
@@ -137,7 +139,7 @@ export class NodeBulkUsersQueueProcessor extends WorkerHost {
             const result = await this.axios.blockIps(data, node);
 
             if (!result.isOk) {
-                this.logger.error(
+                throw new Error(
                     `Failed to block ips from Node ${node.address}:${node.port}: ${result.message}`,
                 );
             }
@@ -145,7 +147,7 @@ export class NodeBulkUsersQueueProcessor extends WorkerHost {
             return result;
         } catch (error) {
             this.logger.error(`Error handling "${NODES_JOB_NAMES.BLOCK_IPS}" job: ${error}`);
-            return;
+            throw error;
         }
     }
 
@@ -155,7 +157,7 @@ export class NodeBulkUsersQueueProcessor extends WorkerHost {
             const result = await this.axios.unblockIps(data, node);
 
             if (!result.isOk) {
-                this.logger.error(
+                throw new Error(
                     `Failed to unblock ips from Node ${node.address}:${node.port}: ${result.message}`,
                 );
             }
@@ -163,7 +165,7 @@ export class NodeBulkUsersQueueProcessor extends WorkerHost {
             return result;
         } catch (error) {
             this.logger.error(`Error handling "${NODES_JOB_NAMES.UNBLOCK_IPS}" job: ${error}`);
-            return;
+            throw error;
         }
     }
 
@@ -173,7 +175,7 @@ export class NodeBulkUsersQueueProcessor extends WorkerHost {
             const result = await this.axios.recreateTables(node);
 
             if (!result.isOk) {
-                this.logger.error(
+                throw new Error(
                     `Failed to recreate tables from Node ${node.address}:${node.port}: ${result.message}`,
                 );
             }
@@ -181,7 +183,7 @@ export class NodeBulkUsersQueueProcessor extends WorkerHost {
             return result;
         } catch (error) {
             this.logger.error(`Error handling "${NODES_JOB_NAMES.RECREATE_TABLES}" job: ${error}`);
-            return;
+            throw error;
         }
     }
 }

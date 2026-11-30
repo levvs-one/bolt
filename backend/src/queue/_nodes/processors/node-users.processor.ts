@@ -42,7 +42,7 @@ export class NodeUsersQueueProcessor extends WorkerHost {
             });
 
             if (!result.isOk) {
-                this.logger.error(
+                throw new Error(
                     `Failed to add users to Node ${node.address}:${node.port}: ${result.message}`,
                 );
             }
@@ -50,7 +50,7 @@ export class NodeUsersQueueProcessor extends WorkerHost {
             return result;
         } catch (error) {
             this.logger.error(`Error handling "${NODES_JOB_NAMES.ADD_USER_TO_NODE}" job: ${error}`);
-            return;
+            throw error;
         }
     }
 
@@ -65,7 +65,7 @@ export class NodeUsersQueueProcessor extends WorkerHost {
             });
 
             if (!result.isOk) {
-                this.logger.error(
+                throw new Error(
                     `Failed to remove user from Node ${node.address}:${node.port}: ${result.message}`,
                 );
             }
@@ -75,7 +75,7 @@ export class NodeUsersQueueProcessor extends WorkerHost {
             this.logger.error(
                 `Error handling "${NODES_JOB_NAMES.REMOVE_USER_FROM_NODE}" job: ${error}`,
             );
-            return;
+            throw error;
         }
     }
 }

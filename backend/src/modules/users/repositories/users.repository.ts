@@ -862,25 +862,25 @@ export class UsersRepository {
         ranges: { min: bigint; max: bigint }[];
     }> {
         const result = await this.qb.kysely
-            .selectFrom('users')
-            .select((eb) => [eb.fn.min('users.id').as('min'), eb.fn.max('users.id').as('max')])
-            .executeTakeFirstOrThrow();
+            .selectFrom(
+                this.qb.kysely
+                    .selectFrom('users')
+                    .select([
+                        'id',
+                        sql<bigint>`(row_number() over (order by id) - 1) / ${batchSize}`.as(
+                            'batch',
+                        ),
+                    ])
+                    .as('batches'),
+            )
+            .select((eb) => [eb.fn.min('id').as('min'), eb.fn.max('id').as('max')])
+            .groupBy('batch')
+            .orderBy('min', 'asc')
+            .execute();
 
-        if (result.min === null || result.max === null) {
-            return { ranges: [] };
-        }
-
-        const minTId = BigInt(result.min);
-        const maxTId = BigInt(result.max);
-        const step = BigInt(batchSize);
-
-        const ranges: { min: bigint; max: bigint }[] = [];
-
-        for (let i = minTId; i <= maxTId; i += step) {
-            ranges.push({ min: i, max: i + step - 1n });
-        }
-
-        return { ranges };
+        return {
+            ranges: result.map(({ min, max }) => ({ min: BigInt(min!), max: BigInt(max!) })),
+        };
     }
 
     public async bulkAllExtendExpirationDate(extendDays: number): Promise<number> {

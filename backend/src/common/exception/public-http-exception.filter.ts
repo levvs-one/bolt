@@ -10,6 +10,8 @@ import {
     Logger,
 } from '@nestjs/common';
 
+import { getLogRoute } from '@common/utils/filter-logs';
+
 import { HttpExceptionWithErrorCodeType } from './http-exeception-with-error-code.type';
 
 @Catch(HttpExceptionWithErrorCodeType, ZodValidationException)
@@ -45,7 +47,7 @@ export class PublicHttpExceptionFilter implements ExceptionFilter {
         this.logger.error({
             timestamp: new Date().toISOString(),
             code: errorCode,
-            path: request.url,
+            path: getLogRoute(request),
             message: errorMessage,
         });
 

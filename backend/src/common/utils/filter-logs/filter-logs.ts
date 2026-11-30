@@ -5,9 +5,13 @@ import winston from 'winston';
 
 const contextsToIgnore = ['InstanceLoader', 'RoutesResolver', 'RouterExplorer'];
 
-export const httpLogFormat: FormatFn<Request> = (tokens, request, response) => {
+export const getLogRoute = (request: Request): string => {
     // Полный URL и заголовки могут содержать ключ доступа к подписке.
-    const route = typeof request.route?.path === 'string' ? request.route.path : '[unmatched]';
+    return typeof request.route?.path === 'string' ? request.route.path : '[unmatched]';
+};
+
+export const httpLogFormat: FormatFn<Request> = (tokens, request, response) => {
+    const route = getLogRoute(request);
     return [
         tokens['remote-addr'](request, response) ?? '-',
         '-',

@@ -12,6 +12,8 @@ import {
     UnauthorizedException,
 } from '@nestjs/common';
 
+import { getLogRoute } from '@common/utils/filter-logs';
+
 import { HttpExceptionWithErrorCodeType } from './http-exeception-with-error-code.type';
 
 @Catch()
@@ -49,7 +51,7 @@ export class CatchAllExceptionFilter implements ExceptionFilter {
             this.logger.error({
                 timestamp: new Date().toISOString(),
                 code: errorCode,
-                path: request.url,
+                path: getLogRoute(request),
                 message: '[ZodValidationException] ' + JSON.stringify(exception.getResponse()),
             });
 

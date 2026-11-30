@@ -50,6 +50,22 @@ export const HostsSchema = z.object({
     }),
 });
 
+const CERTIFICATE_SHA256_HEX_PATTERN = /^[a-f0-9]{64}$/i;
+
+export const HostCertificatePinSchema = z
+    .string()
+    .trim()
+    .refine(
+        (value) =>
+            value === '' ||
+            value
+                .split(',')
+                .every((pin) =>
+                    CERTIFICATE_SHA256_HEX_PATTERN.test(pin.trim().replaceAll(':', '')),
+                ),
+        'Certificate pins must be comma-separated SHA-256 fingerprints in hexadecimal form',
+    );
+
 export const HostInternalSquadsSchema = z
     .object({
         mode: z.enum(INTERNAL_SQUADS_MODE),

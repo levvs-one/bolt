@@ -10,6 +10,7 @@ import {
 } from '../../constants';
 import {
     HostAddressSchema,
+    HostCertificatePinSchema,
     HostDomainSchema,
     HostInternalSquadsSchema,
     HostMapperSchema,
@@ -65,7 +66,7 @@ export namespace CreateHostCommand {
         isHidden: z.optional(z.boolean().default(false)),
         overrideSniFromAddress: z.optional(z.boolean().default(false)),
         keepSniBlank: z.optional(z.boolean().default(false)),
-        pinnedPeerCertSha256: z.string().nullish(),
+        pinnedPeerCertSha256: HostCertificatePinSchema.nullish(),
         verifyPeerCertByName: z.string().nullish(),
         vlessRouteId: z.int().min(0).max(65535).nullish(),
         shuffleHost: z.optional(z.boolean().default(false)),

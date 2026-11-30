@@ -55,7 +55,12 @@ export const SharedListEditorModal = NiceModal.create((props: IProps) => {
     const [nameError, setNameError] = useState<null | string>(null)
     const [error, setError] = useState<null | string>(null)
 
-    const { data: sharedList, isLoading } = useGetSharedList({
+    const {
+        data: sharedList,
+        isLoading,
+        isFetching,
+        refetch
+    } = useGetSharedList({
         query: { name: name ?? '' },
         rQueryParams: { enabled: isEditMode }
     })
@@ -176,7 +181,17 @@ export const SharedListEditorModal = NiceModal.create((props: IProps) => {
         >
             {isEditMode && isLoading && <LoaderModalShared mih="50vh" />}
 
-            {(!isEditMode || !isLoading) && (
+            {/* Без загруженного списка редактор подставил бы пустой и затёр сохранённый. */}
+            {isEditMode && !isLoading && !sharedList && (
+                <Stack align="center" gap="sm" py="xl">
+                    <Text fw={600}>{t('user-table.widget.error-loading-data')}</Text>
+                    <Button loading={isFetching} onClick={() => refetch()} variant="soft">
+                        {t('common.action.try-again')}
+                    </Button>
+                </Stack>
+            )}
+
+            {(!isEditMode || sharedList) && (
                 <Stack gap="md">
                     {!isEditMode && (
                         <TextInput

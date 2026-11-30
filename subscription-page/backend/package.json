@@ -44,7 +44,7 @@
     "morgan": "^1.11.0",
     "nanoid": "6.0.0",
     "nest-winston": "^1.10.2",
-    "proxy-addr": "^2.0.7",
+    "proxy-addr": "^2.0.8",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "sirv": "^3.0.2",

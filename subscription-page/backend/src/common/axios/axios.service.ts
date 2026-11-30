@@ -183,7 +183,9 @@ export class AxiosService implements OnModuleInit {
                 response: response.data.response,
             };
         } catch (error) {
-            this.logger.error('Error in GetSubscriptionPageConfigByUuid Request:', error);
+            this.logger.error(
+                `Error in GetSubscriptionPageConfigByUuid Request: ${error instanceof Error ? error.message : String(error)}`,
+            );
 
             return { isOk: false };
         }
@@ -273,7 +275,9 @@ export class AxiosService implements OnModuleInit {
                 response: response.data.response,
             };
         } catch (error) {
-            this.logger.error('Error in GetSubpageConfig Request:', error);
+            this.logger.error(
+                `Error in GetSubpageConfig Request: ${error instanceof Error ? error.message : String(error)}`,
+            );
             return { isOk: false };
         }
     }

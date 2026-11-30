@@ -97,16 +97,11 @@ export const BulkManyUsersUpdateModal = NiceModal.create((props: IProps) => {
         validate: schemaResolver(customSchema)
     })
 
-    const { mutateAsync: updateUsers, isPending: isUpdatePending } = useBulkUpdateUsers({
-        mutationFns: {
-            onSuccess: () => {
-                form.reset()
-            }
-        }
-    })
+    const { mutateAsync: updateUsers, isPending: isUpdatePending } = useBulkUpdateUsers()
 
     const handleBulkUpdate = form.onSubmit(async (values) => {
-        await runInUserBatches(actions.getIds(), (batch) =>
+        // Поля сбрасываются только после всех пачек: при отказе повтор отправит те же правки.
+        const isDone = await runInUserBatches(actions.getIds(), (batch) =>
             updateUsers(
                 {
                     variables: {
@@ -140,6 +135,10 @@ export const BulkManyUsersUpdateModal = NiceModal.create((props: IProps) => {
                 }
             )
         )
+
+        if (isDone) {
+            form.reset()
+        }
     })
 
     return (

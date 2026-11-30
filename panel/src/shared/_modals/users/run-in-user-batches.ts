@@ -9,12 +9,12 @@ const USER_BATCH_SIZE = 500
 /**
  * Отправляет выбранных клиентов пачками по очереди. На первой ошибке останавливается,
  * говорит, сколько уже обработано, и снимает обработанных с выбора: повтор в том же окне
- * не продлевает их срок второй раз.
+ * не продлевает их срок второй раз. Возвращает true, если прошли все пачки.
  */
 export async function runInUserBatches(
     userIds: number[],
     send: (batch: number[]) => Promise<unknown>
-): Promise<void> {
+): Promise<boolean> {
     let processed = 0
     for (let start = 0; start < userIds.length; start += USER_BATCH_SIZE) {
         const batch = userIds.slice(start, start + USER_BATCH_SIZE)
@@ -39,8 +39,9 @@ export async function runInUserBatches(
                     color: 'red'
                 })
             }
-            return
+            return false
         }
         processed += batch.length
     }
+    return true
 }

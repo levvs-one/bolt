@@ -36,10 +36,7 @@ import {
 import { ActionCardShared } from '@shared/ui'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 
-import {
-    useUsersTableSelectionStoreActions,
-    useUsersTableSelectionStoreTableSelection
-} from '@entities/dashboard/users/users-table-selection'
+import { useUsersTableSelectionStoreTableSelection } from '@entities/dashboard/users/users-table-selection'
 
 import { runInUserBatches } from '../run-in-user-batches'
 
@@ -58,8 +55,6 @@ export const BulkManyUsersActionsModal = NiceModal.create((props: IProps) => {
     })
 
     const [searchQuery, setSearchQuery] = useState('')
-
-    const actions = useUsersTableSelectionStoreActions()
 
     const { data: internalSquads } = useGetInternalSquads()
 

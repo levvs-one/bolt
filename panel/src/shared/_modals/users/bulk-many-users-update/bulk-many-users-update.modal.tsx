@@ -17,7 +17,10 @@ import { ModalFooter } from '@shared/ui/modal-footer'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { handleFormErrors } from '@shared/utils/misc'
 
-import { useUsersTableSelectionStoreActions } from '@entities/dashboard/users/users-table-selection'
+import {
+    useUsersTableSelectionStoreActions,
+    useUsersTableSelectionStoreTableSelection
+} from '@entities/dashboard/users/users-table-selection'
 
 import { runInUserBatches } from '../run-in-user-batches'
 
@@ -55,12 +58,12 @@ const customSchema = z.object({
 })
 
 interface IProps {
-    usersCount: number
     onClose: () => void
 }
 
 export const BulkManyUsersUpdateModal = NiceModal.create((props: IProps) => {
-    const { usersCount, onClose } = props
+    const { onClose } = props
+    const usersCount = Object.keys(useUsersTableSelectionStoreTableSelection()).length
     const { t } = useTranslation()
     const isMobile = useIsMobile()
 

@@ -63,7 +63,6 @@ export const UsersTableSelectionFeature = (props: IProps) => {
                     leftSection={<TbBolt />}
                     onClick={() =>
                         showModal('users_bulkManyUsersActionsModal', {
-                            usersCount: usersToUpdate,
                             onClose: handleCloseModal
                         })
                     }
@@ -77,7 +76,6 @@ export const UsersTableSelectionFeature = (props: IProps) => {
                     leftSection={<TbEdit />}
                     onClick={() =>
                         showModal('users_bulkManyUsersUpdateModal', {
-                            usersCount: usersToUpdate,
                             onClose: handleCloseModal
                         })
                     }

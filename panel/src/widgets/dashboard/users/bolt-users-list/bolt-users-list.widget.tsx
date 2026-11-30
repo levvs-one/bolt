@@ -414,7 +414,6 @@ export function BoltUsersListWidget() {
                     <Button
                         onClick={() =>
                             showModal('users_bulkManyUsersUpdateModal', {
-                                usersCount: selectedCount,
                                 onClose: finishBulk
                             })
                         }
@@ -424,7 +423,6 @@ export function BoltUsersListWidget() {
                     <Button
                         onClick={() =>
                             showModal('users_bulkManyUsersActionsModal', {
-                                usersCount: selectedCount,
                                 onClose: finishBulk
                             })
                         }

@@ -1,13 +1,15 @@
 import { notifications } from '@mantine/notifications'
 import { t } from 'i18next'
 
+import { useUsersTableSelectionStore } from '@entities/dashboard/users/users-table-selection'
+
 // Все bulk-эндпоинты клиентов принимают не больше 500 ID за запрос.
 const USER_BATCH_SIZE = 500
 
 /**
- * Отправляет выбранных клиентов пачками по очереди. На первой ошибке останавливается и
- * говорит, сколько уже обработано: успешные пачки не повторяются, а продление срока
- * не применяется дважды.
+ * Отправляет выбранных клиентов пачками по очереди. На первой ошибке останавливается,
+ * говорит, сколько уже обработано, и снимает обработанных с выбора: повтор в том же окне
+ * не продлевает их срок второй раз.
  */
 export async function runInUserBatches(
     userIds: number[],
@@ -21,6 +23,14 @@ export async function runInUserBatches(
         } catch {
             // Причину уже показал обработчик мутации; здесь — сколько успели.
             if (processed > 0) {
+                const processedIds = new Set(userIds.slice(0, processed).map(String))
+                useUsersTableSelectionStore
+                    .getState()
+                    .actions.setTableSelection((selection) =>
+                        Object.fromEntries(
+                            Object.entries(selection).filter(([id]) => !processedIds.has(id))
+                        )
+                    )
                 notifications.show({
                     message: t('bolt.toast.batch-partial', {
                         processed,

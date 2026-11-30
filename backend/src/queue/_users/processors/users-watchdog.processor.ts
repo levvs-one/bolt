@@ -187,7 +187,7 @@ export class UsersWatchdogQueueProcessor extends WorkerHost {
                     `Error handling "${USERS_JOB_NAMES.FIND_USERS_FOR_THRESHOLD_NOTIFICATION}" job: ${error}`,
                 );
 
-                continue;
+                throw error;
             }
         }
     }

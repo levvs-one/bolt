@@ -16,7 +16,7 @@ export namespace DeleteAllUserHwidDevicesCommand {
     );
 
     export const RequestBodySchema = z.object({
-        userId: z.number(),
+        userId: z.number().int().positive(),
     });
 
     export const ResponseSchema = z.object({

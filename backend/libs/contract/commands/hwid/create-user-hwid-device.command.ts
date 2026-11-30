@@ -17,7 +17,7 @@ export namespace CreateUserHwidDeviceCommand {
 
     export const RequestBodySchema = z.object({
         hwid: z.string().regex(/^[a-zA-Z0-9=-]{10,64}$/),
-        userId: z.number(),
+        userId: z.number().int().positive(),
         platform: z.optional(z.string()),
         osVersion: z.optional(z.string()),
         deviceModel: z.optional(z.string()),

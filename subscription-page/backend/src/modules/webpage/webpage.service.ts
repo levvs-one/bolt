@@ -222,6 +222,7 @@ export class WebpageService implements OnApplicationBootstrap {
                 subscriptionData.response.ssConfLinks = {};
             }
 
+            res.set('Cache-Control', 'no-store, private');
             res.cookie('session', this.generateJwtForCookie(subpageConfig.subpageConfigUuid), {
                 httpOnly: true,
                 secure: !isDevelopment(),

@@ -38,6 +38,7 @@ export class SubscriptionService {
                 res.set(subscriptionDataResponse.headers);
             }
 
+            res.set('Cache-Control', 'no-store, private');
             res.status(200).send(subscriptionDataResponse.subscription);
             return;
         } catch (error) {

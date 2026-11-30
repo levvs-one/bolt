@@ -150,10 +150,12 @@ export class SharedListsService {
                     new GetNodesByPluginUuidQuery(pluginUuid),
                 );
 
-                if (result.isOk) {
-                    for (const nodeUuid of result.response) {
-                        nodeUuids.add(nodeUuid);
-                    }
+                if (!result.isOk) {
+                    return result;
+                }
+
+                for (const nodeUuid of result.response) {
+                    nodeUuids.add(nodeUuid);
                 }
             }
 

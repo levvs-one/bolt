@@ -132,9 +132,13 @@ export class NodePluginService {
                 new GetNodesByPluginUuidQuery(nodePlugin.uuid),
             );
 
+            if (!nodeUuids.isOk) {
+                return nodeUuids;
+            }
+
             await this.nodePluginRepository.deleteByUUID(uuid);
 
-            if (nodeUuids.isOk && nodeUuids.response.length > 0) {
+            if (nodeUuids.response.length > 0) {
                 await this.nodeQueuesService.syncNodePluginsBulk(
                     nodeUuids.response.map((nodeUuid) => ({ nodeUuid })),
                 );
@@ -224,25 +228,27 @@ export class NodePluginService {
                 return fail(ERRORS.NODE_PLUGIN_NOT_FOUND);
             }
 
-            await this.syncNodePlugins(nodePlugin.uuid);
-
-            return ok(true);
+            return await this.syncNodePlugins(nodePlugin.uuid);
         } catch (error) {
             this.logger.error(error);
             return fail(ERRORS.INTERNAL_SERVER_ERROR);
         }
     }
 
-    private async syncNodePlugins(pluginUuid: string): Promise<void> {
+    private async syncNodePlugins(pluginUuid: string): Promise<TResult<boolean>> {
         const nodeUuids = await this.queryBus.execute(new GetNodesByPluginUuidQuery(pluginUuid));
 
-        if (nodeUuids.isOk && nodeUuids.response.length > 0) {
+        if (!nodeUuids.isOk) {
+            return nodeUuids;
+        }
+
+        if (nodeUuids.response.length > 0) {
             await this.nodeQueuesService.syncNodePluginsBulk(
                 nodeUuids.response.map((nodeUuid) => ({ nodeUuid })),
             );
         }
 
-        return;
+        return ok(true);
     }
 
     public async executePluginCommand(dto: PluginExecutorBodyDto): Promise<TResult<boolean>> {

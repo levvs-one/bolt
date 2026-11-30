@@ -15,7 +15,7 @@ export namespace BulkRevokeUsersSubscriptionCommand {
     );
 
     export const RequestBodySchema = z.object({
-        userIds: z.array(z.number()).min(1).max(500),
+        userIds: z.array(z.int().positive()).min(1).max(500),
     });
 
     export type RequestBody = z.infer<typeof RequestBodySchema>;

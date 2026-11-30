@@ -31,7 +31,7 @@ export namespace BulkAllUpdateUsersCommand {
                 .describe('Expiration date: 2025-01-17T15:38:45.065Z'),
         ),
         description: z.string().nullish(),
-        telegramId: z.number().nullish(),
+        telegramId: z.int().nullish(),
         email: z.email().nullish(),
         tag: z.optional(
             z

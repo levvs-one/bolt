@@ -18,7 +18,7 @@ export namespace UpdateUserCommand {
     export const RequestBodySchema = z
         .object({
             username: z.optional(z.string().describe('Username of the user')),
-            id: z.optional(z.number().describe('ID of the user')),
+            id: z.optional(z.int().positive().describe('ID of the user')),
             status: z.enum([USERS_STATUS.ACTIVE, USERS_STATUS.DISABLED]).optional(),
             trafficLimitBytes: z
                 .number()

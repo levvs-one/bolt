@@ -19,7 +19,7 @@ export namespace DeleteManyUsersFromInternalSquadCommand {
     });
 
     export const RequestBodySchema = z.object({
-        userIds: z.array(z.number()).min(1).max(1000),
+        userIds: z.array(z.int().positive()).min(1).max(1000),
     });
 
     export type RequestParam = z.infer<typeof RequestParamSchema>;

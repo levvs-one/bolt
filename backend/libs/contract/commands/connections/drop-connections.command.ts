@@ -18,7 +18,7 @@ export namespace DropConnectionsCommand {
         z
             .object({
                 by: z.literal('userIds'),
-                userIds: z.array(z.number()).min(1),
+                userIds: z.array(z.int().positive()).min(1),
             })
             .describe('Drop by user IDs'),
         z

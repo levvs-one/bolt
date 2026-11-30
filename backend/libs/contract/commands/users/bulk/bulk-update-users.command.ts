@@ -17,7 +17,7 @@ export namespace BulkUpdateUsersCommand {
     );
 
     export const RequestBodySchema = z.object({
-        userIds: z.array(z.number()).min(1).max(500),
+        userIds: z.array(z.int().positive()).min(1).max(500),
         fields: z.object({
             status: UsersSchema.shape.status.optional(),
             trafficLimitBytes: z.optional(
@@ -36,7 +36,7 @@ export namespace BulkUpdateUsersCommand {
                     .describe('Expiration date: 2025-01-17T15:38:45.065Z'),
             ),
             description: z.string().nullish(),
-            telegramId: z.number().nullish(),
+            telegramId: z.int().nullish(),
             email: z.email().nullish(),
             tag: z.optional(
                 z

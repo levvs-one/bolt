@@ -127,6 +127,8 @@ export class SingBoxGeneratorService {
             for (const host of hosts) {
                 if (host.metadata.excludeFromSubscriptionTypes.includes('SINGBOX')) continue;
                 if (UNSUPPORTED_TRANSPORTS.has(host.transport)) continue;
+                // sing-box 1.13 cannot enforce a full-certificate SHA-256 pin.
+                if (host.security === 'tls' && host.securityOptions.pinnedPeerCertSha256) continue;
 
                 const outbound = this.buildOutbound(host);
                 if (!outbound) continue;
@@ -498,11 +500,6 @@ export class SingBoxGeneratorService {
             };
         }
 
-        // allowInsecure
-        if (opts.pinnedPeerCertSha256) {
-            config.insecure = true;
-        }
-
         if (opts.alpn) {
             config.alpn = opts.alpn.split(',').map((a) => a.trim());
         }
@@ -552,11 +549,6 @@ export class SingBoxGeneratorService {
 
         if (opts.serverName) {
             config.server_name = opts.serverName;
-        }
-
-        // allowInsecure
-        if (opts.pinnedPeerCertSha256) {
-            config.insecure = true;
         }
 
         if (opts.alpn) {

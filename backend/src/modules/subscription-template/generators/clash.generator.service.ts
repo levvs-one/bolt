@@ -67,6 +67,8 @@ export class ClashGeneratorService {
                 if (host.metadata.excludeFromSubscriptionTypes.includes('CLASH')) continue;
                 if (UNSUPPORTED_TRANSPORTS.has(host.transport)) continue;
                 if (UNSUPPORTED_PROTOCOLS.has(host.protocol)) continue;
+                // Legacy Clash cannot enforce certificate pins.
+                if (host.security === 'tls' && host.securityOptions.pinnedPeerCertSha256) continue;
 
                 const node = this.buildProxyNode(host);
                 if (!node) continue;
@@ -144,10 +146,6 @@ export class ClashGeneratorService {
                     node.alpn = opts.alpn.split(',');
                 }
 
-                // allowInsecure
-                if (opts.pinnedPeerCertSha256) {
-                    node['skip-cert-verify'] = true;
-                }
                 break;
             }
             case 'none':

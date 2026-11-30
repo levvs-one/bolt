@@ -36,6 +36,10 @@ export namespace CreateUserCommand {
         shortUuid: z
             .string()
             .regex(/^[\w.~-]+$/, 'Short UUID can only contain letters, numbers and - _ . ~')
+            .refine(
+                (value) => value !== '.' && value !== '..',
+                'Short UUID cannot be a dot segment',
+            )
             .optional()
             .describe('Optional. Short UUID identifier for the user.'),
         trojanPassword: z

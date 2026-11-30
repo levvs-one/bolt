@@ -157,7 +157,12 @@ export class MihomoGeneratorService {
                 if (!includeHidden && host.metadata.isHidden) continue;
                 if (host.metadata.excludeFromSubscriptionTypes.includes(templateType)) continue;
 
-                if (UNSUPPORTED_TRANSPORTS.has(host.transport)) continue;
+                if (
+                    UNSUPPORTED_TRANSPORTS.has(host.transport) &&
+                    (isStash || !host.clientOverrides.mapper.mihomo?.length)
+                ) {
+                    continue;
+                }
                 if (UNSUPPORTED_PROTOCOLS.has(host.protocol)) continue;
                 if (isStash && host.transport === 'xhttp') continue;
 

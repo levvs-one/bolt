@@ -13,6 +13,7 @@ import dayjs from 'dayjs';
 import { SelectExpression, sql, ExpressionBuilder } from 'kysely';
 import { jsonArrayFrom } from 'kysely/helpers/postgres';
 import { DB } from 'prisma/generated/types';
+import { z } from 'zod';
 
 import { Injectable, Logger } from '@nestjs/common';
 
@@ -76,6 +77,7 @@ const DATE_FILTER_IDS = new Set([
     'userTraffic.firstConnectedAt',
 ]);
 const TEXT_MATCH_MODES = new Set(['contains', 'startsWith', 'endsWith']);
+const USER_ID_FILTER_SCHEMA = z.coerce.bigint().pipe(z.int64());
 
 type AllowedUsersFilterId = keyof typeof USERS_FILTER_COLUMN_MAP;
 
@@ -344,11 +346,10 @@ export class UsersRepository {
             }
 
             if (filter.id === 'id') {
-                try {
-                    qb = qb.where(USERS_FILTER_COLUMN_MAP.id, '=', BigInt(filter.value as string));
-                } catch {
-                    qb = qb.where(sql<boolean>`false`);
-                }
+                const id = USER_ID_FILTER_SCHEMA.safeParse(filter.value);
+                qb = id.success
+                    ? qb.where(USERS_FILTER_COLUMN_MAP.id, '=', id.data)
+                    : qb.where(sql<boolean>`false`);
                 continue;
             }
 

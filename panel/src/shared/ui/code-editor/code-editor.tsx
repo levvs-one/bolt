@@ -4,7 +4,7 @@ import { Box, Text, useComputedColorScheme } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import Editor, { EditorProps, OnMount } from '@monaco-editor/react'
 import clsx from 'clsx'
-import { t } from 'i18next'
+import i18n, { t } from 'i18next'
 import { parse } from 'jsonc-parser'
 import { Fragment, ReactNode, useRef, useState } from 'react'
 
@@ -93,20 +93,33 @@ export function CodeEditor(props: Props) {
 
     const handleMount: OnMount = (instance, monaco) => {
         if (isJson) {
-            instance.addAction({
-                id: REPAIR_ACTION_ID,
-                label: t('bolt.text.json-repair'),
-                contextMenuGroupId: '1_modification',
-                contextMenuOrder: 1.32,
-                run: (target) => {
-                    const result = repairJsonInEditor(target as editor.IStandaloneCodeEditor)
+            const addRepairAction = () =>
+                instance.addAction({
+                    id: REPAIR_ACTION_ID,
+                    label: t('bolt.text.json-repair'),
+                    contextMenuGroupId: '1_modification',
+                    contextMenuOrder: 1.32,
+                    run: (target) => {
+                        const result = repairJsonInEditor(target as editor.IStandaloneCodeEditor)
 
-                    notifications.show({
-                        color: RESULT_COLORS[result].color,
-                        message: RESULT_COLORS[result].message(),
-                        title: t('bolt.text.json-repair')
-                    })
-                }
+                        notifications.show({
+                            color: RESULT_COLORS[result].color,
+                            message: RESULT_COLORS[result].message(),
+                            title: t('bolt.text.json-repair')
+                        })
+                    }
+                })
+
+            // Подпись пункта меню фиксируется при регистрации: после смены языка регистрируем заново.
+            let repairAction = addRepairAction()
+            const relabelRepairAction = () => {
+                repairAction.dispose()
+                repairAction = addRepairAction()
+            }
+            i18n.on('languageChanged', relabelRepairAction)
+            instance.onDidDispose(() => {
+                i18n.off('languageChanged', relabelRepairAction)
+                repairAction.dispose()
             })
         }
 

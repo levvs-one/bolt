@@ -327,7 +327,7 @@ export class HwidUserDevicesRepository implements Omit<
     @Transactional()
     public async createWithAdvisoryLock(
         entity: HwidUserDeviceEntity,
-        deviceLimit: number,
+        deviceLimit?: number,
     ): Promise<
         | {
               status: 'CREATED' | 'EXISTS';
@@ -352,12 +352,14 @@ export class HwidUserDevicesRepository implements Omit<
             };
         }
 
-        const count = await this.prisma.tx.hwidUserDevices.count({
-            where: { userId: entity.userId },
-        });
+        if (deviceLimit !== undefined) {
+            const count = await this.prisma.tx.hwidUserDevices.count({
+                where: { userId: entity.userId },
+            });
 
-        if (count >= deviceLimit) {
-            return { status: 'LIMIT_REACHED', hwidDevice: null };
+            if (count >= deviceLimit) {
+                return { status: 'LIMIT_REACHED', hwidDevice: null };
+            }
         }
 
         const result = await this.prisma.tx.hwidUserDevices.create({

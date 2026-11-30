@@ -46,15 +46,6 @@ export class HwidUserDevicesService {
                 return fail(ERRORS.USER_NOT_FOUND);
             }
 
-            const isDeviceExists = await this.hwidUserDevicesRepository.checkHwidExists(
-                dto.hwid,
-                user.response.id,
-            );
-
-            if (isDeviceExists) {
-                return fail(ERRORS.USER_HWID_DEVICE_ALREADY_EXISTS);
-            }
-
             let hwidSettings: THwidSettings | undefined;
 
             const subscrtipionSettings = await this.queryBus.execute(
@@ -79,18 +70,11 @@ export class HwidUserDevicesService {
                 }
             }
 
-            if (hwidSettings && hwidSettings.enabled) {
-                const count = await this.hwidUserDevicesRepository.countByUserId(user.response.id);
-
-                const deviceLimit =
-                    user.response.hwidDeviceLimit ?? hwidSettings.fallbackDeviceLimit;
-
-                if (count >= deviceLimit) {
-                    return fail(ERRORS.USER_HWID_DEVICE_LIMIT_REACHED);
-                }
-            }
-
-            const result = await this.hwidUserDevicesRepository.create(
+            const deviceLimit =
+                hwidSettings?.enabled && user.response.hwidDeviceLimit !== 0
+                    ? (user.response.hwidDeviceLimit ?? hwidSettings.fallbackDeviceLimit)
+                    : undefined;
+            const creation = await this.hwidUserDevicesRepository.createWithAdvisoryLock(
                 new HwidUserDeviceEntity({
                     hwid: dto.hwid,
                     userId: user.response.id,
@@ -100,8 +84,17 @@ export class HwidUserDevicesService {
                     userAgent: dto.userAgent,
                     requestIp: dto.requestIp,
                 }),
+                deviceLimit,
             );
 
+            if (creation.status === 'EXISTS') {
+                return fail(ERRORS.USER_HWID_DEVICE_ALREADY_EXISTS);
+            }
+            if (creation.status === 'LIMIT_REACHED') {
+                return fail(ERRORS.USER_HWID_DEVICE_LIMIT_REACHED);
+            }
+
+            const result = creation.hwidDevice;
             this.eventEmitter.emit(
                 EVENTS.USER_HWID_DEVICES.ADDED,
                 new UserHwidDeviceEvent(user.response, result, EVENTS.USER_HWID_DEVICES.ADDED),

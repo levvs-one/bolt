@@ -64,6 +64,17 @@ function job(name: string): Job {
     } as Job;
 }
 
+test('queued updates reject invalid expiration values before calling the user service', async (context) => {
+    const fixture = createProcessor(context, ok({ id: TEST_USER_ID }));
+    for (const expireAt of ['not-a-date', '2026-13-32T00:00:00Z', null, 0]) {
+        const update = job(USERS_JOB_NAMES.UPDATE_MANY_USERS);
+        update.data.fields.expireAt = expireAt;
+        await assert.rejects(fixture.processor.process(update));
+    }
+    assert.equal(fixture.operation.mock.callCount(), 0);
+    assert.equal(fixture.execute.mock.callCount(), 0);
+});
+
 for (const name of JOBS) {
     test(`${name} rejects a service failure instead of acknowledging the user job`, async (context) => {
         const failure = fail(ERRORS.USER_NOT_FOUND);

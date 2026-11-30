@@ -1,4 +1,5 @@
 import { Job } from 'bullmq';
+import { z } from 'zod';
 
 import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger } from '@nestjs/common';
@@ -11,6 +12,12 @@ import { UpdateUserWithServiceCommand } from '@modules/users/commands/update-use
 import { QUEUES_NAMES } from '@queue/queue.enum';
 
 import { USERS_JOB_NAMES } from '../constants/users-job-name.constant';
+
+// The API checked the deadline before enqueueing; a delayed job must retain that date.
+const QUEUED_EXPIRATION_DATE_SCHEMA = z.iso
+    .datetime({ local: true, offset: true })
+    .transform((value) => new Date(value))
+    .optional();
 
 @Processor(QUEUES_NAMES.USERS.MODIFY_MANY, {
     concurrency: 50,
@@ -75,6 +82,7 @@ export class UsersModifyManyQueueProcessor extends WorkerHost {
                 new UpdateUserWithServiceCommand({
                     id: userId,
                     ...fields,
+                    expireAt: QUEUED_EXPIRATION_DATE_SCHEMA.parse(fields.expireAt),
                     trafficLimitBytes:
                         fields.trafficLimitBytes !== undefined
                             ? Number(fields.trafficLimitBytes)

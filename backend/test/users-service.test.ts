@@ -3,18 +3,58 @@ import type { SumiUsersRepository } from '../src/modules/sumi/sumi-users.reposit
 import type { IUpdateUserDto } from '../src/modules/users/interfaces';
 import type { UsersRepository } from '../src/modules/users/repositories/users.repository';
 import type { UsersQueuesService } from '../src/queue/_users';
+import type { Job } from 'bullmq';
 
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
 
-import type { EventBus, QueryBus } from '@nestjs/cqrs';
+import type { CommandBus, EventBus, QueryBus } from '@nestjs/cqrs';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 import { EVENTS, TUsersStatus, USERS_STATUS } from '../libs/contract/constants';
 import { AddUserToNodeEvent } from '../src/modules/nodes/events/add-user-to-node';
+import { UpdateUserWithServiceCommand } from '../src/modules/users/commands/update-user-with-service';
+import { UpdateUserWithServiceHandler } from '../src/modules/users/commands/update-user-with-service/update-user-with-service.handler';
 import { UsersService } from '../src/modules/users/users.service';
+import { USERS_JOB_NAMES } from '../src/queue/_users/constants/users-job-name.constant';
+import { UsersModifyManyQueueProcessor } from '../src/queue/_users/processors/modify-many-users.processor';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+for (const scenario of [
+    { offset: DAY_MS, disabled: false, expected: USERS_STATUS.ACTIVE },
+    { offset: DAY_MS, disabled: true, expected: USERS_STATUS.DISABLED },
+    { offset: -DAY_MS, disabled: false, expected: USERS_STATUS.LIMITED },
+]) {
+    test(`queued expiration ${scenario.offset} and disable=${scenario.disabled} keeps status ${scenario.expected}`, async () => {
+        const fixture = createService(USERS_STATUS.LIMITED, true);
+        const handler = new UpdateUserWithServiceHandler(fixture.service);
+        const processor = new UsersModifyManyQueueProcessor({
+            execute: (command: UpdateUserWithServiceCommand) => handler.execute(command),
+        } as unknown as CommandBus);
+        const expireAt = new Date(Date.now() + scenario.offset).toISOString();
+        const payload = JSON.parse(
+            JSON.stringify({
+                userId: 1,
+                fields: {
+                    expireAt,
+                    trafficLimitBytes: '2000',
+                    ...(scenario.disabled && { status: USERS_STATUS.DISABLED }),
+                },
+            }),
+        );
+
+        await processor.process({ name: USERS_JOB_NAMES.UPDATE_MANY_USERS, data: payload } as Job);
+
+        assert.equal(fixture.state.status, scenario.expected);
+        assert.ok(fixture.state.expireAt instanceof Date);
+        assert.equal(fixture.state.expireAt.toISOString(), expireAt);
+        assert.equal(
+            fixture.published.filter(({ event }) => event instanceof AddUserToNodeEvent).length,
+            scenario.expected === USERS_STATUS.ACTIVE ? 1 : 0,
+        );
+    });
+}
 
 function createService(status: TUsersStatus, expired = false, failSave = false) {
     const state = {

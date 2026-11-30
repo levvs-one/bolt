@@ -669,7 +669,9 @@ export class ResolveProxyConfigService {
 
         if (value.includes(',')) {
             const parts = value.split(',');
-            return parts[Math.floor(Math.random() * parts.length)].trim();
+            return this.resolveRandomizedValue(
+                parts[Math.floor(Math.random() * parts.length)].trim(),
+            );
         }
 
         if (value.includes('*')) {

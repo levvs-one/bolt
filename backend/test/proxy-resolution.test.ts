@@ -81,3 +81,21 @@ test('TCP HTTP masking applies host and path overrides when the inbound has no r
     assert.deepEqual(header.request?.headers?.Host, ['mask.example']);
     assert.deepEqual(header.request?.path, ['/mask']);
 });
+
+test('random host choices expand wildcards in address, SNI and HTTP Host', async () => {
+    const host = createHost('Randomized host');
+    host.address = '*.one.example,*.two.example';
+    host.sni = '*.one.example,*.two.example';
+    host.host = '*.one.example,*.two.example';
+    host.rawInbound = {
+        tag: 'vless',
+        protocol: 'vless',
+        settings: { clients: [] },
+        streamSettings: { network: 'ws', security: 'tls', tlsSettings: {}, wsSettings: {} },
+    };
+    const [proxy] = await service.resolveProxyConfig({ hosts: [host], user, subscriptionSettings });
+    assert.match(proxy.address, /^[a-z0-9]{10}\.(one|two)\.example$/);
+    if (proxy.security !== 'tls' || proxy.transport !== 'ws') assert.fail('Expected TLS over WS');
+    assert.match(proxy.securityOptions.serverName ?? '', /^[a-z0-9]{10}\.(one|two)\.example$/);
+    assert.match(proxy.transportOptions.host ?? '', /^[a-z0-9]{10}\.(one|two)\.example$/);
+});

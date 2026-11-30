@@ -107,8 +107,14 @@ else
     ENV_FILE=".env"
 fi
 
-compose pull
-compose up -d
+if [ -n "$(sed -n 's/^SUBSCRIPTION_PAGE_API_TOKEN=//p' "$ENV_FILE")" ]; then
+    set -- --profile subscription
+else
+    set --
+fi
+
+compose "$@" pull
+compose "$@" up -d
 
 panel_domain=$(sed -n 's/^PANEL_DOMAIN=//p' .env)
 say ""

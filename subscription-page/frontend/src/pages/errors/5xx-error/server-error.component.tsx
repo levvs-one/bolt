@@ -1,5 +1,5 @@
-import { TSubscriptionPageLanguageCode } from '@remnawave/subscription-page-types'
 import { Button, Container, Group, Text, Title } from '@mantine/core'
+import { TSubscriptionPageLanguageCode } from '@remnawave/subscription-page-types'
 import { useNavigate } from 'react-router'
 
 import { boltText } from '@shared/constants/bolt-texts'

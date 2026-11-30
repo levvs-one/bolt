@@ -1014,12 +1014,22 @@ export class AuthService {
                 return fail(ERRORS.FORBIDDEN);
             }
 
-            await this.commandBus.execute(
+            const updatePasskey = await this.commandBus.execute(
                 new UpdatePasskeyCommand(passkey.response.id, {
                     counter: BigInt(verification.authenticationInfo.newCounter),
                     updatedAt: new Date(),
                 }),
             );
+
+            if (!updatePasskey.isOk) {
+                await this.emitFailedLoginAttempt(
+                    admin.response.username,
+                    ip,
+                    userAgent,
+                    'Passkey authentication could not be saved.',
+                );
+                return fail(ERRORS.FORBIDDEN);
+            }
 
             const accessToken = this.jwtService.sign(
                 {

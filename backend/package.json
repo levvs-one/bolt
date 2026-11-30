@@ -33,6 +33,7 @@
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "check": "oxfmt --check && oxlint",
+    "test": "rspack build --config test/rspack.config.mjs && node --test .wip/test/*.test.cjs",
     "fix": "oxfmt && oxlint --fix"
   },
   "dependencies": {
@@ -115,7 +116,7 @@
     "ws": "^8.22.1",
     "xbytes": "^1.9.1",
     "xray-typed": "^1.2.3",
-    "zod": "4.5.4"
+    "zod": "4.6.6"
   },
   "devDependencies": {
     "@rspack/cli": "^2.3.0",
@@ -142,6 +143,11 @@
     "ts-checker-rspack-plugin": "^1.7.2",
     "typescript": "~5.9.3",
     "webpack-node-externals": "^3.0.0"
+  },
+  "overrides": {
+    "@remnawave/node-contract": {
+      "zod": "$zod"
+    }
   },
   "engines": {
     "node": ">=24.18.0"

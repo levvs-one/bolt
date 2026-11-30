@@ -151,17 +151,19 @@ export class ExternalSquadService {
                 subpageConfigUuid: subpageConfigUuid,
             });
 
-            for (const template of externalSquad.templates) {
-                await this.rawCacheService.del(
-                    CACHE_KEYS.EXTERNAL_SQUAD_TEMPLATE_NAME(
-                        externalSquad.uuid,
-                        template.templateType,
-                    ),
-                );
-            }
-
             if (templates !== undefined) {
                 await this.syncExternalSquadTemplates(externalSquad, templates);
+            }
+
+            const templateTypes = new Set(
+                [...externalSquad.templates, ...(templates ?? [])].map(
+                    (template) => template.templateType,
+                ),
+            );
+            for (const templateType of templateTypes) {
+                await this.rawCacheService.del(
+                    CACHE_KEYS.EXTERNAL_SQUAD_TEMPLATE_NAME(externalSquad.uuid, templateType),
+                );
             }
 
             await this.rawCacheService.del(CACHE_KEYS.EXTERNAL_SQUAD_SETTINGS(externalSquad.uuid));

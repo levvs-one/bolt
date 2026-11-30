@@ -19,7 +19,7 @@ export namespace UpdateNodeCommand {
     }).extend({
         name: z.optional(z.string().min(3).max(30)),
         address: NodeAddressSchema.optional(),
-        port: z.optional(z.number().min(1).max(65535)),
+        port: z.optional(z.int().min(1).max(65535)),
         proxyUrl: z
             .string()
             .regex(
@@ -28,9 +28,9 @@ export namespace UpdateNodeCommand {
             )
             .nullish(),
         isTrafficTrackingActive: z.optional(z.boolean()),
-        trafficLimitBytes: z.optional(z.number().min(0)),
-        notifyPercent: z.optional(z.number().min(0).max(100)),
-        trafficResetDay: z.optional(z.number().min(1).max(31)),
+        trafficLimitBytes: z.optional(z.int().min(0)),
+        notifyPercent: z.optional(z.int().min(0).max(100)),
+        trafficResetDay: z.optional(z.int().min(1).max(31)),
         countryCode: z.optional(z.string().max(2).toUpperCase()),
         consumptionMultiplier: z.optional(
             z

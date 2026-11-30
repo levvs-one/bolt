@@ -97,7 +97,7 @@ interface Hysteria2FinalMask {
         };
     };
     udp?: Array<{
-        settings?: { password?: string };
+        settings?: { packetSize?: number | string; password?: string };
         type?: string;
     }>;
 }
@@ -287,6 +287,18 @@ export class SingBoxGeneratorService {
         };
 
         const finalMask = host.streamOverrides.finalMask as Hysteria2FinalMask | null;
+        // Gecko framing is unavailable in the targeted sing-box 1.13.
+        if (
+            Array.isArray(finalMask?.udp) &&
+            finalMask.udp.some(
+                (mask) =>
+                    mask?.type === 'salamander' &&
+                    (parseIntRangeUtil(mask.settings?.packetSize).to ?? 0) > 0,
+            )
+        ) {
+            return null;
+        }
+
         const { brutalDown, brutalUp, udpHop } = finalMask?.quicParams ?? {};
 
         const upMbps = this.parseMbps(brutalUp);

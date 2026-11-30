@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 
-import { JOBS_INTERVALS } from '@scheduler/intervals';
+import { JOBS_INTERVALS, JOBS_TIME_ZONE } from '@scheduler/intervals';
 
 import { UsersQueuesService } from '@queue/_users';
 
@@ -14,6 +14,7 @@ export class ResetUserTrafficCalendarMonthRollingTask {
 
     @Cron(JOBS_INTERVALS.RESET_USER_TRAFFIC.MONTHLY_ROLLING, {
         name: ResetUserTrafficCalendarMonthRollingTask.CRON_NAME,
+        timeZone: JOBS_TIME_ZONE,
         waitForCompletion: true,
     })
     async handleCron() {

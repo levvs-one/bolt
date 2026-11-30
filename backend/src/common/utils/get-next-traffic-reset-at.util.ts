@@ -15,7 +15,7 @@ export function getNextTrafficResetAt(
     trafficLimitStrategy: TResetPeriods,
     createdAt: Date,
 ): Date | null {
-    const now = dayjs();
+    const now = dayjs().utc();
 
     switch (trafficLimitStrategy) {
         case RESET_PERIODS.NO_RESET:
@@ -44,7 +44,7 @@ export function getNextTrafficResetAt(
         }
 
         case RESET_PERIODS.MONTH_ROLLING: {
-            const anchorDay = dayjs(createdAt).date();
+            const anchorDay = dayjs(createdAt).utc().date();
 
             const resetAtIn = (month: dayjs.Dayjs) => {
                 const monthStart = month.startOf('month');
@@ -56,7 +56,7 @@ export function getNextTrafficResetAt(
 
             const next = resetAtIn(now);
             const resolved = next.isAfter(now) ? next : resetAtIn(now.add(1, 'month'));
-            const firstReset = resetAtIn(dayjs(createdAt).add(1, 'month'));
+            const firstReset = resetAtIn(dayjs(createdAt).utc().add(1, 'month'));
 
             return (resolved.isBefore(firstReset) ? firstReset : resolved).toDate();
         }

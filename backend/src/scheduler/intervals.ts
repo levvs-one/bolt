@@ -1,5 +1,7 @@
 import { CronExpression } from '@nestjs/schedule';
 
+export const JOBS_TIME_ZONE = 'UTC';
+
 const EVERY_15_SECONDS = '*/15 * * * * *';
 const EVERY_45_SECONDS = '*/45 * * * * *';
 

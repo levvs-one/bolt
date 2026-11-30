@@ -10,7 +10,7 @@ import { UpdateNodeCommand } from '@modules/nodes/commands/update-node';
 import { NodesEntity } from '@modules/nodes/entities/nodes.entity';
 import { GetAllNodesQuery } from '@modules/nodes/queries/get-all-nodes';
 
-import { JOBS_INTERVALS } from '@scheduler/intervals';
+import { JOBS_INTERVALS, JOBS_TIME_ZONE } from '@scheduler/intervals';
 
 @Injectable()
 export class ResetNodeTrafficTask {
@@ -24,6 +24,7 @@ export class ResetNodeTrafficTask {
 
     @Cron(JOBS_INTERVALS.RESET_NODE_TRAFFIC, {
         name: ResetNodeTrafficTask.CRON_NAME,
+        timeZone: JOBS_TIME_ZONE,
         waitForCompletion: true,
     })
     async handleCron() {
@@ -39,7 +40,7 @@ export class ResetNodeTrafficTask {
                 if (node.isTrafficTrackingActive === false) continue;
 
                 const resetDay = node.trafficResetDay || 1;
-                const today = dayjs();
+                const today = dayjs().utc();
                 const currentDay = today.date();
                 const lastDayOfMonth = today.endOf('month').date();
 

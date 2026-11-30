@@ -1,6 +1,8 @@
 import proxyaddr from 'proxy-addr';
 import { z } from 'zod';
 
+const MAX_TCP_PORT = 65_535;
+
 const booleanString = (def: 'true' | 'false' = 'false') =>
     z
         .string()
@@ -30,8 +32,11 @@ export const configSchema = z
     .object({
         APP_PORT: z
             .string()
-            .default('3010')
-            .transform((port) => parseInt(port, 10)),
+            .trim()
+            .regex(/^\d+$/, 'Port must contain only decimal digits')
+            .transform(Number)
+            .pipe(z.int().positive().max(MAX_TCP_PORT))
+            .prefault('3010'),
         REMNAWAVE_PANEL_URL: z.string(),
         REMNAWAVE_API_TOKEN: z
             .string({ message: REQUIRED_REMNAWAVE_API_TOKEN_MESSAGE })

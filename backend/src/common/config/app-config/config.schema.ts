@@ -3,6 +3,14 @@ import { z } from 'zod';
 
 import { compileShortUuidPattern } from '@common/utils/short-uuid';
 
+const MAX_TCP_PORT = 65_535;
+const tcpPort = z
+    .string()
+    .trim()
+    .regex(/^\d+$/, 'Port must contain only decimal digits')
+    .transform(Number)
+    .pipe(z.int().positive().max(MAX_TCP_PORT));
+
 const booleanString = (def: 'true' | 'false' = 'false') =>
     z
         .string()
@@ -35,14 +43,8 @@ export const configSchema = z
         __RW_METADATA_BUILD_NUMBER: z.string().default('0'),
 
         DATABASE_URL: z.string(),
-        APP_PORT: z
-            .string()
-            .default('3000')
-            .transform((port) => parseInt(port, 10)),
-        METRICS_PORT: z
-            .string()
-            .default('3001')
-            .transform((port) => parseInt(port, 10)),
+        APP_PORT: tcpPort.prefault('3000'),
+        METRICS_PORT: tcpPort.prefault('3001'),
         APP_SECRET: z
             .string()
             .refine((val) => val !== 'change_me', 'APP_SECRET cannot be set to "change_me"'),
@@ -75,14 +77,7 @@ export const configSchema = z
         WEBHOOK_URL: z.string().optional(),
         WEBHOOK_SECRET_HEADER: z.string().optional(),
         REDIS_HOST: z.string().optional(),
-        REDIS_PORT: z
-            .string()
-            .optional()
-            .transform((port) => (port ? parseInt(port, 10) : undefined))
-            .refine(
-                (port) => port === undefined || (port > 0 && port <= 65535),
-                'Port must be between 1 and 65535',
-            ),
+        REDIS_PORT: tcpPort.or(z.literal('').transform(() => undefined)).optional(),
         REDIS_SOCKET: z.string().optional(),
         REDIS_USERNAME: z.optional(z.string()),
         REDIS_PASSWORD: z.optional(z.string()),

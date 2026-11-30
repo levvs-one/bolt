@@ -11,6 +11,7 @@ import '@kastov/mantine-react-table-open/styles.css'
 import '@kastov/mantine-datatable/styles.css'
 import './global.css'
 import { Center, DirectionProvider, MantineProvider, v8CssVariablesResolver } from '@mantine/core'
+import { DatesProvider } from '@mantine/dates'
 import { ModalsProvider } from '@mantine/modals'
 import { Notifications } from '@mantine/notifications'
 import { NavigationProgress } from '@mantine/nprogress'
@@ -20,8 +21,8 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { polyfillCountryFlagEmojis } from 'country-flag-emoji-polyfill'
 import dayjs from 'dayjs'
 import customParseFormat from 'dayjs/plugin/customParseFormat'
-import { Suspense } from 'react'
-import { I18nextProvider } from 'react-i18next'
+import { ReactNode, Suspense } from 'react'
+import { I18nextProvider, useTranslation } from 'react-i18next'
 
 import { createBoltCssVariablesResolver, theme } from '@shared/constants'
 import { AuthProvider } from '@shared/hocs/auth-provider'
@@ -41,6 +42,13 @@ polyfillCountryFlagEmojis()
 initConnectionWatchdog()
 
 const cssVariablesResolver = createBoltCssVariablesResolver(v8CssVariablesResolver)
+
+// Календари Mantine берут названия месяцев и дней из своей локали, а не из dayjs.
+function PanelDatesProvider({ children }: { children: ReactNode }) {
+    const { i18n: translation } = useTranslation(undefined, { useSuspense: false })
+
+    return <DatesProvider settings={{ locale: translation.language }}>{children}</DatesProvider>
+}
 
 export function App() {
     const isDev = __NODE_ENV__ === 'development'
@@ -63,20 +71,22 @@ export function App() {
                                 theme={theme}
                                 deduplicateInlineStyles
                             >
-                                <ModalsProvider>
-                                    <Notifications position="top-right" />
-                                    <ConnectionStatusOverlay />
-                                    <NavigationProgress />
-                                    <Suspense
-                                        fallback={
-                                            <Center h="100%">
-                                                <LoadingScreen height="60vh" />
-                                            </Center>
-                                        }
-                                    >
-                                        <Router />
-                                    </Suspense>
-                                </ModalsProvider>
+                                <PanelDatesProvider>
+                                    <ModalsProvider>
+                                        <Notifications position="top-right" />
+                                        <ConnectionStatusOverlay />
+                                        <NavigationProgress />
+                                        <Suspense
+                                            fallback={
+                                                <Center h="100%">
+                                                    <LoadingScreen height="60vh" />
+                                                </Center>
+                                            }
+                                        >
+                                            <Router />
+                                        </Suspense>
+                                    </ModalsProvider>
+                                </PanelDatesProvider>
                             </MantineProvider>
                         </DirectionProvider>
                     </IsMobileProvider>

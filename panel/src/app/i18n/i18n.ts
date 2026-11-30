@@ -1,3 +1,7 @@
+import 'dayjs/locale/fa'
+import 'dayjs/locale/ru'
+import 'dayjs/locale/zh'
+import dayjs from 'dayjs'
 import i18n from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import HttpApi from 'i18next-http-backend'
@@ -14,6 +18,8 @@ i18n.on('languageChanged', (language) => {
     document.documentElement.lang = language
     document.documentElement.dir = i18n.dir(language)
     z.config((ZOD_LOCALES[language] ?? en)())
+    // Месяцы и дни недели в датах без явной локали — на языке панели.
+    dayjs.locale(language)
 })
 
 i18n.use(initReactI18next)

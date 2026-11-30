@@ -118,20 +118,17 @@ export class SerialUsersOperationsQueueProcessor extends WorkerHost {
     }
 
     private async handleBulkDeleteByStatusJob(job: Job<{ status: TUsersStatus }>) {
-        try {
-            const { status } = job.data;
+        const { status } = job.data;
+        let deletedCount = 0;
 
-            let deletedCount = 0;
+        try {
             let hasMoreData = true;
 
             while (hasMoreData) {
                 const result = await this.bulkDeleteByStatus(status, 30_000);
 
                 if (!result.isOk) {
-                    this.logger.error(
-                        `Error handling "${USERS_JOB_NAMES.DELETE_BY_STATUS}" job: ${result.message}`,
-                    );
-                    break;
+                    throw new Error(result.message);
                 }
 
                 this.logger.debug(
@@ -146,17 +143,20 @@ export class SerialUsersOperationsQueueProcessor extends WorkerHost {
                 `Deleted ${deletedCount} users with status "${status}", starting all nodes.`,
             );
 
+            return ok({
+                deletedCount,
+            });
+        } catch (error) {
+            this.logger.error(
+                `Error handling "${USERS_JOB_NAMES.DELETE_BY_STATUS}" job after deleting ${deletedCount} users: ${error}`,
+            );
+            throw error;
+        } finally {
             if (status === USERS_STATUS.ACTIVE) {
                 await this.nodesQueuesService.startAllNodesWithoutDeduplication({
                     emitter: 'bulkDeleteByStatus',
                 });
             }
-
-            return ok({
-                deletedCount,
-            });
-        } catch (error) {
-            this.logger.error(`Error handling "${USERS_JOB_NAMES.DELETE_BY_STATUS}" job: ${error}`);
         }
     }
 

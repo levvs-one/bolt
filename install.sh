@@ -7,24 +7,34 @@ set -eu
 
 REPOSITORY_RAW="${BOLT_REPOSITORY_RAW:-https://raw.githubusercontent.com/levvs-one/bolt/main}"
 INSTALL_DIR="${BOLT_DIR:-/opt/bolt}"
+ENV_FILE=".env"
 SECRET_BYTES=32
+SECRET_GENERATION_ERROR="не удалось сгенерировать секрет"
 
 say() { printf '%s\n' "$*"; }
 fail() { printf 'Ошибка: %s\n' "$*" >&2; exit 1; }
 
-secret() { od -An -tx1 -N"$SECRET_BYTES" /dev/urandom | tr -d ' \n'; }
+secret() {
+    random_bytes=$(od -An -tx1 -N"$SECRET_BYTES" /dev/urandom) || fail "$SECRET_GENERATION_ERROR"
+    random_hex=$(printf '%s' "$random_bytes" | tr -d ' \n') || fail "$SECRET_GENERATION_ERROR"
+    [ "${#random_hex}" -eq "$((SECRET_BYTES * 2))" ] || fail "$SECRET_GENERATION_ERROR"
+    case "$random_hex" in *[!0-9a-f]*) fail "$SECRET_GENERATION_ERROR" ;; esac
+    printf '%s' "$random_hex"
+}
 
 # Значение передаётся через окружение, а не через шаблон: спецсимволы в нём ничего не ломают.
-set_env() {
+set_env() (
+    temporary_env=$(mktemp "${ENV_FILE}.XXXXXX")
+    trap 'rm -f "$temporary_env"' 0
     KEY="$1" VALUE="$2" awk '
         BEGIN { key = ENVIRON["KEY"]; value = ENVIRON["VALUE"] }
         index($0, key "=") == 1 { print key "=" value; found = 1; next }
         { print }
         END { if (!found) print key "=" value }
-    ' .env > .env.next
-    mv .env.next .env
-    chmod 600 .env
-}
+    ' "$ENV_FILE" > "$temporary_env"
+    mv "$temporary_env" "$ENV_FILE"
+    chmod 600 "$ENV_FILE"
+)
 
 # При запуске через curl | sh стандартный ввод занят скриптом, поэтому вопросы читаются из терминала.
 ask() {
@@ -72,23 +82,29 @@ done
 if [ -f .env ]; then
     say "Нашёл $INSTALL_DIR/.env, оставляю как есть и обновляю контейнеры."
 else
-    curl -fsSL "$REPOSITORY_RAW/.env.example" -o .env
-    chmod 600 .env
+    ENV_FILE=".env.new"
+    curl -fsSL "$REPOSITORY_RAW/.env.example" -o "$ENV_FILE"
+    chmod 600 "$ENV_FILE"
 
     panel_domain=$(bare_domain "${PANEL_DOMAIN:-$(ask 'Домен панели, например panel.example.com')}")
     subscription_domain=$(bare_domain "${SUBSCRIPTION_DOMAIN:-$(ask 'Домен подписок, например sub.example.com')}")
     [ -n "$panel_domain" ] && [ -n "$subscription_domain" ] || fail "домен не может быть пустым"
     database_password=$(secret)
+    app_secret=$(secret)
+    metrics_password=$(secret)
+    subscription_page_jwt_secret=$(secret)
 
     set_env PANEL_DOMAIN "$panel_domain"
     set_env FRONT_END_DOMAIN "$panel_domain"
     set_env SUBSCRIPTION_DOMAIN "$subscription_domain"
     set_env SUB_PUBLIC_DOMAIN "$subscription_domain"
-    set_env APP_SECRET "$(secret)"
-    set_env METRICS_PASS "$(secret)"
+    set_env APP_SECRET "$app_secret"
+    set_env METRICS_PASS "$metrics_password"
     set_env POSTGRES_PASSWORD "$database_password"
     set_env DATABASE_URL "postgresql://bolt:$database_password@bolt-db:5432/bolt"
-    set_env SUBSCRIPTION_PAGE_JWT_SECRET "$(secret)"
+    set_env SUBSCRIPTION_PAGE_JWT_SECRET "$subscription_page_jwt_secret"
+    mv "$ENV_FILE" .env
+    ENV_FILE=".env"
 fi
 
 compose pull

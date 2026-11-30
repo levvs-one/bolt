@@ -98,18 +98,15 @@ export class MarzbanService {
         if (!this.marzbanSecretKeys.length) return null;
 
         const token = marzbanLink;
-        this.logger.debug(`Verifying token: ${token}`);
 
         if (!token || token.length < 10) {
-            this.logger.debug(`Token too short: ${token}`);
+            this.logger.debug('Marzban token too short');
             return null;
         }
 
         for (const key of this.marzbanSecretKeys) {
             const result = await this.decodeMarzbanLink(marzbanLink, key);
             if (result) return result;
-
-            this.logger.debug(`Decoding Marzban link failed with key: ${key}`);
         }
 
         this.logger.debug(`Decoding Marzban link failed with all keys`);
@@ -141,8 +138,6 @@ export class MarzbanService {
                     return null;
                 }
 
-                this.logger.debug(`JWT verified successfully, ${JSON.stringify(payload)}`);
-
                 return {
                     username: payload.sub,
                     createdAt: jwtCreatedAt,
@@ -154,8 +149,6 @@ export class MarzbanService {
 
         const uToken = token.slice(0, token.length - 10);
         const uSignature = token.slice(token.length - 10);
-
-        this.logger.debug(`Token parts: base: ${uToken}, signature: ${uSignature}`);
 
         let decoded: string;
         try {
@@ -171,8 +164,6 @@ export class MarzbanService {
 
         const expectedSignature = Buffer.from(digest).toString('base64url').slice(0, 10);
 
-        this.logger.debug(`Expected signature: ${expectedSignature}, actual: ${uSignature}`);
-
         if (uSignature !== expectedSignature) {
             this.logger.debug('Signature mismatch');
             return null;
@@ -180,7 +171,7 @@ export class MarzbanService {
 
         const parts = decoded.split(',');
         if (parts.length < 2) {
-            this.logger.debug(`Invalid token format: ${decoded}`);
+            this.logger.debug('Invalid Marzban token format');
             return null;
         }
 
@@ -188,7 +179,7 @@ export class MarzbanService {
         const createdAtInt = parseInt(parts[1], 10);
 
         if (isNaN(createdAtInt)) {
-            this.logger.debug(`Invalid created_at timestamp: ${parts[1]}`);
+            this.logger.debug('Invalid Marzban created_at timestamp');
             return null;
         }
 

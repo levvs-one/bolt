@@ -35,7 +35,7 @@ export function toolsAuthMiddleware(appSecret: string) {
                 });
 
                 logger.warn(
-                    `Tools access granted. Request: ${req.originalUrl}. IP: ${'clientIp' in req ? req.clientIp : 'unknown'}`,
+                    `Tools access granted. IP: ${'clientIp' in req ? req.clientIp : 'unknown'}`,
                 );
 
                 const redirectUrl = new URL(req.originalUrl, 'http://localhost');

@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import { HttpException, Logger } from '@nestjs/common';
 
 import {
+    BACKEND_TOOLS_AUTH_COOKIE_NAME,
     BACKEND_TOOLS_JWT_ISSUER,
     BACKEND_TOOLS_JWT_SCOPES,
 } from '../libs/contract/constants';
@@ -48,6 +49,33 @@ test('grants tool access without logging the OTT or the query string', async (co
         const logs = JSON.stringify(warn.mock.calls.map((call) => call.arguments));
         assert.equal(logs.includes(token), false);
         assert.equal(logs.includes('sensitive-query'), false);
+    } finally {
+        await new Promise<void>((resolve, reject) =>
+            server.close((error) => (error ? reject(error) : resolve())),
+        );
+    }
+});
+
+test('rejects malformed tool cookies with 403 and accepts a valid access cookie', async () => {
+    const { server, url } = await startServer();
+    try {
+        for (const cookie of ['%', '%E0%A4%A', 'invalid-token']) {
+            const response = await fetch(url, {
+                headers: { Cookie: `${BACKEND_TOOLS_AUTH_COOKIE_NAME}=${cookie}` },
+            });
+            await response.arrayBuffer();
+            assert.equal(response.status, 403, cookie);
+        }
+
+        const token = jwt.sign({ scope: BACKEND_TOOLS_JWT_SCOPES.ACCESS }, TEST_SECRET, {
+            issuer: BACKEND_TOOLS_JWT_ISSUER,
+            expiresIn: '1m',
+        });
+        const response = await fetch(url, {
+            headers: { Cookie: `${BACKEND_TOOLS_AUTH_COOKIE_NAME}=${encodeURIComponent(token)}` },
+        });
+        assert.equal(response.status, 200);
+        assert.equal(await response.text(), 'OK');
     } finally {
         await new Promise<void>((resolve, reject) =>
             server.close((error) => (error ? reject(error) : resolve())),

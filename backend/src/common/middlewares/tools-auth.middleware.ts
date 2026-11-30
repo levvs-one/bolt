@@ -85,7 +85,12 @@ function getCookie(req: Request, name: string): string | null {
         const [key, ...rest] = part.trim().split('=');
 
         if (key === name) {
-            return decodeURIComponent(rest.join('='));
+            try {
+                return decodeURIComponent(rest.join('='));
+            } catch (error) {
+                if (error instanceof URIError) return null;
+                throw error;
+            }
         }
     }
 

@@ -62,3 +62,22 @@ test('ordinary repeated proxy names retain their existing numbering', async () =
         ['A', 'A ^~2~^', 'A ^~3~^', 'B ^~1~^', 'B ^~1~^ ^~1~^'],
     );
 });
+
+test('TCP HTTP masking applies host and path overrides when the inbound has no request', async () => {
+    const host = createHost('TCP HTTP');
+    host.host = 'mask.example';
+    host.path = '/mask';
+    host.rawInbound = {
+        tag: 'vless',
+        protocol: 'vless',
+        settings: { clients: [] },
+        streamSettings: { network: 'tcp', tcpSettings: { header: { type: 'http' } } },
+    };
+    const [proxy] = await service.resolveProxyConfig({ hosts: [host], user, subscriptionSettings });
+    assert.equal(proxy.transport, 'tcp');
+    if (proxy.transport !== 'tcp') assert.fail('Expected TCP transport');
+    const header = proxy.transportOptions.header;
+    if (header?.type !== 'http') assert.fail('Expected HTTP masking');
+    assert.deepEqual(header.request?.headers?.Host, ['mask.example']);
+    assert.deepEqual(header.request?.path, ['/mask']);
+});

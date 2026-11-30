@@ -355,16 +355,15 @@ export class ResolveProxyConfigService {
                         Pragma: ['no-cache'],
                     },
                 };
-            } else {
-                baseRequest.headers = baseRequest.headers || {};
+            }
+            baseRequest.headers = baseRequest.headers || {};
 
-                if (inputHost.host) {
-                    baseRequest.headers.Host = [this.resolveRandomizedValue(inputHost.host)];
-                }
+            if (inputHost.host) {
+                baseRequest.headers.Host = [this.resolveRandomizedValue(inputHost.host)];
+            }
 
-                if (inputHost.path) {
-                    baseRequest.path = [inputHost.path];
-                }
+            if (inputHost.path) {
+                baseRequest.path = [inputHost.path];
             }
 
             return {

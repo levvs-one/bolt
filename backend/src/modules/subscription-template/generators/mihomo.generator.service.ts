@@ -19,10 +19,11 @@ export interface MihomoData {
 interface NetworkConfig {
     'early-data-header-name'?: string;
     'grpc-service-name'?: string;
-    headers?: Record<string, string>;
+    headers?: Record<string, string | string[]>;
     Host?: string;
     host?: string[];
     'max-early-data'?: number;
+    method?: string;
     path?: string | string[];
     smux?: { [key: string]: unknown; enabled: boolean };
     'v2ray-http-upgrade'?: boolean;
@@ -349,7 +350,7 @@ export class MihomoGeneratorService {
                 break;
 
             case 'tcp':
-                netOpts = this.buildTcpOpts();
+                netOpts = this.buildTcpOpts(host);
                 break;
 
             case 'grpc':
@@ -421,8 +422,16 @@ export class MihomoGeneratorService {
         return config;
     }
 
-    private buildTcpOpts(): NetworkConfig {
-        return {};
+    private buildTcpOpts(host: Extract<ResolvedProxyConfig, { transport: 'tcp' }>): NetworkConfig {
+        const header = host.transportOptions.header;
+        if (header?.type !== 'http' || !header.request) return {};
+
+        const { method, path, headers } = header.request;
+        return {
+            ...(method && { method }),
+            ...(path && { path }),
+            ...(headers && { headers }),
+        };
     }
 
     private buildGrpcOpts(serviceName: string | null): NetworkConfig {

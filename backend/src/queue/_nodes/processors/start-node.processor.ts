@@ -43,6 +43,8 @@ export class StartNodeProcessor extends WorkerHost {
     }
 
     async process(job: Job<{ nodeUuid: string; force?: boolean }>) {
+        let connectingNodeUuid: string | undefined;
+
         try {
             const { nodeUuid, force } = job.data;
 
@@ -90,12 +92,18 @@ export class StartNodeProcessor extends WorkerHost {
                 return;
             }
 
-            await this.commandBus.execute(
+            const connectingNodeResult = await this.commandBus.execute(
                 new UpdateNodeCommand({
                     uuid: node.uuid,
                     isConnecting: true,
                 }),
             );
+
+            if (!connectingNodeResult.isOk) {
+                throw new Error('Failed to update node connection state');
+            }
+
+            connectingNodeUuid = node.uuid;
 
             const xrayStatusResponse = await this.axios.getNodeHealth({
                 address: node.address,
@@ -151,8 +159,7 @@ export class StartNodeProcessor extends WorkerHost {
                 );
 
                 if (!getNodePluginResult.isOk) {
-                    this.logger.error(`Failed to get node plugin: ${getNodePluginResult.message}`);
-                    return;
+                    throw new Error(`Failed to get node plugin: ${getNodePluginResult.message}`);
                 }
                 const { response: nodePlugin } = getNodePluginResult;
                 plugin = {
@@ -295,9 +302,10 @@ export class StartNodeProcessor extends WorkerHost {
             );
 
             if (!updateNodeResult.isOk) {
-                this.logger.error(`Failed to update node ${node.uuid}`);
-                return;
+                throw new Error(`Failed to update node ${node.uuid}`);
             }
+
+            connectingNodeUuid = undefined;
 
             if (!node.isConnected && nodeResponse.isStarted) {
                 this.eventEmitter.emit(
@@ -308,7 +316,32 @@ export class StartNodeProcessor extends WorkerHost {
 
             return;
         } catch (error) {
+            if (connectingNodeUuid) {
+                try {
+                    const resetNodeResult = await this.commandBus.execute(
+                        new UpdateNodeCommand({
+                            uuid: connectingNodeUuid,
+                            isConnecting: false,
+                            isConnected: false,
+                            lastStatusMessage: 'Failed to start node',
+                            lastStatusChange: new Date(),
+                        }),
+                    );
+
+                    if (!resetNodeResult.isOk) {
+                        this.logger.error(
+                            `Failed to reset connection state for node ${connectingNodeUuid}`,
+                        );
+                    }
+                } catch (resetError) {
+                    this.logger.error(
+                        `Failed to reset connection state for node ${connectingNodeUuid}: ${resetError}`,
+                    );
+                }
+            }
+
             this.logger.error(`Error handling "${NODES_JOB_NAMES.START_NODE}" job: ${error}`);
+            throw error;
         }
     }
 }

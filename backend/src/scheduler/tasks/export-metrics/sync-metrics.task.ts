@@ -76,7 +76,7 @@ export class SyncMetricsTask {
         try {
             const nodesResponse = await this.queryBus.execute(new GetAllNodesQuery());
 
-            if (!nodesResponse.isOk || !nodesResponse.response?.length) {
+            if (!nodesResponse.isOk || !nodesResponse.response) {
                 return;
             }
 

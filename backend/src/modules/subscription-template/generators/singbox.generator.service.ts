@@ -426,13 +426,16 @@ export class SingBoxGeneratorService {
             config.path = path;
         }
 
-        if (host) {
-            config.host = host;
-        }
-
         const headers = this.buildHeaders(rawHeaders, null);
+        const resolvedHost = host || headers?.Host;
+        if (resolvedHost) {
+            config.host = resolvedHost;
+        }
         if (headers) {
-            config.headers = headers;
+            delete headers.Host;
+            if (Object.keys(headers).length > 0) {
+                config.headers = headers;
+            }
         }
 
         return config;
@@ -453,10 +456,9 @@ export class SingBoxGeneratorService {
 
         if (rawHeaders) {
             for (const [key, value] of Object.entries(rawHeaders)) {
-                if (key.toLowerCase() === 'host' && !host) continue;
                 if (typeof value !== 'string') continue;
 
-                headers[key] = value;
+                headers[key.toLowerCase() === 'host' ? 'Host' : key] = value;
             }
         }
 

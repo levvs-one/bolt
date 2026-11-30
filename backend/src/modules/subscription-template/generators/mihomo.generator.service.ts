@@ -399,13 +399,16 @@ export class MihomoGeneratorService {
             config.path = path;
         }
 
-        config.headers = host ? { Host: host } : {};
+        config.headers = {};
 
         if (headers !== null) {
-            config.headers = {
-                ...config.headers,
-                ...headers,
-            };
+            for (const [key, value] of Object.entries(headers)) {
+                config.headers[key.toLowerCase() === 'host' ? 'Host' : key] = value;
+            }
+        }
+
+        if (host) {
+            config.headers.Host = host;
         }
 
         if (maxEarlyData !== undefined) {

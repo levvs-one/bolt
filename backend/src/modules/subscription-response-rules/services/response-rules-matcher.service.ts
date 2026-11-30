@@ -89,7 +89,11 @@ export class ResponseRulesMatcherService {
 
         let compareValue = condition.value;
 
-        if (!condition.caseSensitive) {
+        if (
+            !condition.caseSensitive &&
+            condition.operator !== RESPONSE_RULES_CONDITION_OPERATORS.REGEX &&
+            condition.operator !== RESPONSE_RULES_CONDITION_OPERATORS.NOT_REGEX
+        ) {
             compareValue = compareValue.toLowerCase();
             headerValue = headerValue.toLowerCase();
         }

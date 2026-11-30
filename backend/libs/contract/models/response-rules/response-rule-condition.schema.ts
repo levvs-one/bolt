@@ -34,7 +34,7 @@ export const ResponseRuleConditionSchema = z
             }),
         caseSensitive: z.boolean().meta({
             markdownDescription:
-                'Whether the value is **case sensitive**. \n\n - `true`: the value will be compared as is. \n\n - `false`: the value will be lowercased **before** comparison.',
+                'Whether the value is **case sensitive**. \n\n - `true`: the value will be compared as is. \n\n - `false`: matching ignores case; regular expressions use the `i` flag.',
         }),
     })
     .meta({

@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { NODES_ROUTES, REST_API } from '../../api';
 import { getEndpointDetails } from '../../constants';
-import { NodeIpsSchema } from '../../models';
+import { NodeAddressSchema, NodeIpsSchema } from '../../models';
 import { NodeResponseSchema } from './node.response';
 export namespace CreateNodeCommand {
     export const url = REST_API.NODES.CREATE;
@@ -17,7 +17,7 @@ export namespace CreateNodeCommand {
 
     export const RequestBodySchema = z.object({
         name: z.string().min(3).max(30),
-        address: z.string().min(2),
+        address: NodeAddressSchema,
         port: z.int().min(1).max(65535).optional(),
         proxyUrl: z
             .string()

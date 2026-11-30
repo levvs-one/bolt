@@ -1,9 +1,12 @@
 import { z } from 'zod';
 
 import { ConfigProfileInboundsSchema } from './config-profile-inbounds.schema';
+import { HostAddressSchema } from './hosts.schema';
 import { PartialInfraProviderSchema } from './infra-provider.schema';
 import { NodeIpsSchema } from './node-ips.schema';
 import { NodeSystemSchema } from './node-system.schema';
+
+export const NodeAddressSchema = HostAddressSchema.pipe(z.union([z.ipv6(), z.hostname()]));
 
 export const NodesSchema = z.object({
     uuid: z.uuid(),

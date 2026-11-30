@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { NODES_ROUTES, REST_API } from '../../api';
 import { getEndpointDetails } from '../../constants';
-import { NodeIpsSchema, NodesSchema } from '../../models';
+import { NodeAddressSchema, NodeIpsSchema, NodesSchema } from '../../models';
 import { NodeResponseSchema } from './node.response';
 
 export namespace UpdateNodeCommand {
@@ -18,7 +18,7 @@ export namespace UpdateNodeCommand {
         uuid: true,
     }).extend({
         name: z.optional(z.string().min(3).max(30)),
-        address: z.optional(z.string().min(2)),
+        address: NodeAddressSchema.optional(),
         port: z.optional(z.number().min(1).max(65535)),
         proxyUrl: z
             .string()

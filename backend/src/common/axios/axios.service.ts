@@ -7,6 +7,7 @@ import axios, {
     RawAxiosRequestHeaders,
 } from 'axios';
 import https from 'node:https';
+import { isIPv6 } from 'node:net';
 import { promisify } from 'node:util';
 import { constants as zlibConstants, zstdCompress, ZstdOptions } from 'node:zlib';
 
@@ -144,7 +145,8 @@ export class AxiosService {
     }
 
     private getNodeUrl(url: string, path: string, port: null | number): string {
-        return port ? `https://${url}:${port}${path}` : `https://${url}${path}`;
+        const host = isIPv6(url) ? `[${url}]` : url;
+        return port ? `https://${host}:${port}${path}` : `https://${host}${path}`;
     }
 
     private extractNodeError(error: AxiosError): string {

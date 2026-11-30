@@ -98,3 +98,13 @@ test('preserves the preparation error when rollback also fails', async () => {
         return true;
     });
 });
+
+test('rejects a drain timeout and resumes queues that still have active workers', async () => {
+    const queues = [createQueue('usage'), createQueue('redis')];
+    for (const queue of queues) queue.getActiveCount = async () => 1;
+
+    await assert.rejects(throttleQueues(queues as unknown as Queue[], logger, 0), {
+        message: /active workers/,
+    });
+    assert.ok(queues.every((queue) => !queue.isPaused()));
+});

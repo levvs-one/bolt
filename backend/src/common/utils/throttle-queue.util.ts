@@ -52,6 +52,9 @@ export async function throttleQueues(
                 `${q.name} still has ${q.active} active workers after ${maxAttempts} attempts.`,
             );
         }
+        if (remaining.some((q) => q.active > 0)) {
+            throw new Error('Queues still have active workers after throttling');
+        }
 
         return activateQueues;
     } catch (error) {

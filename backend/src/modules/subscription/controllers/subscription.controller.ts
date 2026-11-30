@@ -1,6 +1,6 @@
 import { Response } from 'express';
 
-import { Controller, Get, HttpStatus, Param, Res, UseFilters } from '@nestjs/common';
+import { Controller, Get, Header, HttpStatus, Param, Res, UseFilters } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 
 import { Endpoint } from '@common/decorators/base-endpoint';
@@ -31,6 +31,8 @@ import {
 } from '../models';
 import { SubscriptionService } from '../subscription.service';
 
+const SUBSCRIPTION_CACHE_CONTROL = 'no-store, private';
+
 @ApiTags(CONTROLLERS_INFO.SUBSCRIPTION.tag)
 @UseFilters(HttpExceptionFilter)
 @Controller(SUBSCRIPTION_CONTROLLER)
@@ -57,10 +59,12 @@ export class SubscriptionController {
             ...result.headers,
             ...srrContext.headersToApply,
         });
+        response.set('Cache-Control', SUBSCRIPTION_CACHE_CONTROL);
 
         return response.type(contentType).send(body);
     }
 
+    @Header('Cache-Control', SUBSCRIPTION_CACHE_CONTROL)
     @Endpoint({
         command: GetSubscriptionInfoByShortUuidCommand,
         httpCode: HttpStatus.OK,
@@ -83,6 +87,7 @@ export class SubscriptionController {
         };
     }
 
+    @Header('Cache-Control', SUBSCRIPTION_CACHE_CONTROL)
     @Get([SUBSCRIPTION_ROUTES.GET + '/:shortUuid'])
     async getSubscription(
         @GetSrrContext() srrContext: ISRRContext,
@@ -106,6 +111,7 @@ export class SubscriptionController {
     }
 
     @UseFilters(PublicHttpExceptionFilter)
+    @Header('Cache-Control', SUBSCRIPTION_CACHE_CONTROL)
     @Get([SUBSCRIPTION_ROUTES.GET + '/:shortUuid' + '/:clientType'])
     async getSubscriptionByClientType(
         @GetSrrContext() srrContext: ISRRContext,

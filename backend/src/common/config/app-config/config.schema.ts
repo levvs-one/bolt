@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { compileShortUuidPattern } from '@common/utils/short-uuid';
 
 const MAX_TCP_PORT = 65_535;
+const DEFAULT_RESPONSE_RULES_TIMEOUT_MS = 50;
 const tcpPort = z
     .string()
     .trim()
@@ -45,6 +46,12 @@ export const configSchema = z
         DATABASE_URL: z.string(),
         APP_PORT: tcpPort.prefault('3000'),
         METRICS_PORT: tcpPort.prefault('3001'),
+        SUBSCRIPTION_RESPONSE_RULES_TIMEOUT_MS: z
+            .string()
+            .regex(/^\d+$/)
+            .transform(Number)
+            .pipe(z.uint32().positive())
+            .prefault(String(DEFAULT_RESPONSE_RULES_TIMEOUT_MS)),
         APP_SECRET: z
             .string()
             .refine((val) => val !== 'change_me', 'APP_SECRET cannot be set to "change_me"'),

@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import { Logger } from '@nestjs/common';
 
 import { ResponseRulesConfigSchema } from '../libs/contract/models';
+import { configSchema } from '../src/common/config/app-config/config.schema';
+import { TypedConfigService } from '../src/common/config/app-config/typed-config.service';
 import { ResponseRulesMatcherService } from '../src/modules/subscription-response-rules/services/response-rules-matcher.service';
 
 const cases = [
@@ -62,7 +64,9 @@ for (const scenario of cases) {
                 },
             ],
         });
-        const result = new ResponseRulesMatcherService().matchRules(
+        const result = new ResponseRulesMatcherService({
+            getOrThrow: () => configSchema.shape.SUBSCRIPTION_RESPONSE_RULES_TIMEOUT_MS.parse(undefined),
+        } as unknown as TypedConfigService).matchRules(
             config,
             { 'user-agent': scenario.header },
             undefined,

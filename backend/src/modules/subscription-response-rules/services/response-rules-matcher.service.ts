@@ -6,6 +6,9 @@ import type {
 } from '../types/response-rules.types';
 
 import { Injectable, Logger } from '@nestjs/common';
+import { Script } from 'node:vm';
+
+import { TypedConfigService } from '@common/config/app-config/typed-config.service';
 
 import {
     REQUEST_TEMPLATE_TYPE,
@@ -16,11 +19,35 @@ import {
     TResponseRulesConditionOperator,
 } from '@libs/contracts/constants';
 
+const MATCH_RULES_SCRIPT = new Script('match()');
+
 @Injectable()
 export class ResponseRulesMatcherService {
     private readonly logger = new Logger(ResponseRulesMatcherService.name);
 
+    constructor(private readonly configService: TypedConfigService) {}
+
     public matchRules(
+        responseRules: TResponseRulesConfig,
+        requestHeaders: Record<string, string | string[] | undefined>,
+        overrideClientType: TRequestTemplateTypeKeys | undefined,
+    ): ISrrMatchedResult {
+        try {
+            // Bound the whole synchronous pass without changing JavaScript regex semantics.
+            return MATCH_RULES_SCRIPT.runInNewContext(
+                { match: () => this.evaluateRules(responseRules, requestHeaders, overrideClientType) },
+                { timeout: this.configService.getOrThrow('SUBSCRIPTION_RESPONSE_RULES_TIMEOUT_MS') },
+            ) as ISrrMatchedResult;
+        } catch (error) {
+            if ((error as NodeJS.ErrnoException)?.code !== 'ERR_SCRIPT_EXECUTION_TIMEOUT') {
+                throw error;
+            }
+            this.logger.warn('Subscription response rules exceeded the execution timeout');
+            return { matched: false };
+        }
+    }
+
+    private evaluateRules(
         responseRules: TResponseRulesConfig,
         requestHeaders: Record<string, string | string[] | undefined>,
         overrideClientType: TRequestTemplateTypeKeys | undefined,

@@ -5,7 +5,6 @@ import {
     MRT_ShowHideColumnsButton,
     useMantineReactTable
 } from '@kastov/mantine-react-table-open'
-import { MRT_Localization_RU } from '@kastov/mantine-react-table-open/locales/ru/index.esm.mjs'
 import { ActionIcon, ActionIconGroup, Tooltip } from '@mantine/core'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -20,7 +19,11 @@ import {
 import { useGetSubscriptionRequestHistory } from '@shared/api/hooks'
 import { usePreventTableBackScroll } from '@shared/hooks'
 import { useIsMobile } from '@shared/hooks'
-import { DEFAULT_PAGINATION_STATE, useMrtTableBinding } from '@shared/lib/mrt-table-store'
+import {
+    DEFAULT_PAGINATION_STATE,
+    getMrtLocalization,
+    useMrtTableBinding
+} from '@shared/lib/mrt-table-store'
 import { ResolveUserActionShared } from '@shared/ui/resolve-user-action-icon'
 import { DataTableShared } from '@shared/ui/table'
 import { getBoltTableOptions } from '@shared/ui/table'
@@ -69,7 +72,7 @@ export function SrhInspectorTableWidget() {
     })
 
     const table = useMantineReactTable({
-        localization: i18n.language.startsWith('ru') ? MRT_Localization_RU : undefined,
+        localization: getMrtLocalization(i18n.language),
         ...getBoltTableOptions(isMobile),
         columns: tableColumns,
         data: usersResponse?.records ?? [],

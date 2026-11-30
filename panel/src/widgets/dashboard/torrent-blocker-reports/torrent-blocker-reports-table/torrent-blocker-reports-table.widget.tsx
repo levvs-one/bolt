@@ -4,7 +4,6 @@ import {
     MRT_ShowHideColumnsButton,
     useMantineReactTable
 } from '@kastov/mantine-react-table-open'
-import { MRT_Localization_RU } from '@kastov/mantine-react-table-open/locales/ru/index.esm.mjs'
 import { ActionIcon, ActionIconGroup, Box, Tooltip } from '@mantine/core'
 import { modals } from '@mantine/modals'
 import { JsonEditor } from 'json-edit-react'
@@ -30,7 +29,11 @@ import {
 } from '@shared/api/hooks'
 import { JSON_EDITOR_TEXT, useJsonEditorTheme, usePreventTableBackScroll } from '@shared/hooks'
 import { useIsMobile } from '@shared/hooks'
-import { DEFAULT_PAGINATION_STATE, useMrtTableBinding } from '@shared/lib/mrt-table-store'
+import {
+    DEFAULT_PAGINATION_STATE,
+    getMrtLocalization,
+    useMrtTableBinding
+} from '@shared/lib/mrt-table-store'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { DataTableShared } from '@shared/ui/table'
 import { getBoltTableOptions } from '@shared/ui/table'
@@ -93,7 +96,7 @@ export function TorrentBlockerReportsTableWidget() {
     usePreventTableBackScroll()
 
     const table = useMantineReactTable({
-        localization: i18n.language.startsWith('ru') ? MRT_Localization_RU : undefined,
+        localization: getMrtLocalization(i18n.language),
         ...getBoltTableOptions(isMobile),
         columns: tableColumns,
         data: tbReportsResponse?.records ?? [],

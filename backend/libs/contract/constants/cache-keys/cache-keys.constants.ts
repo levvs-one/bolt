@@ -1,5 +1,7 @@
 import { TSubscriptionTemplateType } from '../subscription-template';
 
+export const RAW_CACHE_INVALIDATION_CHANNEL = 'l1:invalidate';
+
 export const CACHE_KEYS = {
     SUBSCRIPTION_SETTINGS: 'subscription_settings',
     EXTERNAL_SQUAD_SETTINGS: (uuid: string) => `external_squad_settings:${uuid}`,

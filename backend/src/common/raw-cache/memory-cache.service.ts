@@ -4,10 +4,11 @@ import { LRUCache } from 'lru-cache';
 
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 
+import { RAW_CACHE_INVALIDATION_CHANNEL } from '@libs/contracts/constants/cache-keys';
+
 @Injectable()
 export class MemoryCacheService implements OnModuleInit, OnModuleDestroy {
     private readonly logger = new Logger(MemoryCacheService.name);
-    private static readonly CHANNEL = 'l1:invalidate';
 
     private readonly cache = new LRUCache<string, object | string>({
         max: 1000,
@@ -33,7 +34,7 @@ export class MemoryCacheService implements OnModuleInit, OnModuleDestroy {
             else this.cache.delete(key);
         });
 
-        await this.subscriber.subscribe(MemoryCacheService.CHANNEL);
+        await this.subscriber.subscribe(RAW_CACHE_INVALIDATION_CHANNEL);
     }
 
     get<T>(key: string): T | undefined {
@@ -46,12 +47,14 @@ export class MemoryCacheService implements OnModuleInit, OnModuleDestroy {
 
     async invalidate(key: string): Promise<void> {
         this.cache.delete(key);
-        await this.redis.publish(MemoryCacheService.CHANNEL, key);
+        await this.redis.publish(RAW_CACHE_INVALIDATION_CHANNEL, key);
     }
 
     async invalidateMany(keys: string[]): Promise<void> {
         for (const key of keys) this.cache.delete(key);
-        await Promise.all(keys.map((key) => this.redis.publish(MemoryCacheService.CHANNEL, key)));
+        await Promise.all(
+            keys.map((key) => this.redis.publish(RAW_CACHE_INVALIDATION_CHANNEL, key)),
+        );
     }
 
     async onModuleDestroy() {

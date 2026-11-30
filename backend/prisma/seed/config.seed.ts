@@ -9,6 +9,7 @@ import { Redis } from 'ioredis';
 
 import { getRedisConnectionOptions } from '@common/utils';
 
+import { clearRedisCache } from './clear-redis-cache';
 import {
     checkupExternalSquads,
     fixOldMigrations,
@@ -69,10 +70,11 @@ async function checkDatabaseConnection() {
 }
 
 async function clearRedis() {
-    logger.start('Clearing Redis...');
+    logger.start('Clearing Redis cache...');
 
+    let redis: Redis | undefined;
     try {
-        const redis = new Redis({
+        redis = new Redis({
             ...getRedisConnectionOptions(
                 process.env.REDIS_SOCKET,
                 process.env.REDIS_HOST,
@@ -85,13 +87,15 @@ async function clearRedis() {
             username: process.env.REDIS_USERNAME || undefined,
         });
 
-        await redis.flushdb();
+        await clearRedisCache(redis);
         await redis.quit();
 
-        logger.success('Redis cleared');
+        logger.success('Redis cache cleared');
     } catch (error) {
-        logger.error('Redis clearing error:', error);
-        logger.warn('Continuing without Redis clearing...');
+        logger.error('Redis cache clearing error:', error);
+        logger.warn('Continuing without Redis cache clearing...');
+    } finally {
+        redis?.disconnect();
     }
 }
 
@@ -104,8 +108,6 @@ async function seedAll() {
         isConnected = await checkDatabaseConnection();
 
         if (isConnected) {
-            await clearRedis();
-
             const totalSteps = SEED_STEPS.length;
 
             for (let i = 0; i < totalSteps; i++) {
@@ -116,6 +118,8 @@ async function seedAll() {
                 await step.fn(prisma);
                 logger.success(`${stepNumber} ${step.name}`);
             }
+
+            await clearRedis();
 
             break;
         } else {

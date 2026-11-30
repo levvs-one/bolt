@@ -685,16 +685,24 @@ export class ResolveProxyConfigService {
     }
 
     private deduplicateRemark(remark: string, knownRemarks: Map<string, number>): string {
-        const currentCount = knownRemarks.get(remark) || 0;
-        knownRemarks.set(remark, currentCount + 1);
+        const nextSuffix = knownRemarks.get(remark);
 
-        if (currentCount === 0) {
+        if (nextSuffix === undefined) {
+            const hasExistingSuffix = remark.includes('^~') && remark.endsWith('~^');
+            knownRemarks.set(remark, hasExistingSuffix ? 1 : 2);
             return remark;
         }
 
-        const hasExistingSuffix = remark.includes('^~') && remark.endsWith('~^');
-        const suffix = hasExistingSuffix ? currentCount : currentCount + 1;
-        return `${remark} ^~${suffix}~^`;
+        let suffix = nextSuffix;
+        let uniqueRemark = `${remark} ^~${suffix}~^`;
+        while (knownRemarks.has(uniqueRemark)) {
+            suffix++;
+            uniqueRemark = `${remark} ^~${suffix}~^`;
+        }
+
+        knownRemarks.set(remark, suffix + 1);
+        knownRemarks.set(uniqueRemark, 1);
+        return uniqueRemark;
     }
 
     private applyHostOverrides(

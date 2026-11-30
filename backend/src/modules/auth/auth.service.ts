@@ -755,6 +755,11 @@ export class AuthService {
         const email = 'email' in claims && typeof claims.email === 'string' ? claims.email : null;
         const hasCustomClaim =
             REMNAWAVE_CUSTOM_CLAIM_KEY in claims && claims[REMNAWAVE_CUSTOM_CLAIM_KEY] === true;
+        const isEmailVerified = 'email_verified' in claims && claims.email_verified === true;
+
+        if (email && !hasCustomClaim && !isEmailVerified) {
+            return { email: null, error: 'Email in ID token is not verified' };
+        }
 
         return {
             email,

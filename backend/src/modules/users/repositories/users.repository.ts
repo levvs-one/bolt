@@ -1547,10 +1547,10 @@ export class UsersRepository {
         const result = await this.qb.kysely
             .selectFrom('users')
             .select([
-                sql<number>`count(*) filter (where created_at >= ${start} and created_at < ${endExclusive})::int`.as(
+                sql<number>`count(*) filter (where created_at >= (${start}::timestamptz AT TIME ZONE 'UTC') and created_at < (${endExclusive}::timestamptz AT TIME ZONE 'UTC'))::int`.as(
                     'createdCount',
                 ),
-                sql<number>`count(*) filter (where expire_at >= ${start} and expire_at < ${endExclusive})::int`.as(
+                sql<number>`count(*) filter (where expire_at >= (${start}::timestamptz AT TIME ZONE 'UTC') and expire_at < (${endExclusive}::timestamptz AT TIME ZONE 'UTC'))::int`.as(
                     'expiredCount',
                 ),
             ])
@@ -1563,13 +1563,14 @@ export class UsersRepository {
     }
 
     public async getUsersRecap(): Promise<{ total: number; newUsersThisMonth: number }> {
-        const startOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+        const now = new Date();
+        const startOfMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 
         const result = await this.qb.kysely
             .selectFrom('users')
             .select([
                 sql<bigint>`count(*)::int`.as('total'),
-                sql<bigint>`count(*) filter (where created_at >= ${startOfMonth})::int`.as(
+                sql<bigint>`count(*) filter (where created_at >= (${startOfMonth}::timestamptz AT TIME ZONE 'UTC'))::int`.as(
                     'newUsersThisMonth',
                 ),
             ])

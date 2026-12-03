@@ -4,19 +4,29 @@ import { useNavigate } from 'react-router'
 
 import { boltText } from '@shared/constants/bolt-texts'
 
+import {
+    detectPreferredLanguage,
+    useCurrentLang,
+    useIsConfigLoaded
+} from '@entities/app-config-store'
+
 import classes from './ServerError.module.css'
 
 export function ErrorPageComponent() {
     const navigate = useNavigate()
-    // Страница ошибки может открыться до загрузки конфига: язык — из браузера.
-    const lang = navigator.language.split('-')[0] as TSubscriptionPageLanguageCode
+    const currentLang = useCurrentLang()
+    const isConfigLoaded = useIsConfigLoaded()
+    // До загрузки конфига выбранного языка в сторе ещё нет: берём сохранённый или браузерный.
+    const lang = (
+        isConfigLoaded ? currentLang : (detectPreferredLanguage() ?? currentLang)
+    ) as TSubscriptionPageLanguageCode
 
     const handleRefresh = () => {
         navigate(0)
     }
 
     return (
-        <div className={classes.root}>
+        <div className={classes.root} dir={lang === 'fa' ? 'rtl' : 'ltr'}>
             <Container>
                 <div className={classes.label}>500</div>
                 <Title className={classes.title}>{boltText('errorTitle', lang)}</Title>

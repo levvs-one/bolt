@@ -13,13 +13,17 @@ detector.init({
     caches: ['localStorage']
 })
 
+/** Язык из сохранённого выбора или браузера — пока конфиг со списком языков не загружен. */
+export function detectPreferredLanguage(): string | undefined {
+    const detected = detector.detect()
+    const lang = Array.isArray(detected) ? detected[0] : detected
+    return lang?.split('-')[0]
+}
+
 function detectLanguage(
     supportedLocales: TSubscriptionPageLanguageCode[]
 ): TSubscriptionPageLanguageCode {
-    const detected = detector.detect()
-
-    const lang = Array.isArray(detected) ? detected[0] : detected
-    const shortLang = lang?.split('-')[0]
+    const shortLang = detectPreferredLanguage()
 
     if (shortLang && supportedLocales.includes(shortLang as TSubscriptionPageLanguageCode)) {
         detector.cacheUserLanguage(shortLang)

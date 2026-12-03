@@ -1,19 +1,21 @@
+import { ErrorPageComponent } from '@pages/errors/5xx-error/server-error.component'
+import { GetSubscriptionInfoByShortUuidCommand } from '@remnawave/backend-contract'
 import {
     APP_CONFIG_ROUTE_LEADING_PATH,
     SubscriptionPageRawConfigSchema
 } from '@remnawave/subscription-page-types'
-import { GetSubscriptionInfoByShortUuidCommand } from '@remnawave/backend-contract'
-import { Outlet } from 'react-router'
-import { useLayoutEffect } from 'react'
 import consola from 'consola/browser'
 import { ofetch } from 'ofetch'
+import { useLayoutEffect, useState } from 'react'
+import { Outlet } from 'react-router'
 
+import { LoadingScreen } from '@shared/ui'
+
+import { useAppConfigStoreActions, useIsConfigLoaded } from '@entities/app-config-store'
 import {
     useSubscriptionInfoStoreActions,
     useSubscriptionInfoStoreInfo
 } from '@entities/subscription-info-store'
-import { useAppConfigStoreActions, useIsConfigLoaded } from '@entities/app-config-store'
-import { LoadingScreen } from '@shared/ui'
 
 import classes from './root.module.css'
 
@@ -23,6 +25,8 @@ export function RootLayout() {
 
     const { subscription } = useSubscriptionInfoStoreInfo()
     const isConfigLoaded = useIsConfigLoaded()
+    // Без конфига или данных подписки страницу не собрать: вместо вечной загрузки — экран сбоя.
+    const [isLoadFailed, setIsLoadFailed] = useState(false)
 
     useLayoutEffect(() => {
         const subPageDiv = document.getElementById('sbpg')
@@ -41,6 +45,7 @@ export function RootLayout() {
                     })
                 } catch (error) {
                     consola.log(error)
+                    setIsLoadFailed(true)
                 } finally {
                     subPageDiv.remove()
                 }
@@ -61,17 +66,23 @@ export function RootLayout() {
 
                 if (!parsedConfig.success) {
                     consola.error('Failed to parse app config:', parsedConfig.error)
+                    setIsLoadFailed(true)
                     return
                 }
 
                 configActions.setConfig(parsedConfig.data)
             } catch (error) {
                 consola.error('Failed to fetch app config:', error)
+                setIsLoadFailed(true)
             }
         }
 
         fetchConfig()
     }, [])
+
+    if (isLoadFailed) {
+        return <ErrorPageComponent />
+    }
 
     if (!isConfigLoaded || !subscription) {
         return (

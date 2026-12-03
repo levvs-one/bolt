@@ -66,10 +66,15 @@ export class StartAllNodesByProfileQueueProcessor extends WorkerHost {
         emitter: string;
         force?: boolean;
     }) {
-        await this.nodesQueuesService.queues.startNode.pause();
-        await this.nodesQueuesService.queues.startAllNodes.pause();
+        const queues = [
+            this.nodesQueuesService.queues.startNode,
+            this.nodesQueuesService.queues.startAllNodes,
+        ];
+        let processError: unknown;
 
         try {
+            for (const queue of queues) await queue.pause();
+
             const findNodesByCriteriaResult = await this.queryBus.execute(
                 new FindNodesByCriteriaQuery({
                     isDisabled: false,
@@ -410,12 +415,24 @@ export class StartAllNodesByProfileQueueProcessor extends WorkerHost {
                 `Started all nodes with profile ${payload.profileUuid} in ${Date.now() - startTime}ms`,
             );
         } catch (error) {
+            processError = error;
             this.logger.error(
                 `Error handling "${NODES_JOB_NAMES.START_ALL_BY_PROFILE}" job: ${error}`,
             );
+            throw error;
         } finally {
-            await this.nodesQueuesService.queues.startNode.resume();
-            await this.nodesQueuesService.queues.startAllNodes.resume();
+            await Promise.allSettled(queues.map(async (queue) => queue.resume())).then(
+                (results) => {
+                    const errors = results
+                        .filter((result) => result.status === 'rejected')
+                        .map((result) => result.reason);
+                    if (errors.length > 0) {
+                        throw new AggregateError(errors, 'Failed to resume node start queues', {
+                            cause: processError,
+                        });
+                    }
+                },
+            );
         }
     }
 

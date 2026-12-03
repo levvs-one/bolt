@@ -72,7 +72,10 @@ export class SubscriptionTemplateService {
                 return fail(ERRORS.SUBSCRIPTION_TEMPLATE_NOT_FOUND);
             }
 
-            if (name && name === DEFAULT_TEMPLATE_NAME) {
+            if (
+                name !== undefined &&
+                (name === DEFAULT_TEMPLATE_NAME || template.name === DEFAULT_TEMPLATE_NAME)
+            ) {
                 return fail(ERRORS.RESERVED_TEMPLATE_NAME);
             }
 

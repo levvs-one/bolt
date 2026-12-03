@@ -9,6 +9,7 @@ import { AxiosError } from 'axios';
 import { createHmac, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { catchError, firstValueFrom } from 'rxjs';
+import { z } from 'zod';
 
 import { HttpService } from '@nestjs/axios';
 import { Injectable, Logger } from '@nestjs/common';
@@ -54,6 +55,7 @@ import {
 const scryptAsync = promisify(scrypt);
 const REMNAWAVE_CUSTOM_CLAIM_KEY = 'remnawaveAccess';
 const OAUTH2_SCOPES = ['email', 'profile', 'openid'];
+const TELEGRAM_ID_SCHEMA = z.union([z.string(), z.int().positive()]).transform(String);
 
 @Injectable()
 export class AuthService {
@@ -1113,8 +1115,11 @@ export class AuthService {
         );
 
         const tokenData = arctic.decodeIdToken(tokens.idToken());
+        const telegramId = TELEGRAM_ID_SCHEMA.safeParse(
+            'id' in tokenData ? tokenData.id : undefined,
+        );
 
-        if (!('id' in tokenData) || typeof tokenData.id !== 'string') {
+        if (!telegramId.success) {
             return {
                 email: null,
                 hasCustomClaim: false,
@@ -1122,16 +1127,16 @@ export class AuthService {
             };
         }
 
-        if (!settings.oauth2Settings.telegram.allowedIds.includes(tokenData.id)) {
+        if (!settings.oauth2Settings.telegram.allowedIds.includes(telegramId.data)) {
             return {
                 email: null,
                 hasCustomClaim: false,
-                error: `Telegram ID ${tokenData.id} is not in the allowed list`,
+                error: `Telegram ID ${telegramId.data} is not in the allowed list`,
             };
         }
 
         return {
-            email: tokenData.id,
+            email: telegramId.data,
             hasCustomClaim: false,
             error: undefined,
         };

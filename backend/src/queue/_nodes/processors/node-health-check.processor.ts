@@ -81,7 +81,7 @@ export class NodeHealthCheckQueueProcessor extends WorkerHost {
             this.logger.error(
                 `Error handling "${NODES_JOB_NAMES.NODE_HEALTH_CHECK}" job: ${error}`,
             );
-            return;
+            throw error;
         }
     }
 
@@ -94,7 +94,7 @@ export class NodeHealthCheckQueueProcessor extends WorkerHost {
         if (stats.xrayInfo === null) {
             this.logger.error(`Node ${nodeUuid} – xrayInfo is null`);
 
-            await this.commandBus.execute(
+            const nodeUpdatedResponse = await this.commandBus.execute(
                 new UpdateNodeCommand({
                     uuid: nodeUuid,
                     isConnected: false,
@@ -102,6 +102,10 @@ export class NodeHealthCheckQueueProcessor extends WorkerHost {
                     lastStatusMessage: 'Required info is missing. Outdated version?',
                 }),
             );
+
+            if (!nodeUpdatedResponse.isOk) {
+                throw new Error(`Failed to mark Node ${nodeUuid} as disconnected`);
+            }
 
             return;
         }
@@ -138,7 +142,7 @@ export class NodeHealthCheckQueueProcessor extends WorkerHost {
             );
 
             if (!nodeUpdatedResponse.isOk) {
-                return;
+                throw new Error(`Failed to restore connection state for Node ${nodeUuid}`);
             }
 
             await this.nodesQueuesService.startNode({ nodeUuid });
@@ -173,7 +177,7 @@ export class NodeHealthCheckQueueProcessor extends WorkerHost {
         );
 
         if (!newNodeEntity.isOk) {
-            return;
+            throw new Error(`Failed to save disconnected Node ${nodeUuid}`);
         }
 
         await this.nodesQueuesService.startNode({ nodeUuid });

@@ -278,6 +278,12 @@ export class MihomoGeneratorService {
                     node.alpn = opts.alpn.split(',');
                 }
 
+                if (opts.verifyPeerCertByName && node.type !== 'ss') {
+                    node['name-cert-verify'] = this.resolveCertificateVerificationName(
+                        opts.verifyPeerCertByName,
+                    );
+                }
+
                 if (opts.pinnedPeerCertSha256 && node.type !== 'ss') {
                     node.fingerprint = this.resolveCertificateFingerprint(
                         opts.pinnedPeerCertSha256,
@@ -330,6 +336,15 @@ export class MihomoGeneratorService {
             throw new Error('Invalid pinned certificate SHA-256');
         }
         return fingerprint.toLowerCase();
+    }
+
+    private resolveCertificateVerificationName(names: string): string {
+        // Mihomo accepts one name; keep verification within Xray's allowed names.
+        const name = names.split(',')[0].trim();
+        if (!name) {
+            throw new Error('Invalid certificate verification name');
+        }
+        return name;
     }
 
     private resolveClashNetwork(host: ResolvedProxyConfig): string {
@@ -788,12 +803,16 @@ export class MihomoGeneratorService {
 
     private buildHysteria2TlsFields(host: ResolvedProxyConfig): Record<string, unknown> {
         if (host.security !== 'tls') return {};
-        const { serverName, pinnedPeerCertSha256, fingerprint, alpn } = host.securityOptions;
+        const { serverName, pinnedPeerCertSha256, verifyPeerCertByName, fingerprint, alpn } =
+            host.securityOptions;
 
         return {
             ...(serverName && { sni: serverName }),
             ...(pinnedPeerCertSha256 && {
                 fingerprint: this.resolveCertificateFingerprint(pinnedPeerCertSha256),
+            }),
+            ...(verifyPeerCertByName && {
+                'name-cert-verify': this.resolveCertificateVerificationName(verifyPeerCertByName),
             }),
             ...(fingerprint && { 'client-fingerprint': fingerprint }),
             ...(alpn && { alpn: alpn.split(',') }),

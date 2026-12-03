@@ -24,7 +24,11 @@ const generator = new MihomoGeneratorService({
     getCachedTemplateByType: async () => ({}),
 } as unknown as SubscriptionTemplateService);
 
-async function generateConfig(protocol: 'vless' | 'hysteria', pin: string | null) {
+async function generateConfig(
+    protocol: 'vless' | 'trojan' | 'hysteria',
+    pin: string | null,
+    verifyPeerCertByName: string | null = null,
+) {
     const host = new HostWithRawInbound({
         remark: protocol,
         address: 'vpn.example',
@@ -35,6 +39,7 @@ async function generateConfig(protocol: 'vless' | 'hysteria', pin: string | null
         excludeFromSubscriptionTypes: [],
         mapper: {},
         pinnedPeerCertSha256: pin,
+        verifyPeerCertByName,
         rawInbound: {
             tag: protocol,
             protocol,
@@ -52,13 +57,14 @@ async function generateConfig(protocol: 'vless' | 'hysteria', pin: string | null
         user: {
             status: USERS_STATUS.ACTIVE,
             vlessUuid: '921f85e4-89ea-4623-94a1-bd510fb8ba26',
+            trojanPassword: 'test-password',
         } as UserEntity,
         subscriptionSettings: new SubscriptionSettingsEntity({ isShowCustomRemarks: false }),
     });
     return generator.generateConfig(hosts);
 }
 
-for (const protocol of ['vless', 'hysteria'] as const) {
+for (const protocol of ['vless', 'trojan', 'hysteria'] as const) {
     test(`pins the full certificate for ${protocol} without disabling verification`, async () => {
         for (const pin of [
             PIN_HEX,
@@ -87,6 +93,31 @@ for (const protocol of ['vless', 'hysteria'] as const) {
     test(`does not emit an unverified ${protocol} proxy for a malformed pin`, async () => {
         for (const pin of ['invalid', ' ', `,${PIN_HEX}`]) {
             assert.equal(await generateConfig(protocol, pin), '');
+        }
+    });
+
+    test(`retains the configured ${protocol} certificate name without changing SNI`, async () => {
+        for (const [names, expected] of [
+            ['cert.example', 'cert.example'],
+            ['cert.example,backup.example', 'cert.example'],
+            ['  cert.example  , backup.example', 'cert.example'],
+            ['', undefined],
+            [null, undefined],
+        ] as const) {
+            const config = load(await generateConfig(protocol, null, names)) as {
+                proxies: Record<string, unknown>[];
+            };
+            const proxy = config.proxies[0];
+            assert.equal(proxy['name-cert-verify'], expected, String(names));
+            assert.equal(proxy[protocol === 'vless' ? 'servername' : 'sni'], 'vpn.example');
+            assert.equal(proxy['skip-cert-verify'], undefined);
+            assert.equal(proxy.fingerprint, undefined);
+        }
+    });
+
+    test(`does not silently discard an empty ${protocol} certificate verification name`, async () => {
+        for (const names of [' ', ',cert.example']) {
+            assert.equal(await generateConfig(protocol, null, names), '');
         }
     });
 }

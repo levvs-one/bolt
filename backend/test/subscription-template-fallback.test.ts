@@ -51,6 +51,11 @@ function createService(type: TSubscriptionTemplateType) {
                 templates.set(template.uuid, template);
                 return template;
             },
+            deleteByUUID: async (uuid: string) => {
+                // A subscription can refill the old cache before the deletion commits.
+                await service.getCachedTemplateByType(type, templates.get(uuid)!.name);
+                return templates.delete(uuid);
+            },
         } as unknown as SubscriptionTemplateRepository,
         {
             get: async (key: string) => cache.get(key),
@@ -108,5 +113,21 @@ for (const type of ['SINGBOX', 'XRAY_JSON', 'MIHOMO', 'CLASH', 'STASH'] as const
         const first = await fixture.service.getCachedTemplateByType(type, 'Custom');
         assert.deepEqual(await fixture.service.getCachedTemplateByType(type, 'Custom'), first);
         assert.equal(fixture.lookup.mock.callCount(), 1);
+    });
+
+    test(`deleting a ${type} template clears content cached during the database write`, async () => {
+        const fixture = createService(type);
+        await fixture.service.getCachedTemplateByType(type, 'Custom');
+        if (type === 'XRAY_JSON') {
+            fixture.cache.set(CACHE_KEYS.XRAY_JSON_TEMPLATE('Custom'), { outbounds: [] });
+        }
+        assert.equal((await fixture.service.deleteTemplate('Custom')).isOk, true);
+        assert.deepEqual(
+            await fixture.service.getCachedTemplateByType(type, 'Custom'),
+            await fixture.service.getCachedTemplateByType(type),
+        );
+        if (type === 'XRAY_JSON') {
+            assert.equal(fixture.cache.has(CACHE_KEYS.XRAY_JSON_TEMPLATE('Custom')), false);
+        }
     });
 }

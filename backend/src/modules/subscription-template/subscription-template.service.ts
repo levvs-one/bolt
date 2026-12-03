@@ -189,9 +189,9 @@ export class SubscriptionTemplateService {
                 return fail(ERRORS.RESERVED_TEMPLATE_CANNOT_BE_DELETED);
             }
 
-            await this.removeCachedTemplate(template.uuid, template.templateType, template.name);
-
             await this.subscriptionTemplateRepository.deleteByUUID(uuid);
+
+            await this.removeCachedTemplate(template.uuid, template.templateType, template.name);
 
             return ok(true);
         } catch (error) {

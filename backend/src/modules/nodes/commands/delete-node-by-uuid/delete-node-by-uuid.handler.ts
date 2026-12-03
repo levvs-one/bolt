@@ -1,3 +1,5 @@
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
+
 import { Logger } from '@nestjs/common';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 
@@ -15,8 +17,9 @@ export class DeleteNodeByUuidHandler implements ICommandHandler<DeleteNodeByUuid
             await this.nodesRepository.deleteByUUID(command.uuid);
             return;
         } catch (error: unknown) {
+            if (error instanceof PrismaClientKnownRequestError && error.code === 'P2025') return;
             this.logger.error(`Error: ${error}`);
-            return;
+            throw error;
         }
     }
 }

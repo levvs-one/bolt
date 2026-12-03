@@ -5,6 +5,7 @@ import { Logger } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 
 import { AxiosService } from '@common/axios';
+import { ERRORS } from '@libs/contracts/constants';
 
 import { DeleteNodeByUuidCommand } from '@modules/nodes/commands/delete-node-by-uuid';
 import { UpdateNodeCommand } from '@modules/nodes/commands/update-node';
@@ -35,8 +36,8 @@ export class StopNodeProcessor extends WorkerHost {
             const result = await this.queryBus.execute(new GetNodeByUuidQuery(nodeUuid));
 
             if (!result.isOk) {
-                this.logger.error(`Node ${nodeUuid} not found`);
-                return false;
+                if (result.code === ERRORS.NODE_NOT_FOUND.code) return false;
+                throw new Error(`Failed to read Node ${nodeUuid} before stopping`);
             }
 
             if (isNeedToBeDeleted) {
@@ -44,16 +45,18 @@ export class StopNodeProcessor extends WorkerHost {
                 return true;
             }
 
-            await this.axios.stopXray({
+            const stopped = await this.axios.stopXray({
                 address: result.response.address,
                 port: result.response.port,
                 proxyUrl: result.response.proxyUrl,
             });
 
-            // TODO: disable plugins?
+            if (!stopped.isOk) {
+                throw new Error(`Failed to stop Node ${nodeUuid}`);
+            }
 
             if (!isNeedToBeDeleted) {
-                await this.commandBus.execute(
+                const updated = await this.commandBus.execute(
                     new UpdateNodeCommand({
                         uuid: result.response.uuid,
                         lastStatusMessage: null,
@@ -63,12 +66,15 @@ export class StopNodeProcessor extends WorkerHost {
                         isDisabled: true,
                     }),
                 );
+                if (!updated.isOk) {
+                    throw new Error(`Failed to save stopped Node ${nodeUuid}`);
+                }
             }
 
             return true;
         } catch (error) {
             this.logger.error(`Error handling "${NODES_JOB_NAMES.STOP_NODE}" job: ${error}`);
-            return false;
+            throw error;
         }
     }
 }

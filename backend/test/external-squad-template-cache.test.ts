@@ -14,7 +14,7 @@ for (const [action, initial, next] of [
     ['replace', 'old-template', 'new-template'],
     ['remove', 'old-template', null],
 ] as const) {
-    test(`external squad template ${action} invalidates cached results after persistence`, async (context) => {
+    test(`external squad template ${action} invalidates cached results after persistence`, async () => {
         const uuid = '921f85e4-89ea-4623-94a1-bd510fb8ba26';
         let selected: string | null = initial;
         const cache = new Map<string, string>();
@@ -33,21 +33,17 @@ for (const [action, initial, next] of [
                 templates: selected ? [{ templateType: 'MIHOMO', templateUuid: selected }] : [],
             }),
             getTemplateName: async () => selected,
-            update: async () => ({ uuid }),
+            update: async () => {
+                // A subscription can read the old assignment while the write is in progress.
+                await handler.execute(query);
+                selected = next;
+                return { uuid };
+            },
         } as unknown as ExternalSquadRepository;
         const handler = new GetCachedTemplateNameHandler(repository, rawCache);
         const query = new GetCachedTemplateNameQuery(uuid, 'MIHOMO');
         const service = new ExternalSquadService(repository, {} as SquadsQueueService, rawCache);
 
-        context.mock.method(
-            service as unknown as { syncExternalSquadTemplates: () => Promise<void> },
-            'syncExternalSquadTemplates',
-            async () => {
-                // A subscription can read the old assignment while the write is in progress.
-                await handler.execute(query);
-                selected = next;
-            },
-        );
         assert.equal((await handler.execute(query)).isOk, initial !== null);
         const updated = await service.updateExternalSquad({
             uuid,

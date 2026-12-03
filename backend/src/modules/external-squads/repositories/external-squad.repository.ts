@@ -52,8 +52,14 @@ export class ExternalSquadRepository implements ICrud<ExternalSquadEntity> {
 
     public async update({
         uuid,
+        templates,
         ...data
-    }: Partial<ExternalSquadEntity>): Promise<ExternalSquadEntity> {
+    }: Partial<ExternalSquadEntity> & {
+        templates?: {
+            templateType: TSubscriptionTemplateType;
+            templateUuid: string;
+        }[];
+    }): Promise<ExternalSquadEntity> {
         const result = await this.prisma.tx.externalSquads.update({
             where: {
                 uuid,
@@ -66,6 +72,13 @@ export class ExternalSquadRepository implements ICrud<ExternalSquadEntity> {
                 responseHeadersRemove: data.responseHeadersRemove,
                 hwidSettings: wrapDbNull(data.hwidSettings, true),
                 customRemarks: wrapDbNull(data.customRemarks, true),
+                externalSquadsTemplates:
+                    templates === undefined
+                        ? undefined
+                        : {
+                              deleteMany: {},
+                              createMany: { data: templates, skipDuplicates: true },
+                          },
             },
         });
 
@@ -202,43 +215,6 @@ export class ExternalSquadRepository implements ICrud<ExternalSquadEntity> {
         }
 
         return new ExternalSquadWithInfoEntity(result);
-    }
-
-    public async createTemplates(
-        templates: {
-            templateType: TSubscriptionTemplateType;
-            templateUuid: string;
-        }[],
-        externalSquadUuid: string,
-    ): Promise<{
-        affectedCount: number;
-    }> {
-        const result = await this.prisma.tx.externalSquadsTemplates.createMany({
-            data: templates.map((template) => ({
-                externalSquadUuid,
-                templateType: template.templateType,
-                templateUuid: template.templateUuid,
-            })),
-            skipDuplicates: true,
-        });
-
-        return {
-            affectedCount: result.count,
-        };
-    }
-
-    public async cleanTemplates(externalSquadUuid: string): Promise<{
-        affectedCount: number;
-    }> {
-        const result = await this.prisma.tx.externalSquadsTemplates.deleteMany({
-            where: {
-                externalSquadUuid,
-            },
-        });
-
-        return {
-            affectedCount: result.count,
-        };
     }
 
     public async addUsersToExternalSquad(externalSquadUuid: string): Promise<{

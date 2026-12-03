@@ -1,4 +1,3 @@
-import { Transactional } from '@nestjs-cls/transactional';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 
 import { Injectable, Logger } from '@nestjs/common';
@@ -6,7 +5,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { RawCacheService } from '@common/raw-cache';
 import { fail, ok, TResult } from '@common/types';
 import { missingReferenceError } from '@common/utils';
-import { CACHE_KEYS, TSubscriptionTemplateType } from '@libs/contracts/constants';
+import { CACHE_KEYS } from '@libs/contracts/constants';
 import { ERRORS } from '@libs/contracts/constants/errors';
 import { ResolvedProxyConfigSchema } from '@libs/contracts/models';
 
@@ -149,11 +148,8 @@ export class ExternalSquadService {
                 hwidSettings: hwidSettings,
                 customRemarks: customRemarks,
                 subpageConfigUuid: subpageConfigUuid,
+                templates,
             });
-
-            if (templates !== undefined) {
-                await this.syncExternalSquadTemplates(externalSquad, templates);
-            }
 
             const templateTypes = new Set(
                 [...externalSquad.templates, ...(templates ?? [])].map(
@@ -188,29 +184,6 @@ export class ExternalSquadService {
 
             return fail(ERRORS.UPDATE_EXTERNAL_SQUAD_ERROR);
         }
-    }
-
-    @Transactional()
-    private async syncExternalSquadTemplates(
-        externalSquad: ExternalSquadEntity,
-        templates: {
-            templateType: TSubscriptionTemplateType;
-            templateUuid: string;
-        }[],
-    ) {
-        /* Clean & Add templates */
-        await this.externalSquadRepository.cleanTemplates(externalSquad.uuid);
-
-        if (templates.length > 0) {
-            await this.externalSquadRepository.createTemplates(
-                templates.map((template) => ({
-                    templateType: template.templateType,
-                    templateUuid: template.templateUuid,
-                })),
-                externalSquad.uuid,
-            );
-        }
-        /* Clean & Add templates */
     }
 
     public async deleteExternalSquad(uuid: string): Promise<TResult<boolean>> {

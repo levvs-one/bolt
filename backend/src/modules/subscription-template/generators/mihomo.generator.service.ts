@@ -503,7 +503,18 @@ export class MihomoGeneratorService {
         ds: Record<string, unknown>,
         mihomoX25519?: boolean,
     ): Record<string, unknown> {
-        const settings: Record<string, unknown> = {};
+        const usesTls = ds.security === 'tls' || ds.security === 'reality';
+        // Mihomo inherits omitted fields, while Xray uses an independent download stream.
+        const settings: Record<string, unknown> = {
+            tls: usesTls,
+            alpn: [],
+            'reality-opts': { 'public-key': '' },
+            'skip-cert-verify': false,
+            'name-cert-verify': '',
+            fingerprint: '',
+            servername: '',
+            'client-fingerprint': '',
+        };
 
         if (ds.address) {
             settings.server = ds.address;
@@ -512,9 +523,7 @@ export class MihomoGeneratorService {
             settings.port = ds.port;
         }
 
-        if (ds.security === 'tls' || ds.security === 'reality') {
-            settings.tls = true;
-
+        if (usesTls) {
             const securitySettings = (
                 ds.security === 'reality' ? ds.realitySettings : ds.tlsSettings
             ) as Record<string, unknown> | undefined;

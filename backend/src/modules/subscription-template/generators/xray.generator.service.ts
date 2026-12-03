@@ -497,8 +497,9 @@ export class XrayGeneratorService {
                 const credentials = Buffer.from(`${link.method}:${link.password}`).toString(
                     'base64',
                 );
+                const queryPart = query ? `/?${query}` : '';
 
-                return `ss://${credentials}@${address}:${link.port}#${remark}`;
+                return `ss://${credentials}@${address}:${link.port}${queryPart}#${remark}`;
             }
 
             case 'hysteria2': {

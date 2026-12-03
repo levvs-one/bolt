@@ -1,5 +1,6 @@
 import { Job } from 'bullmq';
 import { createHmac } from 'node:crypto';
+import { defer } from 'rxjs';
 import { firstValueFrom } from 'rxjs';
 import { throwError } from 'rxjs';
 import { catchError } from 'rxjs';
@@ -22,6 +23,7 @@ export class WebhookLoggerQueueProcessor extends WorkerHost {
     private readonly logger = new Logger(WebhookLoggerQueueProcessor.name);
 
     private readonly webhookSecret: string | undefined;
+    private readonly webhookRequestTimeoutMs: number;
 
     constructor(
         private readonly httpService: HttpService,
@@ -29,6 +31,7 @@ export class WebhookLoggerQueueProcessor extends WorkerHost {
     ) {
         super();
         this.webhookSecret = this.configService.get('WEBHOOK_SECRET_HEADER');
+        this.webhookRequestTimeoutMs = this.configService.getOrThrow('WEBHOOK_REQUEST_TIMEOUT_MS');
     }
 
     async process(job: Job) {
@@ -43,7 +46,8 @@ export class WebhookLoggerQueueProcessor extends WorkerHost {
 
     private async handleSendWebhook(job: Job<IBaseWebhookLogger>) {
         try {
-            if (!job.data.url || !this.webhookSecret) {
+            const webhookUrl = job.data.url;
+            if (!webhookUrl || !this.webhookSecret) {
                 this.logger.error('Webhook URL or secret is not set');
                 return { isOk: false };
             }
@@ -53,29 +57,31 @@ export class WebhookLoggerQueueProcessor extends WorkerHost {
                 .digest('hex');
 
             await firstValueFrom(
-                this.httpService
-                    .post(job.data.url, job.data.payload, {
+                defer(() =>
+                    this.httpService.post(webhookUrl, job.data.payload, {
+                        timeout: this.webhookRequestTimeoutMs,
+                        signal: AbortSignal.timeout(this.webhookRequestTimeoutMs),
                         headers: {
                             'Content-Type': 'application/json',
                             'X-Remnawave-Signature': signature,
                             'X-Remnawave-Timestamp': job.data.timestamp,
                             'User-Agent': 'Remnawave',
                         },
-                    })
-                    .pipe(
-                        retry({
-                            count: 3,
-                            delay: 5000,
-                        }),
-                        catchError((error) =>
-                            throwError(
-                                () =>
-                                    new Error(
-                                        `Failed to send webhook after 3 retries: ${error.message}`,
-                                    ),
-                            ),
+                    }),
+                ).pipe(
+                    retry({
+                        count: 3,
+                        delay: 5000,
+                    }),
+                    catchError((error) =>
+                        throwError(
+                            () =>
+                                new Error(
+                                    `Failed to send webhook after 3 retries: ${error.message}`,
+                                ),
                         ),
                     ),
+                ),
             );
 
             return { isOk: true };

@@ -5,6 +5,8 @@ import { compileShortUuidPattern } from '@common/utils/short-uuid';
 
 const MAX_TCP_PORT = 65_535;
 const DEFAULT_RESPONSE_RULES_TIMEOUT_MS = 50;
+const DEFAULT_WEBHOOK_REQUEST_TIMEOUT_MS = 10_000;
+const MAX_NODE_TIMEOUT_MS = 2_147_483_647;
 const tcpPort = z
     .string()
     .trim()
@@ -83,6 +85,12 @@ export const configSchema = z
         WEBHOOK_ENABLED: booleanString('false'),
         WEBHOOK_URL: z.string().optional(),
         WEBHOOK_SECRET_HEADER: z.string().optional(),
+        WEBHOOK_REQUEST_TIMEOUT_MS: z
+            .string()
+            .regex(/^\d+$/)
+            .transform(Number)
+            .pipe(z.int().positive().max(MAX_NODE_TIMEOUT_MS))
+            .prefault(String(DEFAULT_WEBHOOK_REQUEST_TIMEOUT_MS)),
         REDIS_HOST: z.string().optional(),
         REDIS_PORT: tcpPort.or(z.literal('').transform(() => undefined)).optional(),
         REDIS_SOCKET: z.string().optional(),

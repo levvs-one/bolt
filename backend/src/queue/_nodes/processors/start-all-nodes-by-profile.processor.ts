@@ -70,6 +70,7 @@ export class StartAllNodesByProfileQueueProcessor extends WorkerHost {
             this.nodesQueuesService.queues.startNode,
             this.nodesQueuesService.queues.startAllNodes,
         ];
+        const connectingNodeUuids = new Set<string>();
         let processError: unknown;
 
         try {
@@ -83,7 +84,7 @@ export class StartAllNodesByProfileQueueProcessor extends WorkerHost {
             );
 
             if (!findNodesByCriteriaResult.isOk) {
-                return;
+                throw new Error('Failed to find nodes for profile');
             }
 
             const { response: nodes } = findNodesByCriteriaResult;
@@ -127,12 +128,16 @@ export class StartAllNodesByProfileQueueProcessor extends WorkerHost {
                     `Node ${node.uuid} has ${node.activeInbounds.length} active inbounds.`,
                 );
 
-                await this.commandBus.execute(
+                const connectingResult = await this.commandBus.execute(
                     new UpdateNodeCommand({
                         uuid: node.uuid,
                         isConnecting: true,
                     }),
                 );
+                if (!connectingResult.isOk) {
+                    throw new Error(`Failed to update connection state for node ${node.uuid}`);
+                }
+                connectingNodeUuids.add(node.uuid);
 
                 for (const inbound of node.activeInbounds) {
                     if (activeInboundsOnNodes.has(inbound.tag)) {
@@ -155,8 +160,7 @@ export class StartAllNodesByProfileQueueProcessor extends WorkerHost {
             const pluginsResult = await this.queryBus.execute(new GetAllPluginsQuery(true));
 
             if (!pluginsResult.isOk) {
-                this.logger.error(`Failed to get all plugins: ${pluginsResult.message}`);
-                return;
+                throw new Error(`Failed to get all plugins: ${pluginsResult.message}`);
             }
 
             const pluginsMap = new Map<string, NodePluginEntity>(
@@ -170,8 +174,7 @@ export class StartAllNodesByProfileQueueProcessor extends WorkerHost {
             );
 
             if (!integrationsResult.isOk) {
-                this.logger.error(`Failed to resolve integrations: ${integrationsResult.message}`);
-                return;
+                throw new Error(`Failed to resolve integrations: ${integrationsResult.message}`);
             }
 
             const startTime = Date.now();
@@ -225,7 +228,7 @@ export class StartAllNodesByProfileQueueProcessor extends WorkerHost {
                 });
 
                 if (!xrayStatusResponse.isOk) {
-                    await this.commandBus.execute(
+                    const healthFailureResult = await this.commandBus.execute(
                         new UpdateNodeCommand({
                             uuid: node.uuid,
                             lastStatusMessage: xrayStatusResponse.message ?? null,
@@ -235,18 +238,23 @@ export class StartAllNodesByProfileQueueProcessor extends WorkerHost {
                         }),
                     );
 
+                    if (!healthFailureResult.isOk) {
+                        throw new Error(`Failed to save health failure for node ${node.uuid}`);
+                    }
+                    connectingNodeUuids.delete(node.uuid);
+
                     this.logger.error(
                         `Pre-check failed. Node: ${node.uuid} – ${node.address}:${node.port}, error: ${xrayStatusResponse.message}`,
                     );
 
-                    return;
+                    throw new Error(`Pre-check failed for node ${node.uuid}`);
                 }
 
                 if (
                     xrayStatusResponse.response.nodeVersion === null ||
                     xrayStatusResponse.response.nodeVersion === undefined
                 ) {
-                    await this.commandBus.execute(
+                    const versionFailureResult = await this.commandBus.execute(
                         new UpdateNodeCommand({
                             uuid: node.uuid,
                             lastStatusMessage:
@@ -260,7 +268,11 @@ export class StartAllNodesByProfileQueueProcessor extends WorkerHost {
                     this.logger.error(
                         `Node ${node.uuid} – unknown node version. Please upgrade Remnawave Node to the latest version.`,
                     );
-                    return;
+                    if (!versionFailureResult.isOk) {
+                        throw new Error(`Failed to save version failure for node ${node.uuid}`);
+                    }
+                    connectingNodeUuids.delete(node.uuid);
+                    throw new Error(`Unknown version for node ${node.uuid}`);
                 } else if (semver.lt(xrayStatusResponse.response.nodeVersion, '2.7.0')) {
                     pluginsSupported = false;
 
@@ -280,8 +292,7 @@ export class StartAllNodesByProfileQueueProcessor extends WorkerHost {
                         const nodePlugin = pluginsMap.get(node.activePluginUuid);
 
                         if (!nodePlugin) {
-                            this.logger.error(`Node plugin not found: ${node.activePluginUuid}`);
-                            return;
+                            throw new Error(`Node plugin not found: ${node.activePluginUuid}`);
                         }
 
                         plugin = {
@@ -303,7 +314,7 @@ export class StartAllNodesByProfileQueueProcessor extends WorkerHost {
                     );
 
                     if (!syncNodePluginsResponse.isOk) {
-                        await this.commandBus.execute(
+                        const pluginFailureResult = await this.commandBus.execute(
                             new UpdateNodeCommand({
                                 uuid: node.uuid,
                                 isConnecting: false,
@@ -312,11 +323,15 @@ export class StartAllNodesByProfileQueueProcessor extends WorkerHost {
                                 lastStatusChange: new Date(),
                             }),
                         );
+                        if (!pluginFailureResult.isOk) {
+                            throw new Error(`Failed to save plugin failure for node ${node.uuid}`);
+                        }
+                        connectingNodeUuids.delete(node.uuid);
 
                         this.logger.error(
                             `Failed to sync node plugins: ${syncNodePluginsResponse.message}`,
                         );
-                        return;
+                        throw new Error(`Failed to sync plugins for node ${node.uuid}`);
                     }
                 }
 
@@ -359,7 +374,7 @@ export class StartAllNodesByProfileQueueProcessor extends WorkerHost {
 
                 switch (startXrayResponse.isOk) {
                     case false:
-                        await this.commandBus.execute(
+                        const startFailureResult = await this.commandBus.execute(
                             new UpdateNodeCommand({
                                 uuid: node.uuid,
                                 lastStatusMessage: startXrayResponse.message ?? null,
@@ -369,7 +384,11 @@ export class StartAllNodesByProfileQueueProcessor extends WorkerHost {
                             }),
                         );
 
-                        return;
+                        if (!startFailureResult.isOk) {
+                            throw new Error(`Failed to save start failure for node ${node.uuid}`);
+                        }
+                        connectingNodeUuids.delete(node.uuid);
+                        throw new Error(`Failed to start node ${node.uuid}`);
                     case true:
                         const nodeResponse = startXrayResponse.response;
 
@@ -395,7 +414,7 @@ export class StartAllNodesByProfileQueueProcessor extends WorkerHost {
                             },
                         ]);
 
-                        await this.commandBus.execute(
+                        const startedResult = await this.commandBus.execute(
                             new UpdateNodeCommand({
                                 uuid: node.uuid,
                                 isConnected: nodeResponse.isStarted,
@@ -405,6 +424,14 @@ export class StartAllNodesByProfileQueueProcessor extends WorkerHost {
                             }),
                         );
 
+                        if (!startedResult.isOk) {
+                            throw new Error(`Failed to save started node ${node.uuid}`);
+                        }
+                        connectingNodeUuids.delete(node.uuid);
+                        if (!nodeResponse.isStarted) {
+                            throw new Error(`Node ${node.uuid} did not start`);
+                        }
+
                         return;
                 }
             };
@@ -412,7 +439,7 @@ export class StartAllNodesByProfileQueueProcessor extends WorkerHost {
             await pMap(
                 nodes.filter((node) => activeNodeTags.has(node.uuid)),
                 mapper,
-                { concurrency: this.CONCURRENCY },
+                { concurrency: this.CONCURRENCY, stopOnError: false },
             );
 
             this.logger.log(
@@ -423,6 +450,31 @@ export class StartAllNodesByProfileQueueProcessor extends WorkerHost {
             this.logger.error(
                 `Error handling "${NODES_JOB_NAMES.START_ALL_BY_PROFILE}" job: ${error}`,
             );
+            const resetResults = await Promise.allSettled(
+                Array.from(connectingNodeUuids, async (uuid) => {
+                    const resetResult = await this.commandBus.execute(
+                        new UpdateNodeCommand({
+                            uuid,
+                            isConnecting: false,
+                            isConnected: false,
+                            lastStatusMessage: 'Failed to start node',
+                            lastStatusChange: new Date(),
+                        }),
+                    );
+                    if (!resetResult.isOk) {
+                        throw new Error(`Failed to reset connection state for node ${uuid}`);
+                    }
+                }),
+            );
+            const resetErrors = resetResults
+                .filter((result) => result.status === 'rejected')
+                .map((result) => result.reason);
+            if (resetErrors.length > 0) {
+                processError = new AggregateError(resetErrors, 'Failed to recover node starts', {
+                    cause: error,
+                });
+                throw processError;
+            }
             throw error;
         } finally {
             await Promise.allSettled(queues.map(async (queue) => queue.resume())).then(

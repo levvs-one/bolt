@@ -8,10 +8,20 @@ const NUL = '\u0000';
 const ENCODED_NUL = /%00|(%5C|\\)u0000/i;
 
 function hasNul(value: unknown): boolean {
-    if (typeof value === 'string') return value.includes(NUL);
-    if (Array.isArray(value)) return value.some(hasNul);
-    if (value !== null && typeof value === 'object') {
-        return Object.entries(value).some(([key, nested]) => key.includes(NUL) || hasNul(nested));
+    const pending = [value];
+    while (pending.length > 0) {
+        const current = pending.pop();
+        if (typeof current === 'string' && current.includes(NUL)) return true;
+        if (Array.isArray(current)) {
+            for (const nested of current) pending.push(nested);
+            continue;
+        }
+        if (current !== null && typeof current === 'object') {
+            for (const [key, nested] of Object.entries(current)) {
+                if (key.includes(NUL)) return true;
+                pending.push(nested);
+            }
+        }
     }
     return false;
 }

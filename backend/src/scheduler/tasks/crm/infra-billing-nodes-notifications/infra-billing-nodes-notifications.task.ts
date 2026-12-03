@@ -9,7 +9,7 @@ import { CrmEvent } from '@integration-modules/notifications/interfaces';
 
 import { GetBillingNodesForNotificationsQuery } from '@modules/infra-billing/queries/get-billing-nodes-for-notifications/get-billing-nodes-for-notifications.query';
 
-import { JOBS_INTERVALS } from '../../../intervals';
+import { JOBS_INTERVALS, JOBS_TIME_ZONE } from '../../../intervals';
 
 @Injectable()
 export class InfraBillingNodesNotificationsTask {
@@ -23,6 +23,7 @@ export class InfraBillingNodesNotificationsTask {
 
     @Cron(JOBS_INTERVALS.CRM.INFRA_BILLING_NODES_NOTIFICATIONS, {
         name: InfraBillingNodesNotificationsTask.CRON_NAME,
+        timeZone: JOBS_TIME_ZONE,
         waitForCompletion: true,
     })
     async handleCron() {

@@ -148,23 +148,35 @@ export class InfraBillingNodeRepository implements ICrud<InfraBillingNodeEntity>
         totalSpent: number;
     }> {
         const now = new Date();
-        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-        const startOfNextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+        const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+        const startOfMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+        const startOfNextMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
 
         const [upcomingNodes, currentMonthPayments, totalSpent] = await Promise.all([
             this.qb.kysely
                 .selectFrom('infraBillingNodes')
                 .select((eb) => eb.fn.count('uuid').as('count'))
-                .where('nextBillingAt', '>=', today)
-                .where('nextBillingAt', '<', startOfNextMonth)
+                .where('nextBillingAt', '>=', sql<Date>`(${today}::timestamptz AT TIME ZONE 'UTC')`)
+                .where(
+                    'nextBillingAt',
+                    '<',
+                    sql<Date>`(${startOfNextMonth}::timestamptz AT TIME ZONE 'UTC')`,
+                )
                 .executeTakeFirst(),
 
             this.qb.kysely
                 .selectFrom('infraBillingHistory')
                 .select(() => sql<number>`coalesce(round(sum(amount)::numeric, 2), 0)`.as('amount'))
-                .where('billedAt', '>=', startOfMonth)
-                .where('billedAt', '<', startOfNextMonth)
+                .where(
+                    'billedAt',
+                    '>=',
+                    sql<Date>`(${startOfMonth}::timestamptz AT TIME ZONE 'UTC')`,
+                )
+                .where(
+                    'billedAt',
+                    '<',
+                    sql<Date>`(${startOfNextMonth}::timestamptz AT TIME ZONE 'UTC')`,
+                )
                 .executeTakeFirst(),
 
             this.qb.kysely
@@ -203,8 +215,12 @@ export class InfraBillingNodeRepository implements ICrud<InfraBillingNodeEntity>
                 'ip.name as providerName',
                 'ibn.nextBillingAt',
             ])
-            .where('ibn.nextBillingAt', '>=', fromDate)
-            .where('ibn.nextBillingAt', '<', toDate)
+            .where(
+                'ibn.nextBillingAt',
+                '>=',
+                sql<Date>`(${fromDate}::timestamptz AT TIME ZONE 'UTC')`,
+            )
+            .where('ibn.nextBillingAt', '<', sql<Date>`(${toDate}::timestamptz AT TIME ZONE 'UTC')`)
             .orderBy('ibn.nextBillingAt', 'asc')
             .execute();
 

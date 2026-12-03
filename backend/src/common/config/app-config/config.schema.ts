@@ -59,8 +59,10 @@ export const configSchema = z
             .refine((val) => val !== 'change_me', 'APP_SECRET cannot be set to "change_me"'),
         JWT_AUTH_LIFETIME: z
             .string()
-            .default('12')
-            .transform((val) => parseInt(val, 10)),
+            .regex(/^\d+$/)
+            .transform(Number)
+            .pipe(z.int().min(12).max(168))
+            .prefault('12'),
         IS_TELEGRAM_NOTIFICATIONS_ENABLED: booleanString('false'),
         TELEGRAM_BOT_TOKEN: z.string().optional(),
         TELEGRAM_BOT_API_ROOT: z.string().default('https://api.telegram.org'),
@@ -98,14 +100,16 @@ export const configSchema = z
         REDIS_PASSWORD: z.optional(z.string()),
         REDIS_DB: z
             .string()
-            .transform((db) => parseInt(db, 10))
-            .refine((db) => db >= 0 && db <= 15, 'Redis DB index must be between 0 and 15')
+            .regex(/^\d+$/)
+            .transform(Number)
+            .pipe(z.int().min(0).max(15))
             .prefault('1'),
         SHORT_UUID_LENGTH: z
             .string()
-            .default('16')
-            .transform((val) => parseInt(val, 10))
-            .refine((val) => val >= 16 && val <= 64, 'SHORT_UUID_LENGTH must be between 16 and 64'),
+            .regex(/^\d+$/)
+            .transform(Number)
+            .pipe(z.int().min(16).max(64))
+            .prefault('16'),
         SHORT_UUID_METHOD: z.enum(['nanoid', 'uuid', 'custom']).default('nanoid'),
         SHORT_UUID_CUSTOM_PATTERN: z.optional(z.string()),
         IS_HTTP_LOGGING_ENABLED: booleanString('false'),
@@ -118,12 +122,10 @@ export const configSchema = z
         EXPORT_TO_STREAM_ENABLED: booleanString('false'),
         EXPORT_TO_STREAM_MAXLEN: z
             .string()
-            .default('3000')
-            .transform((val) => parseInt(val, 10))
-            .refine(
-                (val) => Number.isInteger(val) && val > 0,
-                'EXPORT_TO_STREAM_MAXLEN must be a positive integer',
-            ),
+            .regex(/^\d+$/)
+            .transform(Number)
+            .pipe(z.int().positive())
+            .prefault('3000'),
         BANDWIDTH_USAGE_NOTIFICATIONS_ENABLED: booleanString('false'),
         BANDWIDTH_USAGE_NOTIFICATIONS_THRESHOLD: z
             .string()
@@ -157,9 +159,10 @@ export const configSchema = z
             .pipe(z.array(z.number()).optional()),
         USER_USAGE_IGNORE_BELOW_BYTES: z
             .string()
-            .default('0')
+            .regex(/^\d+$/)
             .transform((bytes) => BigInt(bytes))
-            .pipe(z.bigint().max(1_048_576n)),
+            .pipe(z.bigint().nonnegative().max(1_048_576n))
+            .prefault('0'),
         EXPIRATION_NOTIFICATIONS_ENABLED: booleanString('false'),
         EXPIRATION_NOTIFICATIONS: z
             .string()
@@ -458,15 +461,6 @@ export const configSchema = z
                     });
                 }
             }
-        }
-
-        if (data.JWT_AUTH_LIFETIME > 168 || data.JWT_AUTH_LIFETIME < 12) {
-            ctx.issues.push({
-                input: data,
-                code: 'custom',
-                message: 'JWT_AUTH_LIFETIME must be between 12 and 168 hours.',
-                path: ['JWT_AUTH_LIFETIME'],
-            });
         }
 
         if (data.SHORT_UUID_METHOD === 'custom') {

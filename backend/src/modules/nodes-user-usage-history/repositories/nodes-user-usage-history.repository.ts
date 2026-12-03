@@ -102,8 +102,8 @@ export class NodesUserUsageHistoryRepository implements ICrudHistoricalRecords<N
                 INNER JOIN nodes_user_usage_history nuh ON nuh.node_id = n.id
                 WHERE
                     nuh.user_id = ${userId}
-                    AND nuh.created_at >= ${start}::date
-                    AND nuh.created_at <= ${end}::date
+                    AND nuh.created_at >= (${start}::timestamptz AT TIME ZONE 'UTC')::date
+                    AND nuh.created_at <= (${end}::timestamptz AT TIME ZONE 'UTC')::date
                 GROUP BY n.uuid, n.name, n.country_code, nuh.created_at
             ),
             nodes_with_totals AS (
@@ -152,8 +152,12 @@ export class NodesUserUsageHistoryRepository implements ICrudHistoricalRecords<N
                 (eb) => eb.fn.sum<bigint>('nuh.totalBytes').as('total'),
             ])
             .where('nuh.userId', '=', userId)
-            .where('nuh.createdAt', '>=', start)
-            .where('nuh.createdAt', '<=', end)
+            .where(
+                'nuh.createdAt',
+                '>=',
+                sql<Date>`(${start}::timestamptz AT TIME ZONE 'UTC')::date`,
+            )
+            .where('nuh.createdAt', '<=', sql<Date>`(${end}::timestamptz AT TIME ZONE 'UTC')::date`)
             .groupBy(['n.uuid', 'n.name', 'n.countryCode'])
             .orderBy((eb) => eb.fn.sum<bigint>('nuh.totalBytes'), 'desc')
             .limit(limit)
@@ -174,8 +178,8 @@ export class NodesUserUsageHistoryRepository implements ICrudHistoricalRecords<N
                 FROM nodes_user_usage_history
                 WHERE 
                     user_id = ${userId}
-                    AND created_at >= ${start}::date
-                    AND created_at <= ${end}::date
+                    AND created_at >= (${start}::timestamptz AT TIME ZONE 'UTC')::date
+                    AND created_at <= (${end}::timestamptz AT TIME ZONE 'UTC')::date
                 GROUP BY created_at
             )
             SELECT 
@@ -193,14 +197,30 @@ export class NodesUserUsageHistoryRepository implements ICrudHistoricalRecords<N
         const result = await this.qb.kysely
             .selectFrom('nodesUserUsageHistory as nuh')
             .select([sql<bigint>`coalesce(sum(nuh.total_bytes), 0)`.as('totalBytes')])
-            .where('nuh.createdAt', '>=', start)
-            .where('nuh.createdAt', '<', endExclusive)
+            .where(
+                'nuh.createdAt',
+                '>=',
+                sql<Date>`(${start}::timestamptz AT TIME ZONE 'UTC')::date`,
+            )
+            .where(
+                'nuh.createdAt',
+                '<',
+                sql<Date>`(${endExclusive}::timestamptz AT TIME ZONE 'UTC')::date`,
+            )
             .where('nuh.userId', 'in', (eb) =>
                 eb
                     .selectFrom('users')
                     .select('users.id')
-                    .where('users.createdAt', '>=', start)
-                    .where('users.createdAt', '<', endExclusive),
+                    .where(
+                        'users.createdAt',
+                        '>=',
+                        sql<Date>`(${start}::timestamptz AT TIME ZONE 'UTC')`,
+                    )
+                    .where(
+                        'users.createdAt',
+                        '<',
+                        sql<Date>`(${endExclusive}::timestamptz AT TIME ZONE 'UTC')`,
+                    ),
             )
             .executeTakeFirstOrThrow();
 
@@ -222,8 +242,12 @@ export class NodesUserUsageHistoryRepository implements ICrudHistoricalRecords<N
                 (eb) => eb.fn.sum<bigint>('nuh.totalBytes').as('total'),
             ])
             .where('nuh.nodeId', '=', nodeId)
-            .where('nuh.createdAt', '>=', start)
-            .where('nuh.createdAt', '<=', end)
+            .where(
+                'nuh.createdAt',
+                '>=',
+                sql<Date>`(${start}::timestamptz AT TIME ZONE 'UTC')::date`,
+            )
+            .where('nuh.createdAt', '<=', sql<Date>`(${end}::timestamptz AT TIME ZONE 'UTC')::date`)
             .groupBy(['u.id', 'u.username'])
             .orderBy((eb) => eb.fn.sum<bigint>('nuh.totalBytes'), 'desc')
             .limit(limit)
@@ -244,8 +268,8 @@ export class NodesUserUsageHistoryRepository implements ICrudHistoricalRecords<N
             FROM nodes_user_usage_history
             WHERE 
                 node_id = ${nodeId}
-                AND created_at >= ${start}::date
-                AND created_at <= ${end}::date
+                AND created_at >= (${start}::timestamptz AT TIME ZONE 'UTC')::date
+                AND created_at <= (${end}::timestamptz AT TIME ZONE 'UTC')::date
             GROUP BY created_at
         )
         SELECT 
@@ -273,8 +297,8 @@ export class NodesUserUsageHistoryRepository implements ICrudHistoricalRecords<N
             FROM nodes_user_usage_history
             WHERE 
                 node_id IN (${Prisma.join(nodeIds)})
-                AND created_at >= ${start}::date
-                AND created_at <= ${end}::date
+                AND created_at >= (${start}::timestamptz AT TIME ZONE 'UTC')::date
+                AND created_at <= (${end}::timestamptz AT TIME ZONE 'UTC')::date
             GROUP BY created_at
         )
         SELECT 
@@ -303,8 +327,12 @@ export class NodesUserUsageHistoryRepository implements ICrudHistoricalRecords<N
                 (eb) => eb.fn.sum<bigint>('nuh.totalBytes').as('total'),
             ])
             .where('nuh.nodeId', 'in', nodeIds)
-            .where('nuh.createdAt', '>=', start)
-            .where('nuh.createdAt', '<=', end)
+            .where(
+                'nuh.createdAt',
+                '>=',
+                sql<Date>`(${start}::timestamptz AT TIME ZONE 'UTC')::date`,
+            )
+            .where('nuh.createdAt', '<=', sql<Date>`(${end}::timestamptz AT TIME ZONE 'UTC')::date`)
             .groupBy(['u.id', 'u.username'])
             .orderBy((eb) => eb.fn.sum<bigint>('nuh.totalBytes'), 'desc')
             .limit(limit)
@@ -336,8 +364,8 @@ export class NodesUserUsageHistoryRepository implements ICrudHistoricalRecords<N
         const rows = await this.qb.kysely
             .selectFrom('nodesUserUsageHistory as h')
             .where('h.nodeId', 'in', nodeIds)
-            .where('h.createdAt', '>=', start)
-            .where('h.createdAt', '<=', end)
+            .where('h.createdAt', '>=', sql<Date>`(${start}::timestamptz AT TIME ZONE 'UTC')::date`)
+            .where('h.createdAt', '<=', sql<Date>`(${end}::timestamptz AT TIME ZONE 'UTC')::date`)
             .groupBy(['h.nodeId', 'h.userId'])
             .having((eb) => eb(eb.fn.sum('h.totalBytes'), '>=', BigInt(minTotalBytes)))
             .select((eb) => [

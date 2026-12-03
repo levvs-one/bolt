@@ -351,7 +351,7 @@ export class SubscriptionTemplateService {
         }
 
         await this.rawCacheService.set(
-            CACHE_KEYS.SUBSCRIPTION_TEMPLATE(name, type),
+            CACHE_KEYS.SUBSCRIPTION_TEMPLATE(template.name, type),
             templateContent,
             3_600,
         );

@@ -50,7 +50,7 @@ export class StartAllNodesQueueProcessor extends WorkerHost {
             );
 
             if (!result.isOk) {
-                return;
+                throw new Error('Failed to find nodes for bulk startup');
             }
 
             const forceRestart = job.data.force;
@@ -80,6 +80,7 @@ export class StartAllNodesQueueProcessor extends WorkerHost {
             }
         } catch (error) {
             this.logger.error(`Error handling "${NODES_JOB_NAMES.START_ALL_NODES}" job: ${error}`);
+            throw error;
         }
     }
 }

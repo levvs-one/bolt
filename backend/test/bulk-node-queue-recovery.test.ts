@@ -13,6 +13,7 @@ import type { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { ok } from '../src/common/types';
 import { NODES_JOB_NAMES } from '../src/queue/_nodes/constants';
 import { StartAllNodesByProfileQueueProcessor } from '../src/queue/_nodes/processors/start-all-nodes-by-profile.processor';
+import { StartAllNodesQueueProcessor } from '../src/queue/_nodes/processors/start-all-nodes.processor';
 
 function createProcessor(failedPauses: number[], failedResumes: number[], queryFails = false) {
     const queryError = new Error('Node lookup failed');
@@ -99,3 +100,58 @@ test('bulk node start restores both queues after a successful empty batch', asyn
         assert.equal(queue.resume.mock.callCount(), 1);
     }
 });
+
+for (const failure of ['lookup-result', 'lookup-throw', 'enqueue-first', 'enqueue-second', null]) {
+    test(`bulk node coordinator reports ${failure ?? 'successful profile grouping'} correctly`, async (context) => {
+        context.mock.method(Logger.prototype, 'error', () => undefined);
+        context.mock.method(Logger.prototype, 'warn', () => undefined);
+        const nodes = [
+            { uuid: 'first', activeConfigProfileUuid: 'profile-one' },
+            { uuid: 'second', activeConfigProfileUuid: 'profile-one' },
+            { uuid: 'third', activeConfigProfileUuid: 'profile-two' },
+            { uuid: 'unassigned', activeConfigProfileUuid: null },
+        ];
+        let enqueuedProfiles = 0;
+        const startAllNodesByProfile = mock.fn(async (_payload: unknown) => {
+            enqueuedProfiles++;
+            if (
+                (failure === 'enqueue-first' && enqueuedProfiles === 1) ||
+                (failure === 'enqueue-second' && enqueuedProfiles === 2)
+            ) {
+                throw new Error('Queue unavailable');
+            }
+        });
+        const processor = new StartAllNodesQueueProcessor(
+            { startAllNodesByProfile } as unknown as NodesQueuesService,
+            {
+                execute: async () => {
+                    if (failure === 'lookup-throw') throw new Error('Database unavailable');
+                    if (failure === 'lookup-result') return { isOk: false };
+                    return ok(nodes);
+                },
+            } as unknown as QueryBus,
+        );
+        const job = {
+            name: NODES_JOB_NAMES.START_ALL_NODES,
+            data: { emitter: 'test', force: true },
+        } as Job;
+
+        if (failure) {
+            await assert.rejects(() => processor.process(job));
+            assert.equal(
+                enqueuedProfiles,
+                failure.startsWith('lookup') ? 0 : failure === 'enqueue-first' ? 1 : 2,
+            );
+            return;
+        }
+        await processor.process(job);
+        assert.deepEqual(
+            startAllNodesByProfile.mock.calls.map((call) => call.arguments[0]),
+            ['profile-one', 'profile-two'].map((profileUuid) => ({
+                profileUuid,
+                emitter: 'StartAllNodesQueueProcessor',
+                force: true,
+            })),
+        );
+    });
+}

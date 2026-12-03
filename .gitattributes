@@ -1,0 +1,3 @@
+/install.sh text eol=lf
+/backend/docker-entrypoint.sh text eol=lf
+/subscription-page/backend/docker-entrypoint.sh text eol=lf

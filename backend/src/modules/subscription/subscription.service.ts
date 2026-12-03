@@ -539,9 +539,13 @@ export class SubscriptionService {
                     new GetHostsForUserQuery(userEntity.id, false, false),
                 );
 
+                if (!hostsResponse.isOk) {
+                    return fail(ERRORS.GET_ALL_HOSTS_ERROR);
+                }
+
                 formattedHosts = await this.resolveProxyConfigService.resolveProxyConfig({
                     subscriptionSettings: settings,
-                    hosts: hostsResponse.isOk ? hostsResponse.response : [],
+                    hosts: hostsResponse.response,
                     user: userEntity,
                     hostsOverrides,
                 });
@@ -609,6 +613,7 @@ export class SubscriptionService {
             }
 
             const subscriptions: SubscriptionRawResponse[] = [];
+            let hasFailedSubscription = false;
 
             await pMap(
                 users,
@@ -620,6 +625,7 @@ export class SubscriptionService {
                     });
 
                     if (!subscriptionInfo.isOk) {
+                        hasFailedSubscription = true;
                         return;
                     }
 
@@ -627,6 +633,10 @@ export class SubscriptionService {
                 },
                 { concurrency: 70 },
             );
+
+            if (hasFailedSubscription) {
+                return fail(ERRORS.GETTING_ALL_SUBSCRIPTIONS_ERROR);
+            }
 
             return ok({ total, subscriptions });
         } catch (error) {
@@ -1070,7 +1080,11 @@ export class SubscriptionService {
                 new GetHostsForUserQuery(userEntity.id, true, true),
             );
 
-            const allHosts = allHostsResult.isOk ? allHostsResult.response : [];
+            if (!allHostsResult.isOk) {
+                return fail(ERRORS.GET_ALL_HOSTS_ERROR);
+            }
+
+            const allHosts = allHostsResult.response;
 
             const enabledHosts = allHosts.filter((h) => !h.isDisabled && !h.isHidden);
             const disabledHosts = allHosts.filter((h) => h.isDisabled && !h.isHidden);

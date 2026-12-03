@@ -18,7 +18,8 @@ const DEFAULT_ERROR_MESSAGES = new Map<string, string>(
  * новый код из upstream) остаётся текст бэкенда.
  */
 export function translateApiError(data: { errorCode?: string; message?: string } | undefined) {
-    const message = data?.message || 'Request failed'
+    // Без текста в ответе (например, HTML-страница прокси при 502) — общий текст на языке панели.
+    const message = data?.message || i18n.t('bolt.toast.unknown-error')
     if (data?.errorCode) {
         const translated = i18n.t(`bolt.api-errors.${data.errorCode}`, { defaultValue: message })
         const defaultMessage = DEFAULT_ERROR_MESSAGES.get(data.errorCode)

@@ -51,12 +51,16 @@ export class SquadsQueueProcessor extends WorkerHost {
             const result = await this.commandBus.execute(
                 new ExternalSquadBulkActionsCommand(externalSquadUuid, 'add'),
             );
+            if (!result.isOk) {
+                throw new Error('Failed to add users to external squad');
+            }
 
             return result;
         } catch (error) {
             this.logger.error(
                 `Error handling "${SQUADS_JOB_NAMES.ADD_USERS_TO_EXTERNAL_SQUAD}" job: ${error}`,
             );
+            throw error;
         }
     }
 
@@ -67,12 +71,16 @@ export class SquadsQueueProcessor extends WorkerHost {
             const result = await this.commandBus.execute(
                 new ExternalSquadBulkActionsCommand(externalSquadUuid, 'remove'),
             );
+            if (!result.isOk) {
+                throw new Error('Failed to remove users from external squad');
+            }
 
             return result;
         } catch (error) {
             this.logger.error(
                 `Error handling "${SQUADS_JOB_NAMES.REMOVE_USERS_FROM_EXTERNAL_SQUAD}" job: ${error}`,
             );
+            throw error;
         }
     }
 
@@ -83,6 +91,9 @@ export class SquadsQueueProcessor extends WorkerHost {
             const result = await this.commandBus.execute(
                 new InternalSquadBulkActionsCommand(internalSquadUuid, 'add'),
             );
+            if (!result.isOk) {
+                throw new Error('Failed to add users to internal squad');
+            }
 
             await this.restartNodesByConfigProfiles(internalSquadUuid);
 
@@ -91,6 +102,7 @@ export class SquadsQueueProcessor extends WorkerHost {
             this.logger.error(
                 `Error handling "${SQUADS_JOB_NAMES.ADD_USERS_TO_INTERNAL_SQUAD}" job: ${error}`,
             );
+            throw error;
         }
     }
 
@@ -101,6 +113,9 @@ export class SquadsQueueProcessor extends WorkerHost {
             const result = await this.commandBus.execute(
                 new InternalSquadBulkActionsCommand(internalSquadUuid, 'remove'),
             );
+            if (!result.isOk) {
+                throw new Error('Failed to remove users from internal squad');
+            }
 
             await this.restartNodesByConfigProfiles(internalSquadUuid);
 
@@ -109,6 +124,7 @@ export class SquadsQueueProcessor extends WorkerHost {
             this.logger.error(
                 `Error handling "${SQUADS_JOB_NAMES.REMOVE_USERS_FROM_INTERNAL_SQUAD}" job: ${error}`,
             );
+            throw error;
         }
     }
 
@@ -119,7 +135,7 @@ export class SquadsQueueProcessor extends WorkerHost {
             );
 
             if (!configProfiles.isOk) {
-                return false;
+                throw new Error('Failed to find config profiles affected by internal squad');
             }
 
             const configProfilesUuids = configProfiles.response;
@@ -142,7 +158,7 @@ export class SquadsQueueProcessor extends WorkerHost {
             return true;
         } catch (error) {
             this.logger.error(error);
-            return false;
+            throw error;
         }
     }
 }

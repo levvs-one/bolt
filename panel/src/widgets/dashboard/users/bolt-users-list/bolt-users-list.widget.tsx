@@ -193,7 +193,7 @@ export function BoltUsersListWidget() {
         setPage(0)
     }
 
-    const { data, isFetching, isLoading } = useGetUsers({
+    const { data, isError, isFetching, isPlaceholderData, refetch } = useGetUsers({
         query: {
             start: page * PAGE_SIZE,
             size: PAGE_SIZE,
@@ -227,7 +227,9 @@ export function BoltUsersListWidget() {
             return next
         })
 
+    // Пока идёт ответ на новый отбор, на экране строки прежнего: их выбирать нельзя.
     const selectPage = () =>
+        !isPlaceholderData &&
         selectionActions.setTableSelection((previous) => ({
             ...previous,
             ...Object.fromEntries(users.map((user) => [user.id, true]))
@@ -375,7 +377,15 @@ export function BoltUsersListWidget() {
                         user={user}
                     />
                 ))}
-                {!isLoading && users.length === 0 && (
+                {isError && !data && (
+                    <div className={classes.empty}>
+                        {t('user-table.widget.error-loading-data')}
+                        <Button loading={isFetching} onClick={() => refetch()} variant="subtle">
+                            {t('common.action.try-again')}
+                        </Button>
+                    </div>
+                )}
+                {data && users.length === 0 && (
                     <div className={classes.empty}>{t('bolt.users.empty')}</div>
                 )}
             </div>
@@ -405,7 +415,7 @@ export function BoltUsersListWidget() {
                     <span className={classes.selectionCount}>
                         {t('common.message.selected', { count: selectedCount })}
                     </span>
-                    <Button onClick={selectPage} variant="subtle">
+                    <Button disabled={isPlaceholderData} onClick={selectPage} variant="subtle">
                         {t('common.action.select-all')}
                     </Button>
                     <Button onClick={() => selectionActions.resetState()} variant="subtle">

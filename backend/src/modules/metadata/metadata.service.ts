@@ -1,3 +1,5 @@
+import { Prisma } from '@prisma/client';
+
 import { Injectable, Logger } from '@nestjs/common';
 import { QueryBus } from '@nestjs/cqrs';
 
@@ -10,6 +12,8 @@ import { NodeMetadataEntity, UserMetadataEntity } from './entities';
 import { BaseMetadataResponseModel } from './models/base-metadata.response.model';
 import { NodeMetadataRepository } from './repositories/node-metadata.repository';
 import { UserMetadataRepository } from './repositories/user-metadata.repository';
+
+const FOREIGN_KEY_VIOLATION_CODE = 'P2003';
 
 @Injectable()
 export class MetadataService {
@@ -47,6 +51,12 @@ export class MetadataService {
 
             return ok(new BaseMetadataResponseModel(userMetadata));
         } catch (error) {
+            if (
+                error instanceof Prisma.PrismaClientKnownRequestError &&
+                error.code === FOREIGN_KEY_VIOLATION_CODE
+            ) {
+                return fail(ERRORS.USER_NOT_FOUND);
+            }
             this.logger.error(error);
             return fail(ERRORS.INTERNAL_SERVER_ERROR);
         }
@@ -98,6 +108,12 @@ export class MetadataService {
 
             return ok(new BaseMetadataResponseModel(nodeMetadata));
         } catch (error) {
+            if (
+                error instanceof Prisma.PrismaClientKnownRequestError &&
+                error.code === FOREIGN_KEY_VIOLATION_CODE
+            ) {
+                return fail(ERRORS.NODE_NOT_FOUND);
+            }
             this.logger.error(error);
             return fail(ERRORS.INTERNAL_SERVER_ERROR);
         }

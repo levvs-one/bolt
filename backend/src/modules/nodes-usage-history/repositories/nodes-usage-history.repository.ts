@@ -1,6 +1,7 @@
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterPrisma } from '@nestjs-cls/transactional-adapter-prisma';
 import { Prisma } from '@prisma/client';
+import { sql } from 'kysely';
 
 import { Injectable } from '@nestjs/common';
 
@@ -97,8 +98,8 @@ export class NodesUsageHistoryRepository implements ICrudHistoricalRecords<Nodes
                 FROM nodes n
                 INNER JOIN nodes_usage_history h ON h.node_uuid = n.uuid
                 WHERE
-                    h.created_at >= ${start}
-                    AND h.created_at <= ${end}
+                    h.created_at >= (${start}::timestamptz AT TIME ZONE 'UTC')
+                    AND h.created_at <= (${end}::timestamptz AT TIME ZONE 'UTC')
                 GROUP BY n.uuid, n.name, n.country_code, DATE_TRUNC('day', h.created_at)
             ),
             nodes_with_totals AS (
@@ -145,8 +146,8 @@ export class NodesUsageHistoryRepository implements ICrudHistoricalRecords<Nodes
                 'n.countryCode',
                 (eb) => eb.fn.sum<bigint>('h.totalBytes').as('total'),
             ])
-            .where('h.createdAt', '>=', start)
-            .where('h.createdAt', '<=', end)
+            .where('h.createdAt', '>=', sql<Date>`(${start}::timestamptz AT TIME ZONE 'UTC')`)
+            .where('h.createdAt', '<=', sql<Date>`(${end}::timestamptz AT TIME ZONE 'UTC')`)
             .groupBy(['n.uuid', 'n.name', 'n.countryCode'])
             .orderBy((eb) => eb.fn.sum<bigint>('h.totalBytes'), 'desc')
             .limit(limit)
@@ -157,13 +158,13 @@ export class NodesUsageHistoryRepository implements ICrudHistoricalRecords<Nodes
         const query = Prisma.sql`
             WITH daily_traffic AS (
                 SELECT 
-                    DATE_TRUNC('day', created_at AT TIME ZONE 'UTC')::date AS date,
+                    DATE_TRUNC('day', created_at)::date AS date,
                     SUM(total_bytes) AS bytes
                 FROM nodes_usage_history
                 WHERE 
-                    created_at >= ${start}
-                    AND created_at <= ${end}
-                GROUP BY DATE_TRUNC('day', created_at AT TIME ZONE 'UTC')
+                    created_at >= (${start}::timestamptz AT TIME ZONE 'UTC')
+                    AND created_at <= (${end}::timestamptz AT TIME ZONE 'UTC')
+                GROUP BY DATE_TRUNC('day', created_at)
             )
             SELECT 
                 COALESCE(dt.bytes, 0) AS value

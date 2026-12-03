@@ -205,11 +205,11 @@ export class StartAllNodesByProfileQueueProcessor extends WorkerHost {
                     throw new Error('Failed to get config');
                 }
 
-                const activeNodeInboundsTags = new Set(activeNodeTags.get(node.uuid));
-
-                if (!activeNodeInboundsTags) {
+                const nodeInboundTags = activeNodeTags.get(node.uuid);
+                if (!nodeInboundTags) {
                     throw new Error('Failed to get active node inbounds tags');
                 }
+                const activeNodeInboundsTags = new Set(nodeInboundTags);
 
                 const nodeIntegrations = mergeNodeIntegrations(
                     node.integrationUuids
@@ -409,7 +409,11 @@ export class StartAllNodesByProfileQueueProcessor extends WorkerHost {
                 }
             };
 
-            await pMap(nodes, mapper, { concurrency: this.CONCURRENCY });
+            await pMap(
+                nodes.filter((node) => activeNodeTags.has(node.uuid)),
+                mapper,
+                { concurrency: this.CONCURRENCY },
+            );
 
             this.logger.log(
                 `Started all nodes with profile ${payload.profileUuid} in ${Date.now() - startTime}ms`,

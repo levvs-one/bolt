@@ -1,5 +1,4 @@
 import { Button, Menu, UnstyledButton } from '@mantine/core'
-import { useClipboard } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import {
     TSubscriptionPageButtonConfig,
@@ -31,7 +30,6 @@ const ICON_STROKE = 1.75
 export const InstallationGuideConnector = ({ hasPlatformApps, platform }: IProps) => {
     const { t, currentLang, baseTranslations } = useTranslation()
     const { platforms } = useAppConfig()
-    const { copy } = useClipboard({ timeout: 2_000 })
     const subscription = useSubscription()
 
     const [selectedAppIndex, setSelectedAppIndex] = useState(0)
@@ -69,11 +67,22 @@ export const InstallationGuideConnector = ({ hasPlatformApps, platform }: IProps
         switch (button.type) {
             case 'copyButton':
                 if (!formattedUrl) return
-                copy(formattedUrl)
-                notifications.show({
-                    title: t(baseTranslations.linkCopied),
-                    message: t(baseTranslations.linkCopiedToClipboard)
-                })
+                // Успех — только после ответа буфера обмена: без разрешения или Clipboard API копии нет.
+                // Без Clipboard API (не HTTPS) обращение бросает сразу — внутри then его ловит catch.
+                Promise.resolve()
+                    .then(() => navigator.clipboard.writeText(formattedUrl))
+                    .then(() =>
+                        notifications.show({
+                            title: t(baseTranslations.linkCopied),
+                            message: t(baseTranslations.linkCopiedToClipboard)
+                        })
+                    )
+                    .catch(() =>
+                        notifications.show({
+                            color: 'red',
+                            message: boltText('copyFailed', currentLang)
+                        })
+                    )
                 break
             case 'external':
                 window.open(button.link, '_blank')

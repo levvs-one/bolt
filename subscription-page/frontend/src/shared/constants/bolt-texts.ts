@@ -9,7 +9,8 @@ const TEXTS = {
         qr: 'QR code',
         errorTitle: 'Something went wrong',
         errorDescription: 'Try refreshing the page.',
-        errorRefresh: 'Refresh the page'
+        errorRefresh: 'Refresh the page',
+        copyFailed: 'Could not copy the link'
     },
     ru: {
         platform: 'Устройство',
@@ -18,7 +19,8 @@ const TEXTS = {
         qr: 'QR-код',
         errorTitle: 'Что-то пошло не так',
         errorDescription: 'Попробуйте обновить страницу.',
-        errorRefresh: 'Обновить страницу'
+        errorRefresh: 'Обновить страницу',
+        copyFailed: 'Не удалось скопировать ссылку'
     },
     zh: {
         platform: '设备',
@@ -27,7 +29,8 @@ const TEXTS = {
         qr: '二维码',
         errorTitle: '出了点问题',
         errorDescription: '请尝试刷新页面。',
-        errorRefresh: '刷新页面'
+        errorRefresh: '刷新页面',
+        copyFailed: '无法复制链接'
     },
     fa: {
         platform: 'دستگاه',
@@ -36,7 +39,8 @@ const TEXTS = {
         qr: 'کد QR',
         errorTitle: 'مشکلی پیش آمد',
         errorDescription: 'صفحه را دوباره بارگذاری کنید.',
-        errorRefresh: 'بارگذاری دوباره صفحه'
+        errorRefresh: 'بارگذاری دوباره صفحه',
+        copyFailed: 'کپی پیوند انجام نشد'
     },
     fr: {
         platform: 'Appareil',
@@ -45,7 +49,8 @@ const TEXTS = {
         qr: 'Code QR',
         errorTitle: 'Un problème est survenu',
         errorDescription: 'Essayez d’actualiser la page.',
-        errorRefresh: 'Actualiser la page'
+        errorRefresh: 'Actualiser la page',
+        copyFailed: 'Impossible de copier le lien'
     }
 } as const
 

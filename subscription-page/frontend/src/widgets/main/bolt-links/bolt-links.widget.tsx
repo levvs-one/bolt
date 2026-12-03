@@ -1,15 +1,15 @@
-import { IconChevronRight, IconCopy, IconLifebuoy, IconQrcode } from '@tabler/icons-react'
 import { Image, Stack, Text, UnstyledButton } from '@mantine/core'
-import { notifications } from '@mantine/notifications'
-import { useClipboard } from '@mantine/hooks'
 import { modals } from '@mantine/modals'
+import { notifications } from '@mantine/notifications'
+import { IconChevronRight, IconCopy, IconLifebuoy, IconQrcode } from '@tabler/icons-react'
 import { renderSVG } from 'uqr'
 
-import { constructSubscriptionUrl } from '@shared/utils/construct-subscription-url'
-import { useSubscription } from '@entities/subscription-info-store'
 import { boltText } from '@shared/constants/bolt-texts'
-import { vibrate } from '@shared/utils/vibrate'
 import { useTranslation } from '@shared/hooks'
+import { constructSubscriptionUrl } from '@shared/utils/construct-subscription-url'
+import { vibrate } from '@shared/utils/vibrate'
+
+import { useSubscription } from '@entities/subscription-info-store'
 
 import classes from './bolt-links.module.css'
 
@@ -20,7 +20,6 @@ interface IProps {
 
 const ICON_SIZE = 20
 const ICON_STROKE = 1.75
-const COPY_FEEDBACK_MS = 10_000
 // QR всегда чёрный на белом: так его читает любая камера независимо от темы.
 const QR_DARK = '#1d1d1f'
 const QR_LIGHT = '#ffffff'
@@ -28,20 +27,24 @@ const QR_LIGHT = '#ffffff'
 export const BoltLinksWidget = ({ hideGetLink, supportUrl }: IProps) => {
     const { t, currentLang, baseTranslations } = useTranslation()
     const subscription = useSubscription()
-    const clipboard = useClipboard({ timeout: COPY_FEEDBACK_MS })
 
     const subscriptionUrl = constructSubscriptionUrl(
         window.location.href,
         subscription.user.shortUuid
     )
 
-    const copyLink = () => {
+    // Успех — только после ответа буфера обмена: без разрешения или Clipboard API копии нет.
+    const copyLink = async () => {
         vibrate('tap')
-        clipboard.copy(subscriptionUrl)
-        notifications.show({
-            title: t(baseTranslations.linkCopied),
-            message: t(baseTranslations.linkCopiedToClipboard)
-        })
+        try {
+            await navigator.clipboard.writeText(subscriptionUrl)
+            notifications.show({
+                title: t(baseTranslations.linkCopied),
+                message: t(baseTranslations.linkCopiedToClipboard)
+            })
+        } catch {
+            notifications.show({ color: 'red', message: boltText('copyFailed', currentLang) })
+        }
     }
 
     const openQr = () => {

@@ -9,6 +9,10 @@ import { GetTopUsersByHwidDevicesQueryDto } from '../src/modules/hwid-user-devic
 import { GetInfraBillingRecordsQueryDto } from '../src/modules/infra-billing/dtos/get-infra-billing-records.dto';
 import { GetInternalSquadUsageQueryDto } from '../src/modules/internal-squads/dtos/get-internal-squad-usage.dto';
 import { GetTorrentBlockerReportsQueryDto } from '../src/modules/node-plugins/dtos/node-plugins.dtos';
+import { GetStatsNodesUsageQueryDto } from '../src/modules/nodes-usage-history/dtos/get-stats-nodes-usage.dto';
+import { GetStatsNodeUsersUsageQueryDto } from '../src/modules/nodes-user-usage-history/dtos/get-stats-node-users-usage.dto';
+import { GetStatsNodesUsersUsageQueryDto } from '../src/modules/nodes-user-usage-history/dtos/get-stats-nodes-users-usage.dto';
+import { GetStatsUserUsageQueryDto } from '../src/modules/nodes-user-usage-history/dtos/get-stats-user-usage.dto';
 import { GetSubscriptionsQueryDto } from '../src/modules/subscription/dto/get-subscriptions.dto';
 import { GetSubscriptionRequestHistoryQueryDto } from '../src/modules/user-subscription-request-history/dtos/get-subscription-request-history.dto';
 import { GetUsersStreamQueryDto } from '../src/modules/users/dtos/get-users-stream.dto';
@@ -87,6 +91,28 @@ const numericQueries = [
         fields: ['limit', 'cursor', 'minTotalBytes'],
         required: { start: '2026-01-01', end: '2026-01-02' },
     },
+    ...[
+        {
+            name: 'node traffic statistics',
+            dto: GetStatsNodesUsageQueryDto,
+            fields: ['topNodesLimit'],
+        },
+        {
+            name: 'user traffic statistics',
+            dto: GetStatsUserUsageQueryDto,
+            fields: ['topNodesLimit'],
+        },
+        {
+            name: 'node users traffic statistics',
+            dto: GetStatsNodeUsersUsageQueryDto,
+            fields: ['topUsersLimit'],
+        },
+        {
+            name: 'nodes users traffic statistics',
+            dto: GetStatsNodesUsersUsageQueryDto,
+            fields: ['topUsersLimit'],
+        },
+    ].map((endpoint) => ({ ...endpoint, required: { start: '2026-01-01', end: '2026-01-02' } })),
 ];
 
 for (const { name, dto, fields, required } of numericQueries) {

@@ -19,6 +19,7 @@ export namespace GetStatsNodesUsageCommand {
         end: z.iso.date().describe('End date (YYYY-MM-DD)'),
         topNodesLimit: z.coerce
             .number()
+            .int()
             .min(1)
             .default(20)
             .describe('Limit of top nodes to return'),

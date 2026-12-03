@@ -4,6 +4,11 @@ import { HWID_ROUTES, REST_API } from '../../api';
 import { getEndpointDetails } from '../../constants';
 import { HwidUserDeviceSchema } from '../../models';
 
+const DeviceMetadataSchema = z
+    .string()
+    .regex(/^[^\0]*$/)
+    .optional();
+
 export namespace CreateUserHwidDeviceCommand {
     export const url = REST_API.HWID.CREATE_USER_HWID_DEVICE;
     export const TSQ_url = url;
@@ -18,11 +23,11 @@ export namespace CreateUserHwidDeviceCommand {
     export const RequestBodySchema = z.object({
         hwid: z.string().regex(/^[a-zA-Z0-9=-]{10,64}$/),
         userId: z.number().int().positive(),
-        platform: z.optional(z.string()),
-        osVersion: z.optional(z.string()),
-        deviceModel: z.optional(z.string()),
-        userAgent: z.optional(z.string()),
-        requestIp: z.optional(z.string()),
+        platform: DeviceMetadataSchema,
+        osVersion: DeviceMetadataSchema,
+        deviceModel: DeviceMetadataSchema,
+        userAgent: DeviceMetadataSchema,
+        requestIp: DeviceMetadataSchema,
     });
 
     export const ResponseSchema = z.object({

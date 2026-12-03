@@ -17,7 +17,7 @@ export namespace DeleteUserHwidDeviceCommand {
 
     export const RequestBodySchema = z.object({
         userId: z.number().int().positive(),
-        hwid: z.string(),
+        hwid: z.string().regex(/^[^\0]*$/),
     });
 
     export const ResponseSchema = z.object({

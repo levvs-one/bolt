@@ -1,10 +1,12 @@
 import type { ISRRContext } from '../interfaces';
 
 import { Request, Response, NextFunction } from 'express';
+import { Script } from 'node:vm';
 
 import { Injectable, NestMiddleware, Logger } from '@nestjs/common';
 import { QueryBus } from '@nestjs/cqrs';
 
+import { TypedConfigService } from '@common/config/app-config/typed-config.service';
 import { HttpExceptionWithErrorCodeType } from '@common/exception/http-exeception-with-error-code.type';
 import { extractHwidHeaders } from '@common/utils/extract-hwid-headers/extract-hwid-headers.util';
 import { truncateHeader } from '@common/utils/truncate-header.util';
@@ -19,6 +21,8 @@ import { isExtendedClient } from '@modules/subscription-template/constants';
 
 import { ResponseRulesMatcherService } from '../services/response-rules-matcher.service';
 
+const EXTENDED_CLIENTS_SCRIPT = new Script('resolve()');
+
 @Injectable()
 export class ResponseRulesMiddleware implements NestMiddleware {
     private readonly logger = new Logger(ResponseRulesMiddleware.name);
@@ -27,6 +31,7 @@ export class ResponseRulesMiddleware implements NestMiddleware {
     constructor(
         private readonly queryBus: QueryBus,
         private readonly matcher: ResponseRulesMatcherService,
+        private readonly configService: TypedConfigService,
     ) {}
 
     async use(
@@ -160,6 +165,19 @@ export class ResponseRulesMiddleware implements NestMiddleware {
 
             next();
         } catch (error) {
+            if ((error as NodeJS.ErrnoException)?.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT') {
+                this.logger.warn(
+                    'Subscription extended client rules exceeded the execution timeout',
+                );
+                next(
+                    new HttpExceptionWithErrorCodeType(
+                        ERRORS.FORBIDDEN.message,
+                        ERRORS.FORBIDDEN.code,
+                        ERRORS.FORBIDDEN.httpCode,
+                    ),
+                );
+                return;
+            }
             next(error);
         }
     }
@@ -173,16 +191,28 @@ export class ResponseRulesMiddleware implements NestMiddleware {
         }
 
         if (clientRegexes && clientRegexes.length > 0) {
-            for (const pattern of clientRegexes) {
-                let compiled = this.regexCache.get(pattern);
-                if (!compiled) {
-                    compiled = new RegExp(pattern);
-                    this.regexCache.set(pattern, compiled);
-                }
-                if (compiled.test(userAgent)) {
-                    return true;
-                }
-            }
+            return EXTENDED_CLIENTS_SCRIPT.runInNewContext(
+                {
+                    resolve: () => {
+                        for (const pattern of clientRegexes) {
+                            let compiled = this.regexCache.get(pattern);
+                            if (!compiled) {
+                                compiled = new RegExp(pattern);
+                                this.regexCache.set(pattern, compiled);
+                            }
+                            if (compiled.test(userAgent)) {
+                                return true;
+                            }
+                        }
+                        return false;
+                    },
+                },
+                {
+                    timeout: this.configService.getOrThrow(
+                        'SUBSCRIPTION_RESPONSE_RULES_TIMEOUT_MS',
+                    ),
+                },
+            ) as boolean;
         }
 
         return false;

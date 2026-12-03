@@ -689,11 +689,13 @@ export class UsersService {
         internalSquadsUuids: string[],
     ): Promise<TResult<boolean>> {
         try {
+            if (userIds.length === 0) return ok(true);
+
             const validatedUserIds = await this.userRepository.validateUserIds(userIds);
 
-            await this.userRepository.removeUsersFromInternalSquads(validatedUserIds);
+            if (validatedUserIds.length === 0) return ok(true);
 
-            await this.userRepository.addUsersToInternalSquads(
+            await this.userRepository.replaceUsersInternalSquads(
                 validatedUserIds,
                 internalSquadsUuids,
             );

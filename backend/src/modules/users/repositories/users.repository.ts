@@ -1071,33 +1071,44 @@ export class UsersRepository {
         return result;
     }
 
-    public async removeUsersFromInternalSquads(usersIds: bigint[]): Promise<void> {
-        await this.qb.kysely
-            .deleteFrom('internalSquadMembers')
-            .where(
-                'userId',
-                'in',
-                usersIds.map((userId) => userId),
-            )
-            .execute();
-    }
-
-    public async addUsersToInternalSquads(
+    public async replaceUsersInternalSquads(
         usersIds: bigint[],
         internalSquadsUuids: string[],
     ): Promise<void> {
-        await this.qb.kysely
-            .insertInto('internalSquadMembers')
-            .columns(['userId', 'internalSquadUuid'])
-            .values(
-                usersIds.flatMap((userId) =>
-                    internalSquadsUuids.map((internalSquadUuid) => ({
-                        userId,
-                        internalSquadUuid: getKyselyUuid(internalSquadUuid),
-                    })),
-                ),
-            )
-            .execute();
+        if (usersIds.length === 0) return;
+
+        const squadUuids = [...new Set(internalSquadsUuids.map((uuid) => uuid.toLowerCase()))];
+
+        await this.prisma.withTransaction(async () => {
+            // Блокируется пользователь, а не удаляемые связи: параллельные замены не смешиваются.
+            await this.qb.kysely
+                .selectFrom('users')
+                .select('id')
+                .where('id', 'in', usersIds)
+                .orderBy('id')
+                .forUpdate()
+                .execute();
+
+            await this.qb.kysely
+                .deleteFrom('internalSquadMembers')
+                .where('userId', 'in', usersIds)
+                .execute();
+
+            if (squadUuids.length === 0) return;
+
+            await this.qb.kysely
+                .insertInto('internalSquadMembers')
+                .columns(['userId', 'internalSquadUuid'])
+                .values(
+                    usersIds.flatMap((userId) =>
+                        squadUuids.map((internalSquadUuid) => ({
+                            userId,
+                            internalSquadUuid: getKyselyUuid(internalSquadUuid),
+                        })),
+                    ),
+                )
+                .execute();
+        });
     }
 
     public async validateUserIds(userIds: number[] | bigint[]): Promise<bigint[]> {

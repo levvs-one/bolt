@@ -16,17 +16,18 @@ export const baseNotificationsMutations = (id: string, refetch: () => void) => {
 
             return undefined
         },
-        onSettled(error: unknown) {
-            if (error) {
-                notifications.update({
-                    id,
-                    color: 'red',
-                    title: t('bolt.text.error'),
-                    message: error instanceof Error ? error.message : 'Unknown error',
-                    loading: false,
-                    autoClose: 5000
-                })
-            }
+        // onError, а не onSettled: onSettled из mutationFns хук мутации не вызывает, и спиннер
+        // без кнопки закрытия оставался навсегда.
+        onError(error: unknown) {
+            notifications.update({
+                id,
+                color: 'red',
+                title: t('bolt.text.error'),
+                message: error instanceof Error ? error.message : t('bolt.toast.unknown-error'),
+                loading: false,
+                withCloseButton: true,
+                autoClose: 5000
+            })
         },
         onSuccess: () => {
             notifications.update({

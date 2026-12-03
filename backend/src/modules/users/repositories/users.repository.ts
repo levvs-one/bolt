@@ -91,6 +91,35 @@ const DATE_FILTER_IDS = new Set([
 ]);
 const TEXT_MATCH_MODES = new Set(['contains', 'startsWith', 'endsWith']);
 const USER_ID_FILTER_SCHEMA = z.coerce.bigint().pipe(z.int64());
+const USER_NUMERIC_FILTER_SCHEMA = z
+    .union([
+        z.number().refine((value) => !Number.isInteger(value) || Number.isSafeInteger(value)),
+        z
+            .string()
+            .trim()
+            .regex(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/)
+            .refine((value) => Number.isFinite(Number(value)))
+            .refine((value) => {
+                const exponent = value.split(/[eE]/)[1];
+                if (exponent === undefined) return true;
+                const scale = 10 ** Number(exponent);
+                return Number.isFinite(scale) && scale !== 0;
+            }),
+    ])
+    .transform((value) => {
+        if (typeof value === 'number') return Number.isInteger(value) ? BigInt(value) : value;
+        if (!/^[+-]?\d+$/.test(value)) return value;
+        const integer = USER_ID_FILTER_SCHEMA.safeParse(value);
+        return integer.success ? integer.data : value;
+    });
+const USER_NUMERIC_FILTER_ARRAY_SCHEMA = z.array(USER_NUMERIC_FILTER_SCHEMA);
+const USER_OPTIONAL_NUMERIC_FILTER_SCHEMA = z
+    .union([USER_NUMERIC_FILTER_SCHEMA, z.literal(''), z.null()])
+    .optional();
+const USER_NUMERIC_RANGE_FILTER_SCHEMA = z.tuple([
+    USER_OPTIONAL_NUMERIC_FILTER_SCHEMA,
+    USER_OPTIONAL_NUMERIC_FILTER_SCHEMA,
+]);
 // Prisma отвергает расширенные и отрицательные годы, которые JavaScript Date принимает.
 const USER_RFC3339_DATE_SCHEMA = z.iso.datetime();
 const USER_DATE_FILTER_SCHEMA = z
@@ -441,23 +470,56 @@ export class UsersRepository {
             }
 
             const isNumeric = NUMERIC_FILTER_IDS.has(filter.id);
-            const value = isNumeric ? Number(filter.value) : filter.value;
-            if (isNumeric && !Array.isArray(filter.value) && Number.isNaN(value)) {
-                qb = qb.where(sql<boolean>`false`);
-                continue;
+            let value: unknown = filter.value;
+            if (isNumeric) {
+                const schema =
+                    mode === 'between'
+                        ? USER_NUMERIC_RANGE_FILTER_SCHEMA
+                        : mode === 'equals' && Array.isArray(value)
+                          ? USER_NUMERIC_FILTER_ARRAY_SCHEMA
+                          : USER_NUMERIC_FILTER_SCHEMA;
+                const parsed = schema.safeParse(value);
+                if (
+                    !parsed.success ||
+                    (!TEXT_MATCH_MODES.has(mode) &&
+                        !DATE_FILTER_OPERATORS.has(mode) &&
+                        mode !== 'equals' &&
+                        mode !== 'between')
+                ) {
+                    qb = qb.where(sql<boolean>`false`);
+                    continue;
+                }
+                value = parsed.data;
             }
 
-            // Поиск подстроки по числу — по его записи: like по bigint база не умеет.
-            const col =
-                isNumeric && TEXT_MATCH_MODES.has(mode)
-                    ? sql`CAST(${USERS_FILTER_COLUMN_MAP[filter.id as AllowedUsersFilterId]} AS TEXT)`
-                    : USERS_FILTER_COLUMN_MAP[filter.id as AllowedUsersFilterId];
+            const col = USERS_FILTER_COLUMN_MAP[filter.id as AllowedUsersFilterId];
+            if (isNumeric && TEXT_MATCH_MODES.has(mode)) {
+                // Нормализация в PostgreSQL сохраняет точность int64 и прежний поиск 01/1.0/1e0 как 1.
+                const text = sql`trim_scale(${value}::numeric)::text`;
+                const prefix = mode === 'startsWith' ? '' : '%';
+                const suffix = mode === 'endsWith' ? '' : '%';
+                qb = qb.where(
+                    sql`CAST(${col} AS TEXT)`,
+                    'like',
+                    sql`${prefix} || ${text} || ${suffix}`,
+                );
+                continue;
+            }
+            const operand = isNumeric && typeof value === 'string' ? sql`${value}::numeric` : value;
             switch (mode) {
                 case 'equals':
-                    if (Array.isArray(filter.value) && filter.value.length > 0) {
-                        qb = qb.where(col, 'in', filter.value);
+                    if (Array.isArray(value) && value.length > 0) {
+                        qb = qb.where(
+                            col,
+                            'in',
+                            value.map((entry) =>
+                                isNumeric && typeof entry === 'string'
+                                    ? sql`${entry}::numeric`
+                                    : entry,
+                            ),
+                        );
                     } else {
-                        qb = qb.where(col, '=', value);
+                        qb = qb.where(col, '=', operand);
                     }
                     break;
                 case 'startsWith':
@@ -467,25 +529,35 @@ export class UsersRepository {
                     qb = qb.where(col, 'like', `%${value}`);
                     break;
                 case 'greaterThan':
-                    qb = qb.where(col, '>', value);
+                    qb = qb.where(col, '>', operand);
                     break;
                 case 'greaterThanOrEqualTo':
-                    qb = qb.where(col, '>=', value);
+                    qb = qb.where(col, '>=', operand);
                     break;
                 case 'lessThan':
-                    qb = qb.where(col, '<', value);
+                    qb = qb.where(col, '<', operand);
                     break;
                 case 'lessThanOrEqualTo':
-                    qb = qb.where(col, '<=', value);
+                    qb = qb.where(col, '<=', operand);
                     break;
                 case 'between': {
-                    const [from, to] = filter.value as [string | null, string | null];
-                    const castFn = NUMERIC_FILTER_IDS.has(filter.id) ? Number : (v: string) => v;
+                    const [from, to] = value as [
+                        string | number | bigint | null,
+                        string | number | bigint | null,
+                    ];
                     if (from !== null && from !== undefined && from !== '') {
-                        qb = qb.where(col, '>=', castFn(from));
+                        qb = qb.where(
+                            col,
+                            '>=',
+                            isNumeric && typeof from === 'string' ? sql`${from}::numeric` : from,
+                        );
                     }
                     if (to !== null && to !== undefined && to !== '') {
-                        qb = qb.where(col, '<=', castFn(to));
+                        qb = qb.where(
+                            col,
+                            '<=',
+                            isNumeric && typeof to === 'string' ? sql`${to}::numeric` : to,
+                        );
                     }
                     break;
                 }

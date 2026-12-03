@@ -17,8 +17,12 @@ export const RemnawaveSettingsConnector = () => {
     const { data: scopes, error: scopesError, isLoading: isScopesLoading } = useGetScopes()
 
     // Без этих данных страницу не нарисовать: ошибку показывает экран сбоя с перезагрузкой,
-    // иначе вместо неё вечно крутилась бы загрузка.
-    const loadError = remnawaveSettingsError ?? apiTokensError ?? scopesError
+    // иначе вместо неё вечно крутилась бы загрузка. Сбой фонового обновления при уже
+    // загруженных данных страницу не закрывает.
+    const loadError =
+        (!remnawaveSettings && remnawaveSettingsError) ||
+        (!apiTokensData && apiTokensError) ||
+        (!scopes && scopesError)
     if (loadError) throw loadError
 
     if (

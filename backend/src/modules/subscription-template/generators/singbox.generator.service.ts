@@ -105,6 +105,7 @@ interface Hysteria2FinalMask {
 const UNSUPPORTED_TRANSPORTS = new Set(['kcp', 'xhttp']);
 const PROXY_PROTOCOL_TYPES = new Set(['hysteria2', 'shadowsocks', 'trojan', 'vless']);
 const SELECTOR_TYPES = new Set([...PROXY_PROTOCOL_TYPES, 'urltest']);
+const FIRST_DUPLICATE_TAG_SUFFIX = 2;
 const MULTIPLEX_PROTOCOLS = new Set(['h2mux', 'smux', 'yamux']);
 const DURATION_REGEX = /^\d+(\.\d+)?(ns|us|µs|ms|s|m|h)$/;
 
@@ -580,7 +581,34 @@ export class SingBoxGeneratorService {
         template: Record<string, unknown>,
         userOutbounds: OutboundConfig[],
     ): string {
-        const allOutbounds = [...(template.outbounds as OutboundConfig[]), ...userOutbounds];
+        const templateOutbounds = template.outbounds as OutboundConfig[];
+        const templateEndpoints = (template.endpoints ?? []) as Array<{ tag: string }>;
+        const nextSuffixByTag = new Map(
+            [...templateOutbounds, ...templateEndpoints].map(({ tag }) => [
+                tag,
+                FIRST_DUPLICATE_TAG_SUFFIX,
+            ]),
+        );
+        const reservedTags = new Set([
+            ...nextSuffixByTag.keys(),
+            ...userOutbounds.map(({ tag }) => tag),
+        ]);
+        const uniqueUserOutbounds = userOutbounds.map((outbound) => {
+            let tag = outbound.tag;
+            let suffix = nextSuffixByTag.get(tag);
+
+            if (suffix !== undefined) {
+                do {
+                    tag = `${outbound.tag} ^~${suffix++}~^`;
+                } while (reservedTags.has(tag));
+                nextSuffixByTag.set(outbound.tag, suffix);
+            }
+
+            nextSuffixByTag.set(tag, FIRST_DUPLICATE_TAG_SUFFIX);
+            reservedTags.add(tag);
+            return { ...outbound, tag };
+        });
+        const allOutbounds = [...templateOutbounds, ...uniqueUserOutbounds];
 
         const urltestTags = allOutbounds
             .filter((o) => PROXY_PROTOCOL_TYPES.has(o.type))

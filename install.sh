@@ -7,12 +7,18 @@ set -eu
 
 REPOSITORY_RAW="${BOLT_REPOSITORY_RAW:-https://raw.githubusercontent.com/levvs-one/bolt/main}"
 INSTALL_DIR="${BOLT_DIR:-/opt/bolt}"
+WAIT_TIMEOUT_SECONDS="${BOLT_WAIT_TIMEOUT_SECONDS:-300}"
 ENV_FILE=".env"
 SECRET_BYTES=32
 SECRET_GENERATION_ERROR="не удалось сгенерировать секрет"
 
 say() { printf '%s\n' "$*"; }
 fail() { printf 'Ошибка: %s\n' "$*" >&2; exit 1; }
+
+case "$WAIT_TIMEOUT_SECONDS" in
+    *[!0-9]*|'') fail "BOLT_WAIT_TIMEOUT_SECONDS должен быть целым положительным числом" ;;
+esac
+[ "$WAIT_TIMEOUT_SECONDS" -gt 0 ] || fail "BOLT_WAIT_TIMEOUT_SECONDS должен быть больше нуля"
 
 secret() {
     random_bytes=$(od -An -tx1 -N"$SECRET_BYTES" /dev/urandom) || fail "$SECRET_GENERATION_ERROR"
@@ -53,7 +59,7 @@ enable_subscription_page() {
     [ -f "$INSTALL_DIR/.env" ] || fail "Bolt ещё не установлен в $INSTALL_DIR"
     cd "$INSTALL_DIR"
     set_env SUBSCRIPTION_PAGE_API_TOKEN "$1"
-    compose --profile subscription up -d
+    compose --profile subscription up -d --wait --wait-timeout "$WAIT_TIMEOUT_SECONDS"
     say "Страница подписки запущена: https://$(sed -n 's/^SUBSCRIPTION_DOMAIN=//p' .env)"
 }
 
@@ -129,7 +135,7 @@ else
 fi
 
 compose "$@" pull
-compose "$@" up -d
+compose "$@" up -d --wait --wait-timeout "$WAIT_TIMEOUT_SECONDS"
 
 panel_domain=$(sed -n 's/^PANEL_DOMAIN=//p' .env)
 say ""

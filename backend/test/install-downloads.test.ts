@@ -10,7 +10,12 @@ const INSTALL_FILES = ['docker-compose.yml', 'Caddyfile', 'install.sh'];
 const ENVIRONMENT = 'PANEL_DOMAIN=panel.example.test\nSUBSCRIPTION_DOMAIN=sub.example.test\n';
 const HARNESS = `
     id() { printf '%s\\n' 0; }
-    docker() { printf '%s\\n' "$*" >> "$DOCKER_CALLS"; }
+    docker() {
+        printf '%s\\n' "$*" >> "$DOCKER_CALLS"
+        case " $* " in
+            *' --wait '*) [ "\${FAIL_READINESS:-}" != 1 ] ;;
+        esac
+    }
     curl() {
         download_name=\${2##*/}
         if [ "$download_name" = "\${FAIL_DOWNLOAD:-}" ]; then
@@ -25,6 +30,11 @@ const HARNESS = `
             cp "$INSTALL_SOURCE/$download_name" "$4"
         fi
     }
+    if [ "\${ENABLE_SUBSCRIPTION:-}" = 1 ]; then
+        set -- --subscription-token test-token
+    else
+        set --
+    fi
     . "$INSTALL_SOURCE/install.sh"
 `;
 
@@ -44,6 +54,7 @@ function installation() {
     return {
         source,
         destination,
+        calls: path.join(root, 'docker-calls'),
         run: (environment: NodeJS.ProcessEnv = {}) => {
             assert.ok(shell);
             const result = spawnSync(
@@ -136,6 +147,69 @@ test(
         }
     },
 );
+
+for (const activation of [false, true]) {
+    test(
+        `installer reports failed readiness during ${activation ? 'activation' : 'installation'}`,
+        { skip: !shell },
+        () => {
+            const fixture = installation();
+            try {
+                const result = fixture.run({
+                    FAIL_READINESS: '1',
+                    ENABLE_SUBSCRIPTION: activation ? '1' : '0',
+                });
+                assert.notEqual(result.status, 0, result.stdout);
+                assert.doesNotMatch(result.stdout, /Bolt запущен|Страница подписки запущена/);
+            } finally {
+                fixture.clean();
+            }
+        },
+    );
+
+    test(
+        `installer bounds readiness waiting during ${activation ? 'activation' : 'installation'}`,
+        { skip: !shell },
+        () => {
+            const fixture = installation();
+            try {
+                const result = fixture.run({
+                    BOLT_WAIT_TIMEOUT_SECONDS: '17',
+                    ENABLE_SUBSCRIPTION: activation ? '1' : '0',
+                });
+                assert.equal(result.status, 0, result.stderr);
+                assert.match(readFileSync(fixture.calls, 'utf8'), /up -d --wait --wait-timeout 17/);
+                assert.match(
+                    result.stdout,
+                    activation ? /Страница подписки запущена/ : /Bolt запущен/,
+                );
+            } finally {
+                fixture.clean();
+            }
+        },
+    );
+}
+
+test('installer rejects invalid readiness timeouts before changing files', { skip: !shell }, () => {
+    const fixture = installation();
+    try {
+        for (const timeout of [
+            '0',
+            '00',
+            '-1',
+            '1.5',
+            '12suffix',
+            ' 12',
+            '9999999999999999999999',
+        ]) {
+            const result = fixture.run({ BOLT_WAIT_TIMEOUT_SECONDS: timeout });
+            assert.notEqual(result.status, 0, `${timeout}: ${result.stdout}`);
+            assert.deepEqual(readdirSync(fixture.destination), ['.env']);
+        }
+    } finally {
+        fixture.clean();
+    }
+});
 
 test(
     'installer publishes the complete downloaded set when target files are missing',

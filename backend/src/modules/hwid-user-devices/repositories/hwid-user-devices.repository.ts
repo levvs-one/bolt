@@ -1,6 +1,7 @@
 import { Transactional, TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterPrisma } from '@nestjs-cls/transactional-adapter-prisma';
 import { sql } from 'kysely';
+import { z } from 'zod';
 
 import { Injectable } from '@nestjs/common';
 
@@ -13,7 +14,7 @@ import { HwidUserDeviceEntity } from '../entities/hwid-user-device.entity';
 import { HwidUserDevicesConverter } from '../hwid-user-devices.converter';
 
 const HWID_FILTER_COLUMN_MAP = {
-    userId: sql`CAST(user_id AS TEXT)`,
+    userId: sql.ref('hwid_user_devices.user_id'),
     hwid: sql.ref('hwid_user_devices.hwid'),
     platform: sql.ref('hwid_user_devices.platform'),
     userAgent: sql.ref('hwid_user_devices.user_agent'),
@@ -23,6 +24,11 @@ const HWID_FILTER_COLUMN_MAP = {
 } as const;
 
 type AllowedHwidFilterId = keyof typeof HWID_FILTER_COLUMN_MAP;
+
+const USER_ID_FILTER_SCHEMA = z
+    .union([z.string().trim().min(1), z.number().int()])
+    .pipe(z.coerce.bigint())
+    .pipe(z.int64());
 
 // Сортировка только по колонкам таблицы: незнакомое имя падало в базе с 500.
 const HWID_SORT_COLUMNS = new Set([
@@ -190,12 +196,10 @@ export class HwidUserDevicesRepository implements Omit<
             }
 
             if (filter.id === 'userId') {
-                try {
-                    BigInt(filter.value as string);
-                    qb = qb.where(column, 'like', `%${filter.value}%`);
-                } catch {
-                    continue;
-                }
+                const userId = USER_ID_FILTER_SCHEMA.safeParse(filter.value);
+                qb = userId.success
+                    ? qb.where(column, '=', userId.data)
+                    : qb.where(sql<boolean>`false`);
                 continue;
             }
 

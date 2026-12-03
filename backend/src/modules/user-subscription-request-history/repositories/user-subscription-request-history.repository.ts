@@ -1,6 +1,7 @@
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterPrisma } from '@nestjs-cls/transactional-adapter-prisma';
 import { sql } from 'kysely';
+import { z } from 'zod';
 
 import { Injectable } from '@nestjs/common';
 
@@ -14,7 +15,7 @@ import { UserSubscriptionRequestHistoryConverter } from '../user-subscription-re
 
 const SUB_HISTORY_FILTER_COLUMN_MAP = {
     id: sql`CAST(id AS TEXT)`,
-    userId: sql`CAST(user_id AS TEXT)`,
+    userId: sql.ref('user_subscription_request_history.user_id'),
     requestAt: sql.ref('user_subscription_request_history.request_at'),
     requestIp: sql.ref('user_subscription_request_history.request_ip'),
     userAgent: sql.ref('user_subscription_request_history.user_agent'),
@@ -23,6 +24,11 @@ const SUB_HISTORY_FILTER_COLUMN_MAP = {
 } as const;
 
 type AllowedSubHistoryFilterId = keyof typeof SUB_HISTORY_FILTER_COLUMN_MAP;
+
+const USER_ID_FILTER_SCHEMA = z
+    .union([z.string().trim().min(1), z.number().int()])
+    .pipe(z.coerce.bigint())
+    .pipe(z.int64());
 
 @Injectable()
 export class UserSubscriptionRequestHistoryRepository implements ICrudWithId<UserSubscriptionRequestHistoryEntity> {
@@ -160,7 +166,15 @@ export class UserSubscriptionRequestHistoryRepository implements ICrudWithId<Use
                 continue;
             }
 
-            if (filter.id === 'id' || filter.id === 'userId') {
+            if (filter.id === 'userId') {
+                const userId = USER_ID_FILTER_SCHEMA.safeParse(filter.value);
+                qb = userId.success
+                    ? qb.where(column, '=', userId.data)
+                    : qb.where(sql<boolean>`false`);
+                continue;
+            }
+
+            if (filter.id === 'id') {
                 try {
                     BigInt(filter.value as string);
                     qb = qb.where(column, 'like', `%${filter.value}%`);

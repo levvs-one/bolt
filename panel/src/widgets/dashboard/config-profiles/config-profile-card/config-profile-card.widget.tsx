@@ -135,7 +135,19 @@ export function ConfigProfileCardWidget(props: IProps) {
                     URL.revokeObjectURL(url)
                 }
             })
+            return
         }
+
+        // Без этого уведомление «Загрузка» без кнопки закрытия оставалось навсегда.
+        notifications.update({
+            id: 'view-computed-config-profile',
+            loading: false,
+            color: 'red',
+            title: t('common.message.error'),
+            message: computedConfigProfile.error?.message ?? t('bolt.toast.unknown-error'),
+            withCloseButton: true,
+            autoClose: 5000
+        })
     }
 
     return (

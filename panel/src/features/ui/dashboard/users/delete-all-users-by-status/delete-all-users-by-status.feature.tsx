@@ -1,7 +1,7 @@
 import { Button, Group, Select, Stack } from '@mantine/core'
 import { modals } from '@mantine/modals'
 import { notifications } from '@mantine/notifications'
-import { BulkDeleteUsersByStatusCommand, TUsersStatus } from '@remnawave/backend-contract'
+import { TUsersStatus } from '@remnawave/backend-contract'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PiClockDuotone } from 'react-icons/pi'
@@ -48,12 +48,14 @@ export const DeleteAllUsersByStatusFeature = () => {
                     notifications.update({
                         id: context.notificationId as string,
                         icon: <IconX size={18} />,
-                        title: `${BulkDeleteUsersByStatusCommand.TSQ_url}`,
+                        title: t('common.message.error'),
                         message:
-                            error instanceof Error
-                                ? error.message
-                                : `Request failed with unknown error.`,
-                        color: 'red'
+                            error instanceof Error ? error.message : t('bolt.toast.unknown-error'),
+                        color: 'red',
+                        // Иначе от уведомления «Обработка» остаются спиннер и запрет закрыть.
+                        loading: false,
+                        withCloseButton: true,
+                        autoClose: 5000
                     })
                 }
             }

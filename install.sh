@@ -75,9 +75,24 @@ docker compose version > /dev/null 2>&1 || fail "нужен Docker Compose v2"
 mkdir -p "$INSTALL_DIR"
 cd "$INSTALL_DIR"
 
-for file in docker-compose.yml Caddyfile install.sh; do
-    curl -fsSL "$REPOSITORY_RAW/$file" -o "$file"
-done
+(
+    temporary_install=$(mktemp -d .install.XXXXXX)
+    trap 'rm -rf "$temporary_install"' 0
+    for file in docker-compose.yml Caddyfile install.sh; do
+        curl -fsSL "$REPOSITORY_RAW/$file" -o "$temporary_install/$file"
+        [ -s "$temporary_install/$file" ] || fail "загружен пустой $file"
+    done
+    sh -n "$temporary_install/install.sh"
+    for file in docker-compose.yml Caddyfile; do
+        if [ -e "$file" ]; then
+            say "Сохраняю существующий $INSTALL_DIR/$file."
+        else
+            mv "$temporary_install/$file" "$file"
+        fi
+    done
+    mv "$temporary_install/install.sh" install.sh
+    exit 0
+)
 
 if [ -f .env ]; then
     say "Нашёл $INSTALL_DIR/.env, оставляю как есть и обновляю контейнеры."

@@ -1,3 +1,4 @@
+import { rspack } from '@rspack/core';
 import { globSync } from 'node:fs';
 import path from 'node:path';
 
@@ -19,7 +20,7 @@ export default {
         filename: '[name].cjs',
         clean: true,
     },
-    plugins: [],
+    plugins: config.plugins.filter((plugin) => plugin instanceof rspack.DefinePlugin),
     optimization: { minimize: false },
     devtool: 'source-map',
 };

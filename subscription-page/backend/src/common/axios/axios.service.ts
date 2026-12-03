@@ -25,7 +25,6 @@ import { ICommandResponse } from '../types/command-response.type';
 @Injectable()
 export class AxiosService implements OnModuleInit {
     private readonly logger = new Logger(AxiosService.name);
-    private subpageVersion: string;
 
     public axiosInstance: AxiosInstance;
 
@@ -35,7 +34,7 @@ export class AxiosService implements OnModuleInit {
             timeout: 10_000,
             headers: {
                 'user-agent': 'Remnawave Subscription Page',
-                'x-subpage-version': this.subpageVersion,
+                'x-subpage-version': __RW_SUBPAGE_VERSION__,
                 Authorization: `Bearer ${this.configService.getOrThrow('REMNAWAVE_API_TOKEN')}`,
             },
         });
@@ -73,8 +72,6 @@ export class AxiosService implements OnModuleInit {
     }
 
     async onModuleInit(): Promise<void> {
-        this.subpageVersion = __RW_SUBPAGE_VERSION__;
-
         this.logger.log(`Remnawave API URL: ${this.axiosInstance.defaults.baseURL}`);
 
         const remnawaveMetadata = await this.getRemnawaveMetadata();

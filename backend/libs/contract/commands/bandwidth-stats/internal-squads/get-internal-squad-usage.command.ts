@@ -24,12 +24,14 @@ export namespace GetInternalSquadUsageCommand {
         end: z.iso.date().describe('End date (YYYY-MM-DD)'),
         minTotalBytes: z.coerce
             .number()
+            .int()
             .min(0)
             .optional()
             .default(0)
             .describe('Only include users whose total usage over the period is >= this (bytes)'),
         limit: z.coerce
             .number()
+            .int()
             .min(1)
             .max(1000)
             .optional()
@@ -37,6 +39,7 @@ export namespace GetInternalSquadUsageCommand {
             .describe('Number of users to return, no more than 1000'),
         cursor: z.coerce
             .number()
+            .int()
             .optional()
             .describe('Pass the nextCursor from the previous response. Omit on the first request.'),
     });

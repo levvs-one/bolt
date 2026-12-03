@@ -23,6 +23,7 @@ export namespace GetTopUsersByHwidDevicesCommand {
             .describe('Start index (offset) of the results to return, default is 0'),
         size: z.coerce
             .number()
+            .int()
             .min(1, 'Size (limit) must be greater than 0')
             .max(100, 'Size (limit) must be less than 100')
             .describe('Number of results to return, no more than 100')

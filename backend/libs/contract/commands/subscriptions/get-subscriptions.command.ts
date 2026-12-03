@@ -23,6 +23,7 @@ export namespace GetSubscriptionsCommand {
             .describe('Start index (offset) of the users to return, default is 0'),
         size: z.coerce
             .number()
+            .int()
             .min(1)
             .max(500)
             .describe('Number of subscriptions to return, no more than 500')

@@ -18,12 +18,14 @@ export namespace GetUsersStreamCommand {
     export const RequestQuerySchema = z.object({
         cursor: z.coerce
             .number()
+            .int()
             .optional()
             .describe(
                 'Cursor for pagination — pass the nextCursor from the previous response. Omit on the first request.',
             ),
         size: z.coerce
             .number()
+            .int()
             .min(1)
             .max(1000)
             .describe('Number of results to return, no more than 1000')
@@ -39,7 +41,7 @@ export namespace GetUsersStreamCommand {
         telegramId: z
             .string()
             .transform(Number)
-            .pipe(z.number().nonnegative())
+            .pipe(z.number().int().nonnegative())
             .optional()
             .describe('Telegram ID to filter users by'),
         email: z.email().optional().describe('Email to filter users by'),

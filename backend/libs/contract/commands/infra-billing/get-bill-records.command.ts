@@ -26,6 +26,7 @@ export namespace GetInfraBillingRecordsCommand {
             ),
         size: z.coerce
             .number()
+            .int()
             .min(1)
             .max(500)
             .describe('Number of billing records to return, no more than 500')

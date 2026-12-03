@@ -12,6 +12,7 @@ export const TanstackQueryRequestQuerySchema = z.object({
         .describe('Start index (offset) of the results to return, default is 0'),
     size: z.coerce
         .number()
+        .int()
         .min(1, 'Size (limit) must be greater than 0')
         .max(1000, 'Size (limit) must be less than 1000')
         .describe('Number of results to return, no more than 1000')

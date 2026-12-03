@@ -30,6 +30,18 @@ const USER_ID_FILTER_SCHEMA = z
     .pipe(z.coerce.bigint())
     .pipe(z.int64());
 
+const RFC3339_DATE_SCHEMA = z.iso.datetime();
+const DATE_FILTER_SCHEMA = z
+    .union([
+        z
+            .string()
+            .min(1)
+            .regex(/^[^\0]*$/),
+        z.number(),
+    ])
+    .pipe(z.coerce.date())
+    .refine((date) => RFC3339_DATE_SCHEMA.safeParse(date.toISOString()).success);
+
 @Injectable()
 export class UserSubscriptionRequestHistoryRepository implements ICrudWithId<UserSubscriptionRequestHistoryEntity> {
     constructor(
@@ -158,11 +170,11 @@ export class UserSubscriptionRequestHistoryRepository implements ICrudWithId<Use
             const mode = filterModes?.[filter.id] ?? 'contains';
 
             if (filter.id === 'requestAt') {
-                const date = new Date(filter.value as string);
+                const date = DATE_FILTER_SCHEMA.safeParse(filter.value);
                 // Неразборчивая дата — пустой результат, а не 500 от базы.
-                qb = Number.isNaN(date.getTime())
-                    ? qb.where(sql<boolean>`false`)
-                    : qb.where(column, '=', date);
+                qb = date.success
+                    ? qb.where(column, '=', date.data)
+                    : qb.where(sql<boolean>`false`);
                 continue;
             }
 

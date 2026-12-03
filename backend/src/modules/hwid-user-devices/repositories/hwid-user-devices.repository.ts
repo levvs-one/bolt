@@ -21,6 +21,7 @@ const HWID_FILTER_COLUMN_MAP = {
     osVersion: sql.ref('hwid_user_devices.os_version'),
     deviceModel: sql.ref('hwid_user_devices.device_model'),
     requestIp: sql.ref('hwid_user_devices.request_ip'),
+    createdAt: sql.ref('hwid_user_devices.created_at'),
 } as const;
 
 type AllowedHwidFilterId = keyof typeof HWID_FILTER_COLUMN_MAP;
@@ -29,6 +30,18 @@ const USER_ID_FILTER_SCHEMA = z
     .union([z.string().trim().min(1), z.number().int()])
     .pipe(z.coerce.bigint())
     .pipe(z.int64());
+
+const RFC3339_DATE_SCHEMA = z.iso.datetime();
+const DATE_FILTER_SCHEMA = z
+    .union([
+        z
+            .string()
+            .min(1)
+            .regex(/^[^\0]*$/),
+        z.number(),
+    ])
+    .pipe(z.coerce.date())
+    .refine((date) => RFC3339_DATE_SCHEMA.safeParse(date.toISOString()).success);
 
 // Сортировка только по колонкам таблицы: незнакомое имя падало в базе с 500.
 const HWID_SORT_COLUMNS = new Set([
@@ -186,12 +199,12 @@ export class HwidUserDevicesRepository implements Omit<
             const column = HWID_FILTER_COLUMN_MAP[filter.id as AllowedHwidFilterId];
             const mode = filterModes?.[filter.id] ?? 'contains';
 
-            if (filter.id === 'createdAt' || filter.id === 'expireAt') {
-                const date = new Date(filter.value as string);
+            if (filter.id === 'createdAt') {
+                const date = DATE_FILTER_SCHEMA.safeParse(filter.value);
                 // Неразборчивая дата — пустой результат, а не 500 от базы.
-                qb = Number.isNaN(date.getTime())
-                    ? qb.where(sql<boolean>`false`)
-                    : qb.where(column, '=', date);
+                qb = date.success
+                    ? qb.where(column, '=', date.data)
+                    : qb.where(sql<boolean>`false`);
                 continue;
             }
 

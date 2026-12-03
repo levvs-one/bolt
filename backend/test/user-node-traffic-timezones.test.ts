@@ -21,6 +21,44 @@ const END = new Date('2026-03-01T23:59:59.999Z');
 const END_EXCLUSIVE = new Date('2026-03-02T00:00:00Z');
 const DATES = ['2026-03-01'];
 
+for (const timezone of ['UTC', 'Pacific/Kiritimati', 'Pacific/Pago_Pago']) {
+    test(
+        `daily traffic retention uses the UTC cutoff with PostgreSQL ${timezone}`,
+        { skip: !databaseUrl },
+        async () => {
+            const isolatedUrl = new URL(databaseUrl!);
+            assert.ok(['127.0.0.1', 'localhost'].includes(isolatedUrl.hostname));
+            isolatedUrl.searchParams.set('schema', 'pg_temp');
+            const prisma = new PrismaClient({ datasourceUrl: isolatedUrl.toString() });
+            try {
+                await prisma.$transaction(async (tx) => {
+                    await tx.$queryRaw`SELECT set_config('TimeZone', ${timezone}, true)`;
+                    await tx.$executeRaw`CREATE TEMP TABLE nodes_user_usage_history (
+                    created_at date, total_bytes bigint
+                ) ON COMMIT DROP`;
+                    await tx.$executeRaw`INSERT INTO nodes_user_usage_history VALUES
+                    ((NOW() AT TIME ZONE 'UTC')::date - 15, 1),
+                    ((NOW() AT TIME ZONE 'UTC')::date - 14, 30),
+                    ((NOW() AT TIME ZONE 'UTC')::date - 13, 100)`;
+                    const host = { tx } as unknown as TransactionHost<TransactionalAdapterPrisma>;
+                    const repository = new NodesUserUsageHistoryRepository(
+                        host,
+                        {} as TxKyselyService,
+                        new NodesUserUsageHistoryConverter(),
+                    );
+                    assert.equal(await repository.cleanOldUsageRecords(), 2);
+                    assert.deepEqual(
+                        await tx.$queryRaw`SELECT total_bytes FROM nodes_user_usage_history`,
+                        [{ total_bytes: 100n }],
+                    );
+                });
+            } finally {
+                await prisma.$disconnect();
+            }
+        },
+    );
+}
+
 for (const timezone of ['UTC', 'Europe/Moscow', 'America/Los_Angeles']) {
     for (const kind of [
         'user-daily',

@@ -21,7 +21,7 @@ const END = new Date('2026-03-01T23:59:59.999Z');
 const DATES = ['2026-03-01'];
 
 for (const timezone of ['UTC', 'Europe/Moscow', 'America/Los_Angeles']) {
-    for (const kind of ['daily', 'top', 'series'] as const) {
+    for (const kind of ['daily', 'top', 'series', 'recent'] as const) {
         test(
             `node traffic ${kind} retains UTC days with PostgreSQL ${timezone}`,
             { skip: !databaseUrl },
@@ -40,11 +40,17 @@ for (const timezone of ['UTC', 'Europe/Moscow', 'America/Los_Angeles']) {
                         node_uuid uuid, created_at timestamp, total_bytes bigint
                     ) ON COMMIT DROP`;
                         await tx.$executeRaw`INSERT INTO nodes VALUES (1, ${NODE_UUID}::uuid, 'Node', 'DE')`;
-                        await tx.$executeRaw`INSERT INTO nodes_usage_history VALUES
-                        (${NODE_UUID}::uuid, TIMESTAMP '2026-02-28 23:30:00', 1),
-                        (${NODE_UUID}::uuid, TIMESTAMP '2026-03-01 00:01:00', 10),
-                        (${NODE_UUID}::uuid, TIMESTAMP '2026-03-01 23:30:00', 20),
-                        (${NODE_UUID}::uuid, TIMESTAMP '2026-03-02 00:30:00', 100)`;
+                        if (kind === 'recent') {
+                            await tx.$executeRaw`INSERT INTO nodes_usage_history VALUES
+                                (${NODE_UUID}::uuid, (NOW() AT TIME ZONE 'UTC') - INTERVAL '7 days' + INTERVAL '1 minute', 30),
+                                (${NODE_UUID}::uuid, (NOW() AT TIME ZONE 'UTC') - INTERVAL '7 days' - INTERVAL '1 minute', 100)`;
+                        } else {
+                            await tx.$executeRaw`INSERT INTO nodes_usage_history VALUES
+                                (${NODE_UUID}::uuid, TIMESTAMP '2026-02-28 23:30:00', 1),
+                                (${NODE_UUID}::uuid, TIMESTAMP '2026-03-01 00:01:00', 10),
+                                (${NODE_UUID}::uuid, TIMESTAMP '2026-03-01 23:30:00', 20),
+                                (${NODE_UUID}::uuid, TIMESTAMP '2026-03-02 00:30:00', 100)`;
+                        }
                         const host = {
                             tx,
                         } as unknown as TransactionHost<TransactionalAdapterPrisma>;
@@ -59,6 +65,14 @@ for (const timezone of ['UTC', 'Europe/Moscow', 'America/Los_Angeles']) {
                                 new TxKyselyService(kysely),
                                 new NodesUsageHistoryConverter(),
                             );
+                            if (kind === 'recent') {
+                                const rows = await repository.get7DaysStats();
+                                assert.equal(
+                                    rows.reduce((total, row) => total + BigInt(row.totalBytes), 0n),
+                                    30n,
+                                );
+                                return;
+                            }
                             if (kind === 'daily') {
                                 assert.deepEqual(
                                     await repository.getDailyTrafficSum(START, END, DATES),

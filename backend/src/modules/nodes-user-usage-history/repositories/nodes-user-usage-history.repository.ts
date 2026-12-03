@@ -57,7 +57,7 @@ export class NodesUserUsageHistoryRepository implements ICrudHistoricalRecords<N
     public async cleanOldUsageRecords(): Promise<number> {
         const query = Prisma.sql`
             DELETE FROM nodes_user_usage_history
-            WHERE created_at < NOW() - INTERVAL '14 days'
+            WHERE created_at < (NOW() AT TIME ZONE 'UTC') - INTERVAL '14 days'
         `;
 
         return await this.prisma.tx.$executeRaw<number>(query);

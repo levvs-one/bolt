@@ -19,7 +19,7 @@ export class Get7DaysStatsBuilder {
             JOIN
                 nodes AS n ON nu.node_uuid = n.uuid
             WHERE
-                nu.created_at >= NOW() - INTERVAL '7 days'
+                nu.created_at >= (NOW() AT TIME ZONE 'UTC') - INTERVAL '7 days'
             GROUP BY
                 n.name, DATE_TRUNC('day', nu.created_at)::date
             ORDER BY

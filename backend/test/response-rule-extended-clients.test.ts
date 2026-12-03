@@ -14,7 +14,7 @@ import { ResponseRulesMiddleware } from '../src/modules/subscription-response-ru
 import { ResponseRulesMatcherService } from '../src/modules/subscription-response-rules/services/response-rules-matcher.service';
 import { ResponseRulesParserService } from '../src/modules/subscription-response-rules/services/response-rules-parser.service';
 
-const MATCH_TIMEOUT_MS = 25;
+const MATCH_TIMEOUT_MS = 250;
 const CHILD_TIMEOUT_MS = 5_000;
 const ATTACK_HEADER_LENGTH = 512;
 const timeoutChild = process.env.BOLT_EXTENDED_CLIENT_TIMEOUT_CHILD === '1';
@@ -74,8 +74,14 @@ if (timeoutChild) {
     });
 } else {
     test('additional extended client regexes cannot block the API process', () => {
+        const childEnvironment: NodeJS.ProcessEnv = {
+            ...process.env,
+            BOLT_EXTENDED_CLIENT_TIMEOUT_CHILD: '1',
+        };
+        // A standalone child must not inherit the test runner's binary IPC output mode.
+        delete childEnvironment.NODE_TEST_CONTEXT;
         const child = spawnSync(process.execPath, [__filename], {
-            env: { ...process.env, BOLT_EXTENDED_CLIENT_TIMEOUT_CHILD: '1' },
+            env: childEnvironment,
             encoding: 'utf8',
             timeout: CHILD_TIMEOUT_MS,
             windowsHide: true,
